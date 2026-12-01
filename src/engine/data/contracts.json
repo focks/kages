@@ -12600,6 +12600,144 @@
     },
     "limits": {}
   },
+  "core/diagram@1.6.0": {
+    "$contract": "kages.contract/1",
+    "id": "core/diagram",
+    "version": "1.6.0",
+    "ref": "core/diagram@1.6.0",
+    "system": "core",
+    "name": "diagram",
+    "implements": [
+      "kages/diagram@1"
+    ],
+    "role": "diagram",
+    "summary": "Node and edge diagram with automatic placement or explicit coordinates.",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": true
+      },
+      "nodes": {
+        "type": "array",
+        "required": true,
+        "items": {
+          "type": "object",
+          "requiredKeys": [
+            "id",
+            "label"
+          ]
+        }
+      },
+      "edges": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "requiredKeys": [
+            "from",
+            "to"
+          ]
+        }
+      },
+      "interactive": {
+        "type": "boolean"
+      },
+      "caption": {
+        "type": "string"
+      },
+      "layout": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "horizontal",
+          "vertical",
+          "grid",
+          "tree",
+          "swimlane",
+          "sequence"
+        ],
+        "default": "auto"
+      },
+      "selected": {
+        "type": "string"
+      },
+      "empty": {
+        "type": "string"
+      },
+      "explore": {
+        "type": "boolean"
+      },
+      "collapsedGroups": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "slots": {},
+    "local": {
+      "selected": {
+        "type": "string",
+        "default": ""
+      },
+      "collapsedGroups": {
+        "type": "array",
+        "default": []
+      }
+    },
+    "events": {
+      "select": {
+        "handler": "onSelect",
+        "payload": {
+          "id": "string"
+        }
+      },
+      "groupsChange": {
+        "handler": "onGroupsChange",
+        "payload": {
+          "groups": "array"
+        }
+      }
+    },
+    "commands": {},
+    "defaults": {
+      "select": [
+        {
+          "do": "setLocal",
+          "key": "selected",
+          "value": {
+            "$event": "id"
+          }
+        }
+      ],
+      "groupsChange": [
+        {
+          "do": "setLocal",
+          "key": "collapsedGroups",
+          "value": {
+            "$event": "groups"
+          }
+        }
+      ]
+    },
+    "outputs": [
+      "selected",
+      "collapsedGroups"
+    ],
+    "tokens": [
+      "paper",
+      "surface",
+      "sunken",
+      "ink",
+      "ink-muted",
+      "line",
+      "accent",
+      "focus"
+    ],
+    "agent": {
+      "use": "nodes [{id,label,group?,palette?}], edges [{from,to,label?,palette?}]. Palettes: inherit,ocean,mint,violet,amber,rose; assign by role and reuse across the page. Directed graphs are layered by edges; cycles use a grid. layout:auto becomes vertical in narrow containers; horizontal,vertical,grid are explicit. Full nodes support click/Enter/Space when interactive:true; select emits {id} and selected is public. Bind selected and a detail panel to the same state. group is a short category label. Explicit x/y uses the legacy geometry path (no palettes or selected highlight); use scene for arbitrary geometry. Caption states the takeaway, not just the title. explore:true adds search, fit, zoom, neighbor highlighting and collapsible groups without intercepting wheel input. collapsedGroups is public state; groupsChange emits {groups}. layout:tree is vertical; swimlane groups rows, sequence keeps input order. Group summaries preserve external connections and expand on selection. Connections route through layout gutters. Labels avoid node boxes and other labels; the connection table preserves full text when there is insufficient room. Compact nodes, separated ports and exterior feedback lanes keep the primary flow legible. Selection should reveal a concise supporting explanation. nodes may add detail: one short mono line (a command, protocol or file) under the label. Flows read left to right when every rank fits the container and top to bottom by rank otherwise; give a node a palette only when its colour means something, since that also draws its accent stripe."
+    },
+    "limits": {}
+  },
   "core/boundary-diagram@1.0.0": {
     "$contract": "kages.contract/1",
     "id": "core/boundary-diagram",

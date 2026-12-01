@@ -52,6 +52,17 @@ only declared blocks. Never paste, embed or link Archify's HTML as the Kage's
 picture, and keep its claims to what the repository shows (see the honesty
 rules below).
 
+## Flows and cards in `diagram` 1.6
+
+A pipeline or other DAG reads left to right when every rank fits the
+container, and top to bottom by rank when it does not; branches sit side by
+side in their rank. Give each node an optional `detail`: one short mono line
+(a command, protocol or file) under its label, the way Archify's cards carry
+a sub-line. The accent stripe appears only on a node with a `palette`, so set
+one only where the colour means something, such as the step that failed.
+Documents pinned to 1.5.0 keep the old two-column renderer until a new
+version is saved.
+
 ## Density and label rules for `diagram`
 
 - **Let auto layout place nodes.** It layers DAGs by edges and goes vertical on

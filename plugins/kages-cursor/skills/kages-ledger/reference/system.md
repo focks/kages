@@ -1,6 +1,6 @@
 ---
 system: ledger
-version: 2.17.0
+version: 2.18.0
 extends: core@1
 tokens:
   colors:
