@@ -1,11 +1,11 @@
 ---
 name: kage-design
-description: "Design a Kage end to end the way Claude's artifact-design skill designs an HTML artifact, section for section: the Kage contract (hard rules a document must meet), reading the request, the fundamentals, a one-pass process and the editorial stance, all in terms of blocks, systems, designs and briefs. Read before creating or restyling any Kage; invoke as /kage-design."
+description: "Design a Kage end to end the way Claude's artifact-design skill designs an HTML artifact, section for section: the Kage contract (hard rules a document must meet), reading the request, the fundamentals, a one-pass process and the editorial stance, all in terms of blocks, systems, designs and briefs. Read before creating or restyling any Kage."
 ---
 
 # Kage design
 
-This is Claude's `artifact-design` skill rewritten for Kages. It keeps the same
+This is Claude's own artifact-design skill rewritten for Kages. It keeps the same
 sections in the same order. A Claude artifact is an HTML file. A Kage is a
 signed document of declared blocks, so every rule that speaks of HTML, CSS or a
 CDN becomes a rule about blocks, props, the design system, the workspace design
@@ -112,8 +112,9 @@ invented figures and invented quotes are never acceptable. A figure you cannot
 source is labelled as an example or removed (`unsourced-claim`).
 
 **Choose the system for its type.** Typography and neutrals belong to the
-design system. Core is neutral and general, Ledger is dense and numeric, and
-Atelier is expressive. Pick the system for the personality you need, then add
+design system. Core is neutral and general, Ledger is dense and square with
+mono numerals for data and operations, and Atelier is soft, editorial and serif
+for storytelling. Pick the system for the personality you need, then add
 brand colour with a workspace design. Running text stays at reading width
 (`page` `width:"reading"`).
 
@@ -205,9 +206,8 @@ decide which host capabilities it needs and give each one a `mock`. Then:
 5. Give the user the link and one plain sentence on the direction, with no
    token names or hex values unless they ask.
 
-Viewers who already have the Kage open get a new version when they reload. A
-document change restarts the frame, so state they would miss belongs in the
-document, not in the session.
+A document change restarts the frame and clears session state, so anything a
+reader would miss belongs in the document, not in the session.
 
 ## When the request is editorial
 
@@ -222,7 +222,7 @@ itself. Then build exactly that plan.
 - The opening states the thesis: start with the most characteristic thing in
   the subject's world (a headline, an image, a live `scene`, an interactive
   moment).
-- The system sets the personality, and Atelier exists for this. Pair it with a
+- The system sets the personality; Atelier's editorial serif is the usual start. Pair it with a
   workspace design whose type and colour are specific to the subject, not the
   ones you would use anywhere else.
 - Use motion deliberately. The system's motion tokens and reduced-motion rule
