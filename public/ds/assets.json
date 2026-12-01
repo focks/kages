@@ -1,12 +1,12 @@
 {
-  "base": "/ds/versions/d6325ea39a60bfe7ea7ab736845b9f0ab8cd547e544acfa7a866ea656d88f2f7",
+  "base": "/ds/versions/b488a92dca6a18bcce267e96ba8f1874910d5a13829a196caba182bb810320f2",
   "integrity": {
-    "bundle.js": "sha384-25il/Sh3XZxktjh7FQF3cTQhHWbQUCHfmZWSRzCnOfUsr02a5OpJGMtzf40jYa+U",
-    "bundle.css": "sha384-+tTG9YDRLqTg8e8gg+ejKbNxZ61Bxydst/z3hQWeTWAYHpxH2HerWznv1/G+L15/",
+    "bundle.js": "sha384-7QUOmYgI8C+X5UrKKMMQQVfVRYP8eF1pkETm67Gt1nN3R7LIeVPeMeYRFZt5ypuZ",
+    "bundle.css": "sha384-GRriCtan0HapyS8Cg2ohPZWR9vvhgv5daS7oK7JIJBOdvDs11XgwJlTanVC1y60A",
     "tokens.css": "sha384-si2CvdRmXAHbowURyyaaOwR9xFjb0oziwQd2sDh/X5oJO1M6z7dIkNKYKV/nYBly"
   },
   "runtime": {
-    "path": "/runtime/57545f4b03ea190a82852b3b49a0572afc5ed7c72bac3c3d455bf7d9ddda4b8a.js",
-    "integrity": "sha384-L5egcYCBJ9S8u13+5pbqE0S9XUAJqfptBiquDCG0CW32L8YTU1K8WXWbklm7iScn"
+    "path": "/runtime/c5b96d80e92e8eeddf1a7bdab20a8bd2e4a996a7ff70c52323304b04d05e7b25.js",
+    "integrity": "sha384-Sb6zZnjgnQb5ogmCERXU8GBbdeRmN//i370q5ZKJHLuV2sZZ6XF1OUIWnrM3uzFN"
   }
 }
