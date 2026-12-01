@@ -7,13 +7,14 @@ import {Cdp,findChrome,launch,screenshotDoc,DEFAULTS} from '../cli/screenshot.ts
 import {resolveDesign,paletteFromBrand,designContrast} from '../engine/design.ts';
 import {contrast,hexToRgb} from './contrast.ts';
 import type {KageDoc} from '../engine/types.ts';
+import {activateFrame} from '../test-support/trusted-input.ts';
 const url=process.env.KAGES_TEST_URL;
 const skip=!url||!findChrome();
 const example=()=>JSON.parse(readFileSync('docs/examples/boundary-diagram.kage.json','utf8')) as KageDoc;
 const design=resolveDesign({id:'forest-study',name:'Forest study',base:'core',colors:{light:{paper:'#e6f0e8',ink:'#183020','ink-muted':'#354a3a','line-control':'#857e6f',wire:'#355caa'},dark:{paper:'#132319',ink:'#e2f0e7','ink-muted':'#b5cbbb','line-control':'#8aa493',wire:'#a4bdf4'}}});
 const pinned=()=>{const d=example();d.resolved={system:'core@1.19.0',blocks:{architecture:'core/boundary-diagram@1.0.0'},design};return d;};
 
-async function inFrame(doc:KageDoc,run:(ev:(s:string,host?:boolean)=>Promise<any>,cdp:Cdp,child:string)=>Promise<void>,dark=false){
+async function inFrame(doc:KageDoc,run:(ev:(s:string,host?:boolean)=>Promise<any>,cdp:Cdp,child:string,host:string)=>Promise<void>,dark=false){
  const browser=await launch(findChrome()!,process.env.KAGES_CHROME_NO_SANDBOX==='1'),cdp=await Cdp.connect(browser.wsUrl);
  try{
   let child:string|undefined;cdp.on((m,p)=>{if(m==='Target.attachedToTarget'&&p.targetInfo.type==='iframe')child=p.sessionId;});
@@ -24,13 +25,14 @@ async function inFrame(doc:KageDoc,run:(ev:(s:string,host?:boolean)=>Promise<any
   const wait=async(s:string,host=false)=>{for(let i=0;i<150;i++){if((host||child)&&await ev(s,host))return;await new Promise(r=>setTimeout(r,100));}throw Error('Timed out: '+s);};
   await cdp.send('Page.navigate',{url:url+'/render'},sessionId);await wait('!!window.__kages?.ready',true);
   await ev(`window.__kages.render(${JSON.stringify(doc)},{dark:${dark}})`,true);await wait("!!document.querySelector('.kg-boundary')");
-  await run(ev,cdp,child!);
+  await run(ev,cdp,child!,sessionId);
  }finally{cdp.close();browser.stop();}
 }
 
 test('boundary text is selectable and trusted arrows scroll only the contained figure',{skip,timeout:60000},async()=>{
- await inFrame(example(),async(ev,cdp,child)=>{
+ await inFrame(example(),async(ev,cdp,child,host)=>{
   assert.equal(await ev(`(()=>{const t=document.querySelector('.kg-boundary__mono'),r=document.createRange(),s=getSelection();r.selectNodeContents(t);s.removeAllRanges();s.addRange(r);return s.toString()})()`),'read-only, metadata only');
+  await activateFrame(cdp,host,(s,t)=>ev(s,t===host));
   await ev("getSelection().removeAllRanges();document.querySelector('.kg-boundary__viewport').focus()");
   await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39},child);
   await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39},child);

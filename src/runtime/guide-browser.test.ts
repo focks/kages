@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Cdp, findChrome, launch } from "../cli/screenshot.ts";
+import { trustedClick } from "../test-support/trusted-input.ts";
 const url = process.env.KAGES_TEST_URL;
 const chrome = findChrome();
 const doc = JSON.parse(readFileSync(new URL("../../public/ds/artifact-field-guide.kage.json", import.meta.url), "utf8"));
@@ -26,6 +27,8 @@ test("field guide supports deep links, history, mobile navigation, rich disclosu
       await cdp.send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: false, flatten: true }, sessionId);
       await cdp.send("Page.enable", {}, sessionId);
       await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 800, deviceScaleFactor: 1, mobile: false }, sessionId);
+      // The theme toggle asserts light → dark → light, so pin the starting scheme; a dark-mode machine otherwise starts dark.
+      await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] }, sessionId);
       await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: `const originalFetch=window.fetch;window.fetch=(url,...args)=>String(url).startsWith('/api/shared/')||String(url)==='/api/get_kage'?Promise.resolve(new Response(${JSON.stringify(JSON.stringify(doc))})):originalFetch(url,...args);` }, sessionId);
       await cdp.send("Page.navigate", { url: url + path + "#evidence" }, sessionId);
       let ready = false;
@@ -41,7 +44,8 @@ test("field guide supports deep links, history, mobile navigation, rich disclosu
       assert.equal(await evaluate("document.documentElement.classList.contains('dark')"), false);
       await evaluate("document.querySelector('details.kg-disclosure summary').click()"); await delay(100);
       assert.equal(await evaluate("document.querySelector('details.kg-disclosure').open"), true);
-      const goto = async (id: string) => { await evaluate(`document.querySelector('.kg-guide__nav a[href="#${id}"]').click()`); await delay(150); };
+      // A reader's click is trusted input; only that lets the guide move focus into the cross-origin frame.
+      const goto = async (id: string) => { await trustedClick(cdp, sessionId, child!, evaluate, `.kg-guide__nav a[href="#${id}"]`); await delay(150); };
       await goto("checklist");
       assert.equal(await evaluate("location.hash", sessionId), "#checklist");
       assert.equal(await evaluate("document.activeElement.tagName"), "MAIN");

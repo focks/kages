@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Cdp, findChrome, launch } from "../cli/screenshot.ts";
 import { polishExamples } from "../packs/polish-examples.ts";
+import { activateFrame } from "../test-support/trusted-input.ts";
 const url = process.env.KAGES_TEST_URL;
 const chrome = findChrome();
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -34,6 +35,7 @@ test("analytical report supports selection, scenario/reset, mobile bars and whee
     assert.ok(ready, "public viewer renders the native analytical report");
     await cdp.send("Page.bringToFront", {}, sessionId);
     const color = await evaluate("getComputedStyle(document.querySelector('.kg-analytical-bars__bar')).backgroundColor");
+    await activateFrame(cdp, sessionId, evaluate);
     await evaluate("document.querySelector('.kg-analytical-bars__row').focus()");
     await cdp.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r" }, sessionId);
     await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 }, sessionId); await delay(100);
@@ -86,8 +88,8 @@ test("plot and graph controls work in the public viewer", { skip: !url || !chrom
     cdp.on((method, params) => { if (method === "Target.attachedToTarget" && params.targetInfo.type === "iframe") child = params.sessionId; });
     const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
     const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
-    const evaluate = async (expression: string) => {
-      const r = await cdp.send("Runtime.evaluate", {expression,awaitPromise:true,returnByValue:true}, child!);
+    const evaluate = async (expression: string, target = child!) => {
+      const r = await cdp.send("Runtime.evaluate", {expression,awaitPromise:true,returnByValue:true}, target);
       assert.equal(r.exceptionDetails,undefined,JSON.stringify(r.exceptionDetails));return r.result.value;
     };
     await cdp.send("Target.setAutoAttach",{autoAttach:true,waitForDebuggerOnStart:false,flatten:true},sessionId);
@@ -96,6 +98,7 @@ test("plot and graph controls work in the public viewer", { skip: !url || !chrom
     await cdp.send("Page.navigate",{url:url+"/k/plot-graph-fixture"},sessionId);
     let ready=false;for(let i=0;i<100;i++){if(child && await evaluate("!!document.querySelector('.kg-graph-explorer')")){ready=true;break;}await delay(150);}
     assert.ok(ready);await cdp.send("Page.bringToFront",{},sessionId);
+    await activateFrame(cdp,sessionId,evaluate);
     await evaluate("document.querySelector('[data-point-id=b]').focus()");
     await cdp.send("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter"},sessionId);await delay(100);
     assert.equal(await evaluate("document.querySelector('[data-point-id=b]').getAttribute('aria-pressed')"),"true");
