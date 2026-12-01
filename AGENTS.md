@@ -26,6 +26,7 @@ of rediscovering it. When you find a new reusable pattern, add it as a skill.
 | `field-guides` | Chaptered handbooks, guide navigation, expandable evidence and field-guide starters. |
 | `research-briefs` | Writing a long, sourced page: contents, citations, attributed quotes, captioned figures, a self-check, glossary and references. |
 | `artifact-art-direction` | Expressive palettes, interactive diagrams, visual starters, and concise authoring packs. |
+| `kage-design` | Designing any Kage: Claude's artifact-design skill rewritten section for section in Kages terms (Kage contract, fundamentals, one-pass process, editorial stance). Also `/kage-design`. |
 | `coherent-presentation` | Canvas personalities, shared chart framing, stable data colors and analytical reports. |
 | `visual-review` | Rendering a Kage to a PNG with checks (`kages screenshot`, MCP `render_kage`); the /render page. |
 | `discussion-comments` | Threaded comments, votes, pinned point comments and comment mode; `src/collab/comments.ts` and `src/components/dashboard/comments`. |
