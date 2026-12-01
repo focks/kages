@@ -2553,8 +2553,11 @@
       h("p", { className: "kg-chart-frame__unit" }, values.length + " observations · " + count + " equal-width bins"),
       h("div", { className: "kg-histogram__bars" }, buckets.map(function (bucket, i) {
         var label = plotLabel(bucket.lo) + " to " + plotLabel(bucket.hi), chosen = p.selected === String(i);
-        return h("button", { key: i, type: "button", className: "kg-histogram__bin", "aria-label": label + ": " + bucket.value + " observations", "aria-pressed": chosen, onClick: function () { fire(p.onSelect, { id: String(i), min: bucket.lo, max: bucket.hi, count: bucket.value }); } },
-          h("span", { className: "kg-histogram__column", style: { height: (bucket.value / max * 100) + "%" } }, h("span", null, bucket.value)), count <= 8 ? h("span", { className: "kg-histogram__index" }, label) : null);
+        // The visible count and range are the button's name, with the missing words hidden for screen readers.
+        // An aria-label that reworded them failed WCAG 2.5.3 (label in name): voice users say what they see.
+        return h("button", { key: i, type: "button", className: "kg-histogram__bin", "aria-pressed": chosen, onClick: function () { fire(p.onSelect, { id: String(i), min: bucket.lo, max: bucket.hi, count: bucket.value }); } },
+          h("span", { className: "kg-histogram__column", style: { height: (bucket.value / max * 100) + "%" } }, h("span", null, bucket.value), h("span", { className: "kg-sr-only" }, " observations, ")),
+          count <= 8 ? h("span", { className: "kg-histogram__index" }, label) : h("span", { className: "kg-sr-only" }, label));
       })),
       h("div", { className: "kg-histogram__extent" }, h("span", null, plotLabel(lo)), h("span", null, plotLabel(hi))),
       p.selected !== "" && buckets[Number(p.selected)] ? h("p", { role: "status" }, "Selected bin " + (Number(p.selected) + 1) + ": " + buckets[Number(p.selected)].value + " observations, " + plotLabel(buckets[Number(p.selected)].lo) + " to " + plotLabel(buckets[Number(p.selected)].hi)) : null,
