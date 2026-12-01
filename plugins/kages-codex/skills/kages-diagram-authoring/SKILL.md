@@ -39,6 +39,19 @@ A rejection means keep the original as a `code` block and say why. After an
 import, add palettes by role and a caption takeaway, and climb the
 `kages-graph-interaction-levels` ladder only if the selection will drive something.
 
+## Sketching with Archify first
+
+When the user has Archify installed (the `archify` skill, https://github.com/tt-a1i/archify),
+you may use it to explore a system before you build the Kage. It traces a
+codebase or a rough description into a layout-checked architecture, workflow,
+sequence or ERD sketch, and is a quick way to settle the nodes, edges and
+groups. Then build the Kage from that structure: a `diagram`, `boundary-diagram`
+or `scene` block with the same nodes and edges, or a Mermaid flowchart run
+through `kages from-mermaid`. Archify writes standalone HTML, and a Kage renders
+only declared blocks. Never paste, embed or link Archify's HTML as the Kage's
+picture, and keep its claims to what the repository shows (see the honesty
+rules below).
+
 ## Density and label rules for `diagram`
 
 - **Let auto layout place nodes.** It layers DAGs by edges and goes vertical on

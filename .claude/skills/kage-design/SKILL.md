@@ -124,6 +124,11 @@ brand colour with a workspace design. Running text stays at reading width
 composition is for a pattern you repeat inside this document, not a substitute
 for a missing block.
 
+**Sketch elsewhere, build in blocks.** To work out a system's shape first, an
+installed Archify (`archify` skill) can sketch it from code or a description.
+Carry the nodes and edges into a `diagram` block or `kages from-mermaid`; never
+put Archify's HTML into a Kage (`diagram-authoring`).
+
 **Choose tone deliberately.** `tone` and `palette` mark meaning: one accent
 region, a warning, a sunken data pane. A tinted section everywhere is the
 equivalent of an unconsidered grey.
