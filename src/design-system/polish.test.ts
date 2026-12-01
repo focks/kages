@@ -191,3 +191,24 @@ test("refined contracts keep legacy chrome and add adaptive lead slots, integer 
   assert.match(graph, /A complete relationship/);
   assert.doesNotMatch(graph, /NaN|Infinity|undefined/);
 });
+
+// A six-step pipeline on a reading-width page used to wrap into a 2-column serpentine with exterior rails
+// (diagram 1.5.0). 1.6.0 must read it top to bottom, straight, sized to content, with detail lines and a
+// stripe only where a palette means something; the 1.5.0 ref above keeps its old renderer.
+test("diagram 1.6.0 lays a long chain down by rank, never as a serpentine", () => {
+  const ids = ["pr", "unit", "audit", "chrome", "merge", "prod"];
+  const nodes = ids.map((id, i) => ({ id, label: id.toUpperCase(), ...(i === 2 ? { detail: "npm audit --omit=dev", palette: "rose" } : {}) }));
+  const edges = ids.slice(1).map((to, i) => ({ from: ids[i], to }));
+  const html = render("core/diagram@1.6.0", { label: "Pipeline", nodes, edges });
+  const xs = [...html.matchAll(/transform="translate\((\d+) (\d+)\)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  assert.equal(xs.length, 6);
+  assert.equal(new Set(xs.map(([x]) => x)).size, 1, "every step sits in one column");
+  assert.deepEqual(xs.map(([, y]) => y), [...xs.map(([, y]) => y)].sort((a, b) => a - b), "ranks run top to bottom in order");
+  const paths = [...html.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(paths.length, 5);
+  for (const d of paths) assert.equal(d.split("L").length, 2, "neighbours connect with one straight segment: " + d);
+  assert.match(html, /npm audit --omit=dev/);
+  assert.equal((html.match(/fill="var\(--kg-accent\)" rx="1.5"|rx="1.5"[^>]*fill="var\(--kg-accent\)"/g) || []).length, 1, "only the palette node has a stripe");
+  assert.match(html, /max-width:\d+px/);
+  assert.doesNotMatch(html, /NaN|Infinity|undefined/);
+});

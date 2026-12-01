@@ -5,6 +5,7 @@ All notable changes are recorded here, newest first. The format follows
 
 ## [Unreleased]
 
+- `diagram` 1.6.0 (Core 1.21.0, Ledger 2.18.0, Atelier 1.17.0): a flow that does not fit across its container now reads top to bottom by rank instead of wrapping into a two-column serpentine with wrap-around links; nodes take an optional mono `detail` line; the accent stripe marks only nodes with a palette; the drawing is no longer stretched past its natural size. Documents pinned to 1.5.0 render as before.
 - Added the `deck` block for slide decks: one slide at a time on a 16:9 or 4:3 stage with title, section, content, split, quote and stat layouts, a slide rail, speaker notes, keyboard navigation and a public `index` output. Core 1.20.0, Ledger 2.17.0 and Atelier 1.16.0 advertise it; existing pinned documents are unaffected.
 - Added `export_kage` format `artifact` (CLI: `kages export <name> --format artifact`): one self-contained page for Claude's Artifact tool with the app's own renderer and the design-system bundle inlined (so it keeps the expression work budget and per-block error boundaries) and both themes. It needs the design-system files, so it runs from a checkout or deployment, not the single-file CLI; remote images are blocked in that frame, so use base64 raster images.
 - `diagram-authoring` and `kage-design` now say how to use an installed Archify: sketch a system's structure with it, then build the Kage from declared blocks (`diagram`, `kages from-mermaid`), never from its HTML.
