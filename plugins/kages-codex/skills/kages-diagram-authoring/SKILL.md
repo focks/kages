@@ -11,6 +11,8 @@ sequence or a ranking, use `list`, `stepper`, `timeline` or a chart instead.
 (Discipline adapted from Archify — github.com/tt-a1i/archify — re-grounded in
 Kages blocks; palette and interaction rules are in `kages-artifact-art-direction`.)
 
+Read `kages-kage-diagramming` first for what to draw and the layout mechanics (sizing, grid, labels, captions, centring).
+
 ## Pick the block from the subject
 
 | Subject | Block |

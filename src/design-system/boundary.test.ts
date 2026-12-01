@@ -129,3 +129,18 @@ test('the global rectangle budget bounds overlap checking and reports excess ins
  p.cards=Array.from({length:11},(_,i)=>({id:'group'+i,x:i*180,y:50,width:170,height:200,children:Array.from({length:200},(_,j)=>({id:'cell'+i+'-'+j,x:2+(j%40)*4,y:2+Math.floor(j/40)*4,width:1,height:1}))}));
  const v=K.validate(doc(p));assert.equal(v.ok,false);assert.ok(v.errors.some((e:any)=>e.code==='boundary-geometry'&&/2000/.test(e.msg)));
 });
+
+// 1.0.0 drew at a fixed canvas size, pinned left and cut off on narrower pages. 1.1.0 must centre and fit
+// through CSS, still refuse unknown author keys, and leave documents pinned to 1.0.0 drawn exactly as before.
+test('boundary-diagram 1.1.0 fits and centres its drawing; 1.0.0 keeps its fixed size', () => {
+  const draw = (ref: string, p: object) => renderToStaticMarkup(React.createElement(K.implementation(ref), p));
+  const fitted = draw('core/boundary-diagram@1.1.0', props());
+  assert.match(fitted, /class="kg-boundary kg-boundary--fit"/);
+  assert.match(fitted, /--kg-bw:800px/);
+  assert.doesNotMatch(fitted, /min-width:800px/);
+  const fixed = draw('core/boundary-diagram@1.0.0', props());
+  assert.match(fixed, /width:800px;min-width:800px/);
+  assert.doesNotMatch(fixed, /kg-boundary--fit/);
+  assert.match(draw('core/boundary-diagram@1.1.0', { ...props(), __fit: false, extra: 1 }), /unknown key extra/);
+  assert.match(readFileSync(new URL('../../public/ds/bundle.css', import.meta.url), 'utf8'), /\.kg-boundary--fit svg \{[^}]*max-width: var\(--kg-bw\)[^}]*margin-inline: auto/);
+});

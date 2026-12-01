@@ -47,3 +47,8 @@
 /* A design accent is checked on paper, not on accent-soft. Keep the cell's
    branded ground and stroke while using its captured readable text token. */
 .kg-design .kg-boundary .kg-boundary__cell.kg-palette-amber .kg-boundary__line--accent { fill: var(--kg-boundary-write-text); }
+
+/* 1.1.0: centred, fit to the column (to 72%), original size with sideways scroll in narrow containers. */
+.kg-kage .kg-boundary--fit { container-type: inline-size; }
+.kg-kage .kg-boundary--fit svg { width: 100%; max-width: var(--kg-bw); min-width: calc(var(--kg-bw) * 0.72); margin-inline: auto; }
+@container (max-width: 40rem) { .kg-kage .kg-boundary--fit svg { min-width: var(--kg-bw); } }

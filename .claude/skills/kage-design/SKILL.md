@@ -138,6 +138,15 @@ A custom design is checked in light and dark. A chart's `colorDomain` keeps the
 same category the same colour across views. Check the dark render once in
 `render_kage`, not only the light one.
 
+**Centre the page in one column.** Claude's artifacts read as one centred
+column, and a Kage should too. Use `page` `width:"reading"` for prose and
+`"wide"` for figures and dashboards; never `"full"` for a document, because an
+edge-to-edge page leaves short prose and natural-size figures hugging the left
+with empty space on the right. Inside the column, text stays left-aligned and
+figures fill or centre in the same width. Size every diagram to that column
+(see `kage-diagramming`), so the figure, its caption and the prose share one
+edge on each side.
+
 **Use layout for spacing.** Group siblings with `stack`, `grid` and `split` and
 their `gap`, not empty text blocks. Keep nesting to one container level
 (`nested-sections`). A plain section is only spacing and a heading.
@@ -150,6 +159,8 @@ row.
 **Use card styling selectively.** A `card` or a toned section marks a separate
 object. Use it for the one element that needs setting apart. Open with `stat`
 tiles only when those figures are the point of the page.
+
+**Draw diagrams and charts to scale.** Diagrams follow `kage-diagramming`: depict the mechanism, label the arrows, align to a grid, caption the claim.
 
 **Draw charts to scale.** Follow `coherent-presentation`: one scale, labels that
 name values the chart reaches, a `takeaway` beside each chart and a `source`.

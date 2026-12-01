@@ -2,7 +2,10 @@
  * named child endpoints. A separate role preserves every existing diagram's
  * placement. Only trusted renderer code builds SVG; document strings stay text.
  * See oracle/boundary.feature. */
-  function CoreBoundaryDiagram(p) {
+  function CoreBoundaryDiagram(props) {
+    // __fit comes only from the 1.1.0 wrapper; validate the author's drawing without it, since the
+    // drawing contract (rightly) refuses unknown keys.
+    var fit = !!props.__fit, p = fit ? Object.keys(props).reduce(function (o, k) { if (k !== "__fit") o[k] = props[k]; return o; }, {}) : props;
     var errors = boundaryFindings(p);
     if (errors.length) return h("div", { className: "kg-boundary__error", role: "alert" }, "Invalid boundary diagram: " + errors.map(function (e) { return e.msg; }).join("; "));
     var boxes = Object.create(null);
@@ -39,9 +42,10 @@
         arrows !== "none" ? arrow(pts[pts.length - 1], pts[pts.length - 2], "end") : null,
         arrows === "both" ? arrow(pts[0], pts[1], "start") : null);
     });
-    return h("figure", { className: "kg-boundary", "aria-label": p.label },
+    return h("figure", { className: "kg-boundary" + (fit ? " kg-boundary--fit" : ""), "aria-label": p.label },
       h("div", { className: "kg-boundary__viewport", tabIndex: 0, role: "region", "aria-label": p.label + "; scroll to inspect the full drawing" },
-        h("svg", { viewBox: "0 0 " + p.width + " " + p.height, style: { width: p.width, minWidth: p.width }, "aria-label": p.label, role: "group" },
+        // 1.1 (__fit) hands sizing to CSS through --kg-bw: centred, scaled down to fit its column, never below 72%.
+        h("svg", { viewBox: "0 0 " + p.width + " " + p.height, style: fit ? { "--kg-bw": p.width + "px" } : { width: p.width, minWidth: p.width }, "aria-label": p.label, role: "group" },
           h("title", null, p.label), h("rect", { width: p.width, height: p.height, className: "kg-boundary__ground" }),
           (p.zones || []).map(function (z) { return card(z, false, true); }), p.cards.map(function (r) { return card(r, false, false); }), routes,
           (p.edges || []).map(function (e, i) { return e.label ? h("text", { key: i, x: e.labelX, y: e.labelY, className: "kg-boundary__edge-label kg-palette-" + regionPalette(e.palette) }, e.label) : null; }))),
@@ -64,4 +68,11 @@
     tokens: ["paper", "surface", "sunken", "ink", "ink-muted", "line", "line-control", "accent", "wire", "accent-soft", "focus"],
     agent: { use: "Use when spatial boundaries, heterogeneous cards and nested endpoints carry meaning; use diagram for auto layout. Static only. width/height are canvas units (100..20000). zones/cards: {id,x,y,width,height,label?,title?,subtitle?,lines?:[{text,y,x?,font?:mono|sans,emphasis?:normal|accent}],rules?:[y],children?:[same rectangle],style?:solid|dashed|dotted,outline?:muted|strong,palette?:inherit|ocean|mint|violet|amber|rose}. Children use parent-relative coordinates; globally unique IDs, at most four child levels and 2000 rectangles total. At least one zone or card is required. Sibling and non-nested cards/cells must not overlap; zones are exempt. Keep text clear of later child rectangles. Card title baseline 33, subtitle 59, inset 20; cell inset 14. zones default to dashed outlines and uppercase mono labels; style overrides the outline. Unknown nested keys and zero-length route segments are errors. Use per-line emphasis:accent only where meaningful. edges: {from,to,fromSide,toSide,fromPort?,toPort?,via?:[[x,y]],style?,palette?,arrows?:none|end|both,label?,labelX?,labelY?}. Sides left/right/top/bottom, ports 0..1 along the side (default .5); via and label positions are canvas coordinates. Route orthogonally through gutters. Every endpoint must exist, including children. Text is literal, never HTML/SVG markup. Match line baselines and card dimensions to the content; no truncation. Phone uses contained keyboard-accessible horizontal scroll at original text size. Example: reference/examples/system-boundary-example.kage.json in the full example library. The technical palette applies only without a workspace design; pinned workspace colours take precedence." }
   });
+  // 1.1.0: a fixed-size canvas sat pinned to the left of its column and was cut off on narrower pages. The
+  // drawing now centres and scales down to fit (no smaller than 72%, which keeps 14px labels near 10px); below
+  // that it scrolls, and phones keep the original-size scroll. Documents pinned to 1.0.0 render as before.
+  function CoreBoundaryDiagramV2(p) { return h(CoreBoundaryDiagram, Object.assign({}, p, { __fit: true })); }
+  var boundaryBase = contracts[core["boundary-diagram"]];
+  core["boundary-diagram"] = contract("core", "boundary-diagram", "1.1.0", boundaryBase.implements[0], CoreBoundaryDiagramV2, { props: boundaryBase.props, tokens: boundaryBase.tokens, agent: { use: boundaryBase.agent.use + " On wider screens the drawing centres in its column and scales down to fit, to no less than 72%; size the canvas to the page (about 1100-1300 units on a wide page, 700 on a reading page) so it reads at full size. labelX/labelY place the start and baseline of an edge label, not its centre; keep labels out of gaps narrower than their text. caption states the figure's claim." } });
+  Object.assign(freeFlowExports, { CoreBoundaryDiagramV2: CoreBoundaryDiagramV2 });
   Object.assign(freeFlowExports, { CoreBoundaryDiagram: CoreBoundaryDiagram });
