@@ -11,14 +11,15 @@ import { sandboxHtml } from "./sandbox.ts";
 import currentAssets from "../../public/ds/assets.json";
 import frameRuntime from "../../public/runtime/frame.json";
 
-export function KageRenderer({ doc, system, className, onState, host, onLayout, onMetrics, onReady, onPresentation, fill, navigation, design, dark: forceDark, presentation }: KageRendererProps) {
+export function KageRenderer({ doc, system, className, onState, host, onLayout, onMetrics, onReady, onError, onPresentation, fill, navigation, design, dark: forceDark, presentation }: KageRendererProps) {
   const frame = React.useRef<HTMLIFrameElement>(null);
   const livePort = React.useRef<MessagePort | undefined>(undefined);
+  const renderFrame = React.useRef<(() => void) | undefined>(undefined);
   const [origin, setOrigin] = React.useState("");
   const [height, setHeight] = React.useState(48);
   const bridge = React.useMemo(() => { const b = new HostBridge(doc, { billing: "viewer", ...host }); if (!host?.model) b.permitAsk(); return b; }, [doc, host]); // The built-in stub costs nothing; a real gateway bills the viewer, so it waits for their consent.
-  const current = React.useRef({ onState, bridge, onLayout, onMetrics, onReady, onPresentation });
-  current.current = { onState, bridge, onLayout, onMetrics, onReady, onPresentation };
+  const current = React.useRef({ onState, bridge, onLayout, onMetrics, onReady, onError, onPresentation, presentation });
+  current.current = { onState, bridge, onLayout, onMetrics, onReady, onError, onPresentation, presentation };
   const assets = doc.resolved?.assets ?? currentAssets;
   // Each document edit restarts execution and clears failed block boundaries.
   const frameDoc = React.useMemo(() => {
@@ -34,7 +35,8 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
     const routes = navigation ? guideRoutes(doc) : [];
     const dark = () => forceDark ?? document.documentElement.classList.contains("dark");
     let lastView = location.hash.split("~view=")[1] ?? "";
-    const render = () => port?.postMessage({ type: "render", dark: dark(), chapter: chapterFromHash(location.hash, routes), props: { presentation: presentation ?? (navigation && doc.kind === "slides" ? { view: slideLocation(doc, location.hash)?.mode, index: Number(slideLocation(doc, location.hash)?.chapter ?? 1) - 1 } : undefined), doc: navigation ? docWithSharedView(doc, location.hash) : doc, system, design, fill, assetIntegrity: assets.integrity, dsBase: new URL(assets.base, origin).href } });
+    const render = () => port?.postMessage({ type: "render", dark: dark(), chapter: chapterFromHash(location.hash, routes), props: { presentation: current.current.presentation ?? (navigation && doc.kind === "slides" ? { view: slideLocation(doc, location.hash)?.mode, index: Number(slideLocation(doc, location.hash)?.chapter ?? 1) - 1 } : undefined), doc: navigation ? docWithSharedView(doc, location.hash) : doc, system, design, fill, assetIntegrity: assets.integrity, dsBase: new URL(assets.base, origin).href } });
+    renderFrame.current = render;
     const locationChanged = () => {
       if (!navigation) return;
       if (doc.kind === "slides" && !slideLocation(doc, location.hash)) return;
@@ -50,6 +52,7 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
       port.onmessage = async ({ data }) => {
         if (data?.type === "error" && typeof data.message === "string") {
           console.error("Kage frame:", data.message.slice(0, 500));
+          current.current.onError?.(data.message.slice(0, 500));
         } else if (data?.type === "ready") {
           render();
         } else if (data?.type === "navigate" && typeof data.chapter === "string" && routes.includes(data.chapter)) {
@@ -104,8 +107,12 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
     frameEl?.addEventListener("kages-location", onLocationRequest);
     const observer = new MutationObserver(() => port?.postMessage({ type: "theme", dark: dark() }));
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => { disposed = true; livePort.current = undefined; port?.close(); frameEl?.removeEventListener("kages-scroll", onScrollRequest); frameEl?.removeEventListener("kages-location", onLocationRequest); observer.disconnect(); window.removeEventListener("message", connect); window.removeEventListener("hashchange", locationChanged); window.removeEventListener("popstate", locationChanged); };
+    return () => { disposed = true; livePort.current = undefined; renderFrame.current = undefined; port?.close(); frameEl?.removeEventListener("kages-scroll", onScrollRequest); frameEl?.removeEventListener("kages-location", onLocationRequest); observer.disconnect(); window.removeEventListener("message", connect); window.removeEventListener("hashchange", locationChanged); window.removeEventListener("popstate", locationChanged); };
   }, [origin, html, doc, system, assets.base, navigation]);
+  // Scalar dependencies avoid restarting inline print options on every ready
+  // count update, while a changed view/index reaches the existing live frame.
+  React.useEffect(() => { renderFrame.current?.(); }, [presentation?.view, presentation?.index, presentation?.single]);
+  React.useEffect(() => { if (frameDoc.error) current.current.onError?.(frameDoc.error); }, [frameDoc.error]);
   // A new design or theme restyles the open frame; only a changed document reloads it.
   React.useEffect(() => { livePort.current?.postMessage({ type: "design", design, dark: forceDark }); }, [design, forceDark]);
   if (frameDoc.error) return <div role="alert" className="kg-missing">{frameDoc.error}</div>;

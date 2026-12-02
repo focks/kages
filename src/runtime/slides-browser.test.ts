@@ -38,6 +38,19 @@ test('slides navigate, present fullscreen and isolate presenter notes/preview at
     await render();
     assert.equal(await ev('document.querySelector(".kg-slides").dataset.slideId'), "opening");
     assert.equal(await ev('document.querySelector(".kg-slides").dataset.mode'), "normal");
+    // Keep the exact document object so this exercises a presentation-prop
+    // update rather than replacing the frame through document identity.
+    await ev(`window.__mountedSlides=${JSON.stringify(doc)};window.__kages.render(window.__mountedSlides)`, sessionId);
+    await ev('window.__mountMarker="same-frame"');
+    await ev('window.__kages.render(window.__mountedSlides,{presentation:{view:"presenter",index:0}})', sessionId);
+    assert.equal(await ev('window.__mountMarker'), 'same-frame');
+    assert.equal(await ev('document.querySelector(".kg-slides").dataset.mode'), 'presenter');
+    assert.equal(await ev('!!document.querySelector(".kg-slides__notes")'), true);
+    await ev('window.__kages.render(window.__mountedSlides,{presentation:{view:"normal",index:1}})', sessionId);
+    assert.equal(await ev('window.__mountMarker'), 'same-frame');
+    assert.equal(await index(), 1);
+    assert.equal(await ev('!!document.querySelector(".kg-slides__notes")'), false);
+    await render();
     await activateFrame(cdp, sessionId, ev); await ev('document.querySelector("[data-current-stage]").focus()');
     await key('ArrowLeft'); assert.equal(await index(), 0);
     await key('ArrowRight'); assert.equal(await index(), 1);

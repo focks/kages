@@ -154,7 +154,7 @@ export function toGenerated(doc: KageDoc, systemId?: string): Any {
     compositions_json: doc.compositions ? JSON.stringify(doc.compositions) : null,
     blocks: [],
   };
-  if (doc.kind) out.kind = doc.kind;
+  out.kind = doc.kind ?? null;
   Object.keys(doc.blocks).forEach((id) => {
     const b = doc.blocks[id];
     const r = resolve(sysId, b.type);

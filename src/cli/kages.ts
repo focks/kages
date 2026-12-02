@@ -81,6 +81,8 @@ author  (operate on a .kage.json file, or a stored name; offline)
   from-markdown <file.md> [--kind page|slides] [-o out.kage.json] [--title t] [--id i] [-s sys] [--toc auto|always|never] [--mode read|operate|persuade|experience] [--create]
                                 write prose, get a Kage: headings → sections, > Note → alerts,
                                 tables, adjacent code → tabs, FAQ → accordion, 3+ sections → contents
+                                --kind slides: --- outside fences/frontmatter is a slide break,
+                                including a setext heading underline; speaker notes are not private
   from-mermaid <file.mmd> [-o out.json] [--label text]
                                 compile a Mermaid flowchart into one static diagram block;
                                 unsupported syntax is rejected whole, drops are listed as notes

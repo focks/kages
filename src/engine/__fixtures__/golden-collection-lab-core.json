@@ -145,6 +145,7 @@
         "repeat_json": null
       }
     ],
+    "kind": null,
     "compositions_json": "{\"product\":{\"inputs\":{\"name\":{\"type\":\"string\",\"required\":true},\"category\":{\"type\":\"string\",\"required\":true},\"price\":{\"type\":\"number\",\"required\":true}},\"root\":\"card\",\"blocks\":{\"card\":{\"type\":\"section\",\"props\":{\"level\":3,\"tone\":\"surface\"},\"bind\":{\"title\":{\"$input\":\"name\"}},\"slots\":{\"children\":[\"category\",\"price\",\"notes\"]}},\"category\":{\"type\":\"text\",\"bind\":{\"text\":{\"$input\":\"category\"}}},\"price\":{\"type\":\"text\",\"bind\":{\"text\":{\"$format\":{\"value\":{\"$input\":\"price\"},\"style\":\"currency\"}}}},\"notes\":{\"type\":\"text-field\",\"props\":{\"label\":\"Personal note\",\"placeholder\":\"Each card keeps its own note\"}}},\"output\":{\"$block\":\"notes.value\"},\"outputType\":{\"type\":\"string\"}}}"
   }
 }

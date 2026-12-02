@@ -317,7 +317,7 @@ export function validate(doc: KageDoc, override?: string): ValidateResult {
     if (result.ok && !errors.length && !slides.errors.length && doc.kind === "slides") {
       const expanded = materialize(doc, result.system, doc.state || {}, initLocals(doc, result.system));
       const counts = slideFindings(expanded, (type: string) => type ? resolve(result.system, type).contract : undefined);
-      for (const finding of counts.errors) if (["slide-block-limit", "slides-block-limit"].includes(finding.code) && !slides.errors.some((f: Finding) => f.at === finding.at && f.code === finding.code)) slides.errors.push(finding);
+      for (const finding of counts.errors) if (finding.code === "slide-block-limit" && !slides.errors.some((f: Finding) => f.at === finding.at && f.code === finding.code)) slides.errors.push(finding);
     }
     return { ...result, ok: result.ok && errors.length === 0 && slides.errors.length === 0, errors: [...result.errors, ...errors, ...slides.errors], warnings: [...result.warnings, ...slides.warnings] };
   });

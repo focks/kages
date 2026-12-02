@@ -26,11 +26,14 @@ The stage is fixed 16:9, uniformly scaled on phones; controls stay native size.
 Dense charts need landscape/fullscreen. Render every slide and split clipped
 content. Normal audience view omits notes; Presenter view shows current/next,
 notes and start/pause/reset timer. Next is an inert preview. Notes are signed
-content available to readers, not private information. Present needs a trusted
+content available to every reader, including shared-link viewers; speaker notes
+are not private. Present needs a trusted
 click; embed fullscreen also requires delegation by its embedding host.
 
 CLI: `kages from-markdown talk.md --kind slides --create` (from-outline is an
-alias). Standalone `---` breaks slides outside code fences/frontmatter. A heading-only
+alias). Standalone `---` breaks slides outside code fences/frontmatter, including
+a setext heading underline (`Heading` followed by `---`); use `## Heading` instead.
+A heading-only
 opening becomes title, subsequent heading-only segments section. REST/MCP use
 `outline_to_kage` with `{markdown,docKind:"slides"}`, then `create_kage` with `{doc}`.
 Patch notes at `/blocks/<slideId>/props/notes`; reorder the root's

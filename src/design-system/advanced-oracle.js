@@ -14,7 +14,7 @@
     if (result.ok && !errors.length) {
       try { var expanded = expandDocument(doc, makeCtx(doc, result.system, doc.state || {}, initLocals(doc, result.system)), evaluate, getPath, function (d) { return makeCtx(d, result.system, doc.state || {}, initLocals(d, result.system)); });
         var expandedSlides = slideFindings(expanded, function (type) { return type ? resolve(result.system, type).contract : undefined; });
-        if (!slides.errors.length) expandedSlides.errors.forEach(function (f) { if (["slide-block-limit", "slides-block-limit"].indexOf(f.code) >= 0) errors.push(f); });
+        if (!slides.errors.length) expandedSlides.errors.forEach(function (f) { if (f.code === "slide-block-limit") errors.push(f); });
         var ctx = makeCtx(expanded, result.system, doc.state || {}, initLocals(expanded, result.system));
         Object.keys(expanded.blocks).forEach(function (id) { var b = expanded.blocks[id]; if (b.type === "composition" && doc.compositions && doc.compositions[b.props.name] && doc.compositions[b.props.name].outputType) ctx.output(id); });
       }
@@ -46,7 +46,7 @@
   var baseToGenerated = toGenerated;
   toGenerated = function (doc, sys) {
     var envelope = baseToGenerated(doc, sys);
-    if (doc.kind) envelope.kind = doc.kind;
+    envelope.kind = doc.kind == null ? null : doc.kind;
     envelope.compositions_json = doc.compositions ? JSON.stringify(doc.compositions) : null;
     envelope.blocks.forEach(function (g) {
       var b = doc.blocks[g.id], c = resolve(systemOf(doc, sys), b.type).contract;

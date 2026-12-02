@@ -23,7 +23,6 @@ export function slideFindings(doc, contractOf) {
   if (doc.root === 'root') add('/root', 'slide-root-claim', 'Use slides as the root block id to keep its claim separate from the structural root claim', true);
   const ids = blocks[doc.root]?.slots?.children || [];
   if (ids.length < 1 || ids.length > 60) add('/blocks/' + doc.root, 'slide-count', 'A presentation has 1 to 60 slides');
-  let total = 0;
   for (const id of [...new Set([...ids, ...frames])]) {
     const b = blocks[id], at = '/blocks/' + id;
     if (role(id) !== 'slide') { add(at, 'slide-frame', 'Every presentation child must be a slide frame'); continue; }
@@ -41,7 +40,7 @@ export function slideFindings(doc, contractOf) {
       seen.add(child);
       for (const children of Object.values(blocks[child].slots || {})) for (const c of children) walk(c, depth + 1);
     }
-    [...primary, ...secondary].forEach(child => walk(child)); total += seen.size;
+    [...primary, ...secondary].forEach(child => walk(child));
     if (seen.size > 40) add(at, 'slide-block-limit', 'Split this slide: at most 40 rendered content blocks');
     const content = [...seen].map(child => blocks[child]);
     const chars = content.reduce((n, child) => n + JSON.stringify(Object.fromEntries(Object.entries(child.props || {}).filter(([key]) => key !== 'src' && key !== 'href'))).length, 0);
@@ -54,6 +53,5 @@ export function slideFindings(doc, contractOf) {
     const b = blocks[id]; if (!b) continue;
     if (b.bind || b.repeat || b.visible !== undefined || b.watch) add('/blocks/' + id, 'slide-static', 'Presentation frames have literal metadata and static placement; bind normal content blocks instead');
   }
-  if (total > 2400) add('/blocks', 'slides-block-limit', 'A presentation supports at most 2400 rendered content blocks');
   return { errors, warnings };
 }

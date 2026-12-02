@@ -55,6 +55,8 @@ export interface KageRendererProps {
   onLayout?: (rects: Array<{ id: string; left: number; top: number; width: number; height: number }>) => void;
   onMetrics?: (metrics: import("../cli/screenshot.ts").PageMetrics) => void;
   onReady?: () => void;
+  /** Frame/asset failures are visible to hosts that wait for readiness. */
+  onError?: (message: string) => void;
   /** Validated active-slide geometry; comment hosts never inspect frame DOM. */
   onPresentation?: (view: { id: string; index: number; mode: string; stage: { left: number; top: number; width: number; height: number } }) => void;
   /** Fill the container and scroll inside the frame instead of growing to the content's height. A page that

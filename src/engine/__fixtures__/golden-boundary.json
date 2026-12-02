@@ -1007,6 +1007,7 @@
           "repeat_json": null
         }
       ],
+      "kind": null,
       "compositions_json": null
     }
   },
@@ -2018,6 +2019,7 @@
           "repeat_json": null
         }
       ],
+      "kind": null,
       "compositions_json": null
     }
   },
@@ -3029,6 +3031,7 @@
           "repeat_json": null
         }
       ],
+      "kind": null,
       "compositions_json": null
     }
   }
