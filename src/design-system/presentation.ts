@@ -49,5 +49,5 @@ export const BOUNDARY_PALETTE = {
 /** Scope the technical palette to its new role so old artifacts keep their
  * original colours. Every paint still comes from a checked theme token. */
 export function boundaryCss(): string {
-  return (['light', 'dark'] as const).map(theme => `${theme === 'dark' ? '.dark ' : ''}.kg-kage:not(.kg-design) .kg-boundary {\n${COLOR_ROLES.map(role => `  --kg-${role}: ${BOUNDARY_PALETTE[theme][role]};`).join('\n')}\n  --kg-boundary-write-text: ${BOUNDARY_PALETTE[theme]['write-text']};\n}`).join('\n');
+  return (['light', 'dark'] as const).map(theme => `${theme === 'dark' ? '.dark ' : ''}.kg-kage:not(.kg-design) .kg-boundary:not(.kg-boundary--refined) {\n${COLOR_ROLES.map(role => `  --kg-${role}: ${BOUNDARY_PALETTE[theme][role]};`).join('\n')}\n  --kg-boundary-write-text: ${BOUNDARY_PALETTE[theme]['write-text']};\n}`).join('\n');
 }

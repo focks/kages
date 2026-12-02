@@ -5,6 +5,7 @@ All notable changes are recorded here, newest first. The format follows
 
 ## [Unreleased]
 
+- `boundary-diagram` 1.2.0 (Core 1.24.0, Ledger 2.21.0, Atelier 1.20.0): drawings use the page's own colours instead of a separate technical canvas, with rounded cards, 1px outlines, 1.5px teal edges, small arrowheads and calmer type (18px semibold titles, 14px mono). Cards take `header: true` to shade a title row, and lines take `align: "end"` for a right-aligned type or value column. Documents pinned to 1.0.0 or 1.1.0 render as before.
 - `table` 1.1.0 (Core 1.23.0, Ledger 2.20.0, Atelier 1.19.0): a column with `format: "code"` renders in mono for field names, identifiers and types, and cells wrap only between words, so a table wider than its column scrolls in its own frame instead of splitting words mid-letter on phones. Documents pinned to 1.0.0 render as before.
 - `kage-design` adds "Pair, don't stack": put a figure, table or code beside its explanation in a `split` on a `wide` page instead of stacking every block full width; `kage-diagramming` sizes a drawing for its half of the page.
 - `boundary-diagram` 1.1.0 (Core 1.22.0, Ledger 2.19.0, Atelier 1.18.0): the drawing centres in its column and scales down to fit, to no less than 72%, instead of sitting at a fixed size pinned to the left; phones keep the full-size scroll. Documents pinned to 1.0.0 render as before.
