@@ -1,6 +1,6 @@
 ---
 name: kages-ledger
-description: Build free-flowing pages, reports and interactive tools as Kages in Ledger (ledger@2.21.0).
+description: Build free-flowing pages, reports and interactive tools as Kages in Ledger (ledger@2.22.0).
 ---
 
 # Kages — Ledger

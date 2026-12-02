@@ -67,7 +67,7 @@ test('the curated format is the shared default while advanced examples remain ad
   const expected: string[] = RECOMMENDED_EXAMPLES.map(entry => entry.id);
   assert.equal(expected[0], 'review-brief');
   assert.equal(expected.length, 5);
-  assert.deepEqual(starterDocs().map(doc => doc.id), [...expected, 'blank']);
+  assert.deepEqual(starterDocs().map(doc => doc.id), [...expected, 'block-presentation', 'blank']);
   assert.deepEqual(introKages().filter(doc => expected.includes(doc.id)).map(doc => doc.id), expected);
   assert.ok(introKages().length < 10, 'first login is a curated set, not the whole capability library');
   for (const system of ['core', 'ledger', 'atelier']) {

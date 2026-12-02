@@ -31,3 +31,11 @@ Run `KAGES_TEST_URL=http://localhost:3100 KAGES_CHROME_NO_SANDBOX=1 node --test 
 ## Chapter links
 
 Dedicated guide hosts opt into `navigation`. The parent validates chapter slugs against `guideRoutes(doc)` before changing its own fragment; iframe code receives location messages, never host DOM access. Embedded Library cards do not opt in. Preview uses a fill frame for root guides so chapter rails stick. See `field-guides` for the message contract and browser test.
+
+## Slide printing readiness
+
+Slides use one sandbox frame per printed page. Chrome throttles requestAnimationFrame
+for offscreen iframes; a print host waiting for every page would wait forever if
+layout/settled reports depended on RAF. The frame uses a timer-backed scheduler only
+for explicit print views. Normal scrolling/layout stays frame-aligned.
+`slides-print-browser.test.ts` verifies thirty offscreen pages settle and reach the PDF.

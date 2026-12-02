@@ -4,20 +4,21 @@
 import * as React from "react";
 import type { KageRendererProps } from "./EmbeddedKageRenderer.tsx";
 import { HostBridge } from "../host/bridge.ts";
+import { slideLocation, slideHash } from "./slide-navigation.ts";
 import { guideRoutes, chapterFromHash } from "./guide-navigation.ts";
 import { docWithSharedView } from "./shared-view.ts";
 import { sandboxHtml } from "./sandbox.ts";
 import currentAssets from "../../public/ds/assets.json";
 import frameRuntime from "../../public/runtime/frame.json";
 
-export function KageRenderer({ doc, system, className, onState, host, onLayout, onMetrics, onReady, fill, navigation, design, dark: forceDark }: KageRendererProps) {
+export function KageRenderer({ doc, system, className, onState, host, onLayout, onMetrics, onReady, onPresentation, fill, navigation, design, dark: forceDark, presentation }: KageRendererProps) {
   const frame = React.useRef<HTMLIFrameElement>(null);
   const livePort = React.useRef<MessagePort | undefined>(undefined);
   const [origin, setOrigin] = React.useState("");
   const [height, setHeight] = React.useState(48);
   const bridge = React.useMemo(() => { const b = new HostBridge(doc, { billing: "viewer", ...host }); if (!host?.model) b.permitAsk(); return b; }, [doc, host]); // The built-in stub costs nothing; a real gateway bills the viewer, so it waits for their consent.
-  const current = React.useRef({ onState, bridge, onLayout, onMetrics, onReady });
-  current.current = { onState, bridge, onLayout, onMetrics, onReady };
+  const current = React.useRef({ onState, bridge, onLayout, onMetrics, onReady, onPresentation });
+  current.current = { onState, bridge, onLayout, onMetrics, onReady, onPresentation };
   const assets = doc.resolved?.assets ?? currentAssets;
   // Each document edit restarts execution and clears failed block boundaries.
   const frameDoc = React.useMemo(() => {
@@ -33,12 +34,15 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
     const routes = navigation ? guideRoutes(doc) : [];
     const dark = () => forceDark ?? document.documentElement.classList.contains("dark");
     let lastView = location.hash.split("~view=")[1] ?? "";
-    const render = () => port?.postMessage({ type: "render", dark: dark(), chapter: chapterFromHash(location.hash, routes), props: { doc: navigation ? docWithSharedView(doc, location.hash) : doc, system, design, fill, assetIntegrity: assets.integrity, dsBase: new URL(assets.base, origin).href } });
+    const render = () => port?.postMessage({ type: "render", dark: dark(), chapter: chapterFromHash(location.hash, routes), props: { presentation: presentation ?? (navigation && doc.kind === "slides" ? { view: slideLocation(doc, location.hash)?.mode, index: Number(slideLocation(doc, location.hash)?.chapter ?? 1) - 1 } : undefined), doc: navigation ? docWithSharedView(doc, location.hash) : doc, system, design, fill, assetIntegrity: assets.integrity, dsBase: new URL(assets.base, origin).href } });
     const locationChanged = () => {
+      if (!navigation) return;
+      if (doc.kind === "slides" && !slideLocation(doc, location.hash)) return;
       const nextView = location.hash.split("~view=")[1] ?? "";
       if (navigation && nextView !== lastView) { lastView = nextView; render(); return; }
-      const chapter = chapterFromHash(location.hash, routes);
-      if (chapter) port?.postMessage({ type: "location", chapter });
+      const selected = doc.kind === "slides" ? slideLocation(doc, location.hash) : undefined;
+      const chapter = doc.kind === "slides" ? selected?.chapter : chapterFromHash(location.hash, routes);
+      if (chapter) port?.postMessage({ type: "location", chapter, mode: selected?.mode });
     };
     const connect = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow || event.data?.type !== "kages-frame-ready" || port) return;
@@ -49,6 +53,12 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
         } else if (data?.type === "ready") {
           render();
         } else if (data?.type === "navigate" && typeof data.chapter === "string" && routes.includes(data.chapter)) {
+          if (doc.kind === "slides") {
+            const mode = ["normal", "present", "presenter"].includes(data.mode) ? data.mode : "normal";
+            const next = slideHash(data.chapter, mode, slideLocation(doc, location.hash) ? location.hash : "");
+            if (location.hash !== next) history.pushState(null, "", next);
+            return;
+          }
           const view = location.hash.includes("~view=") ? "~view=" + location.hash.split("~view=")[1] : "";
           if (location.hash !== "#" + data.chapter + view) history.pushState(null, "", "#" + data.chapter + view);
         } else if (data?.type === "settled") {
@@ -56,6 +66,8 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
         } else if (data?.type === "layout" && Number.isFinite(data.height)) {
           if (Array.isArray(data.rects)) current.current.onLayout?.(data.rects.filter((r: { id: unknown; left: number; top: number; width: number; height: number }) => typeof r.id === "string" && [r.left, r.top, r.width, r.height].every(Number.isFinite)));
           if (data.metrics && typeof data.metrics === "object") current.current.onMetrics?.(data.metrics);
+          const view = data.presentation, ids = doc.kind === "slides" ? doc.blocks[doc.root]?.slots?.children ?? [] : [];
+          if (view && Number.isInteger(view.index) && ids[view.index] === view.id && ["normal", "present", "presenter", "print"].includes(view.mode) && view.stage && [view.stage.left, view.stage.top, view.stage.width, view.stage.height].every(Number.isFinite)) current.current.onPresentation?.(view);
           setHeight(Math.max(48, Math.min(12000, data.height)));
         } else if (data?.type === "state" && data.state && typeof data.state === "object" && !Array.isArray(data.state)) {
           current.current.onState?.(data.state);
@@ -83,12 +95,19 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
     const frameEl = frame.current;
     const onScrollRequest = (e: Event) => { const d = (e as CustomEvent).detail; if (port && d && Number.isFinite(d.top) && Number.isFinite(d.left)) port.postMessage({ type: "scrollBy", left: d.left, top: d.top }); };
     frameEl?.addEventListener("kages-scroll", onScrollRequest);
+    const onLocationRequest = (event: Event) => {
+      const detail = (event as CustomEvent).detail;
+      if (doc.kind !== "slides" || !detail || !guideRoutes(doc).includes(detail.chapter)) return;
+      port?.postMessage({ type: "location", chapter: detail.chapter, mode: "normal" });
+      if (navigation) history.pushState(null, "", slideHash(detail.chapter, "normal", slideLocation(doc, location.hash) ? location.hash : ""));
+    };
+    frameEl?.addEventListener("kages-location", onLocationRequest);
     const observer = new MutationObserver(() => port?.postMessage({ type: "theme", dark: dark() }));
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => { disposed = true; livePort.current = undefined; port?.close(); frameEl?.removeEventListener("kages-scroll", onScrollRequest); observer.disconnect(); window.removeEventListener("message", connect); window.removeEventListener("hashchange", locationChanged); window.removeEventListener("popstate", locationChanged); };
+    return () => { disposed = true; livePort.current = undefined; port?.close(); frameEl?.removeEventListener("kages-scroll", onScrollRequest); frameEl?.removeEventListener("kages-location", onLocationRequest); observer.disconnect(); window.removeEventListener("message", connect); window.removeEventListener("hashchange", locationChanged); window.removeEventListener("popstate", locationChanged); };
   }, [origin, html, doc, system, assets.base, navigation]);
   // A new design or theme restyles the open frame; only a changed document reloads it.
   React.useEffect(() => { livePort.current?.postMessage({ type: "design", design, dark: forceDark }); }, [design, forceDark]);
   if (frameDoc.error) return <div role="alert" className="kg-missing">{frameDoc.error}</div>;
-  return <iframe ref={frame} title={doc.title || "Kage artifact"} className={className} srcDoc={html || undefined} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" style={{ width: "100%", height: fill ? "100%" : height, border: 0, display: "block" }} />;
+  return <iframe ref={frame} title={doc.title || "Kage artifact"} className={className} srcDoc={html || undefined} allow="fullscreen" allowFullScreen sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" style={{ width: "100%", height: fill ? "100%" : height, border: 0, display: "block" }} />;
 }

@@ -13,6 +13,7 @@ import { useGuestComments } from "@/components/dashboard/comments/use-guest-comm
 import type { KageDoc, Json } from "@/engine/types";
 import { KageUsage } from "@/components/dashboard/kage-usage";
 import { PublishedActions } from "@/components/dashboard/published-actions";
+import { SlidesPrint } from "@/components/dashboard/slides-print";
 import { KageRenderer } from "@/runtime/SandboxedKage";
 
 export default function SharedKagePage({ params }: { params: Promise<{ id: string }> }) {
@@ -49,6 +50,8 @@ export default function SharedKagePage({ params }: { params: Promise<{ id: strin
     );
   }
   if (!doc) return <div className="grid min-h-svh place-items-center p-6 text-sm text-muted-foreground">Loading…</div>;
+
+  if (printView && doc.kind === "slides") return <SlidesPrint doc={doc} />;
 
   if (printView) return <div className="bg-background">
     <div className="flex flex-wrap items-center gap-3 border-b p-4 print:hidden">

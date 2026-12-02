@@ -21,6 +21,7 @@ export function describe(doc: KageDoc, override?: string, stateOverride?: Record
   const ctx = makeCtx(doc, sysId, state, locals);
 
   lines.push('Kage "' + (doc.title || doc.id) + '" · system ' + sysId + (systems[sysId] ? "@" + systems[sysId].version : "") + " · " + templateCount + " blocks" + (templateCount !== Object.keys(blocks).length ? " · " + Object.keys(blocks).length + " instances" : ""));
+  if (doc.kind === "slides") lines.push("kind slides · " + (doc.blocks[doc.root]?.slots?.children?.length ?? 0) + " slides (speaker notes are authored data; audience exports omit them)");
   lines.push("state " + JSON.stringify(state));
 
   const short = (v: Any) => { const t = JSON.stringify(v); return t && t.length > 60 ? t.slice(0, 57) + "…" : t; };

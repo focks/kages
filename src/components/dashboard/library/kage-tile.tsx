@@ -54,6 +54,7 @@ export function KageTile({ card, selected, pinned, onOpen, onPin, onPreview }: T
         <button type="button" data-open className="line-clamp-2 text-left outline-none after:absolute after:inset-0 after:content-['']" onClick={() => onOpen(card.name)} aria-label={`Open ${card.title}`}>{card.title}</button>
       </h3>
       <p className="line-clamp-2 min-h-10 text-[13px] leading-5 text-muted-foreground">{card.description || <span className="italic">No description</span>}</p>
+      {card.docKind === "slides" && <span className="font-mono text-xs text-muted-foreground">{card.slideCount} slides</span>}
       <KindChips kinds={card.kinds} />
       <div className="mt-auto flex items-center gap-x-3 gap-y-1 border-t pt-2.5 text-xs text-muted-foreground flex-wrap">
         <span className="font-mono">{card.repo}</span>

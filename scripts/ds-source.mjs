@@ -19,7 +19,7 @@ export function referenceFile(rel) {
  * silently shipping a bundle with missing roles. */
 export function referenceBundle() {
   let source = referenceFile("project/components/bundle.js");
-  const additions = readFileSync("src/design-system/free-flow.js", "utf8") + "\n" + readFileSync("src/design-system/presentation.js", "utf8") + "\n" + readFileSync("src/design-system/expressive.js", "utf8") + "\n" + readFileSync("src/design-system/diagrams.js", "utf8") + "\n" + readFileSync("src/design-system/rich.js", "utf8") + "\n" + readFileSync("src/design-system/apps.js", "utf8") + "\n" + readFileSync("src/design-system/deck.js", "utf8") + "\n" + readFileSync("src/design-system/charts.js", "utf8") + "\n" + readFileSync("src/design-system/content.js", "utf8") + "\n" + readFileSync("src/design-system/forms.js", "utf8") + "\n" + readFileSync("src/design-system/guides.js", "utf8") + "\n" + readFileSync("src/design-system/polish.js", "utf8") + "\n" + readFileSync("src/design-system/plot.js", "utf8") + "\n" + readFileSync("src/design-system/graph.js", "utf8") + "\n" + readFileSync("src/design-system/statistical.js", "utf8") + "\n" + readFileSync("src/design-system/data-import.js", "utf8") + "\n" + readFileSync("src/design-system/sharp.js", "utf8") + "\n" + readFileSync("src/design-system/boundary.js", "utf8");
+  const additions = readFileSync("src/engine/slides.js", "utf8").replace(/^export /gm, "") + "\n" + readFileSync("src/design-system/free-flow.js", "utf8") + "\n" + readFileSync("src/design-system/presentation.js", "utf8") + "\n" + readFileSync("src/design-system/expressive.js", "utf8") + "\n" + readFileSync("src/design-system/diagrams.js", "utf8") + "\n" + readFileSync("src/design-system/rich.js", "utf8") + "\n" + readFileSync("src/design-system/apps.js", "utf8") + "\n" + readFileSync("src/design-system/deck.js", "utf8") + "\n" + readFileSync("src/design-system/slides.js", "utf8") + "\n" + readFileSync("src/design-system/charts.js", "utf8") + "\n" + readFileSync("src/design-system/content.js", "utf8") + "\n" + readFileSync("src/design-system/forms.js", "utf8") + "\n" + readFileSync("src/design-system/guides.js", "utf8") + "\n" + readFileSync("src/design-system/polish.js", "utf8") + "\n" + readFileSync("src/design-system/plot.js", "utf8") + "\n" + readFileSync("src/design-system/graph.js", "utf8") + "\n" + readFileSync("src/design-system/statistical.js", "utf8") + "\n" + readFileSync("src/design-system/data-import.js", "utf8") + "\n" + readFileSync("src/design-system/sharp.js", "utf8") + "\n" + readFileSync("src/design-system/boundary.js", "utf8");
   const capabilities = readFileSync("src/engine/advanced.js", "utf8").replace(/^export /gm, "");
   const operations = readFileSync("src/design-system/advanced-oracle.js", "utf8");
   // Bundle consumers also discover exports through the design-system header.
@@ -42,6 +42,11 @@ export function referenceBundle() {
   // The renderer expands from its live state on every render; expanding only
   // once at mount would leave filters and computed repeat lists frozen.
   const patches = [
+    ['function renderBlock(id, seen) {', 'function renderBlock(id, seen, preview) {'],
+    ['renderBlock(cid, nseen);', 'renderBlock(cid, nseen, preview);'],
+    ['Object.keys(c.events).forEach(function (ev) { props[c.events[ev].handler]', 'Object.keys(c.events).forEach(function (ev) { if (preview) return; props[c.events[ev].handler]'],
+    ['      props.key = id;', '      if (c.name === "slides") { props._frames = (b.slots.children || []).map(function (sid) { var frame = doc.blocks[sid].props || {}; return {id:sid,title:frame.title,notes:frame.notes,layout:frame.layout}; }); props._presentation = p.presentation; props._fill = p.fill; props._renderSlide = function (index, readonly) { return renderBlock(b.slots.children[index], nseen, readonly); }; }\n      props.key = id;'],
+    ['"data-block": id, "data-type": rr.ref', '"data-block": preview ? undefined : id, "data-preview-block": preview ? id : undefined, "data-type": rr.ref'],
     // A set/toggle path may be an expression (a repeated row writes to list.<index>.field); an invalid one writes nothing.
     ['        case "set": setPath(draft.state, a.path, evaluate(a.value, ctx)); break;\n        case "toggle": setPath(draft.state, a.path, !getPath(draft.state, a.path)); break;', '        case "set": case "toggle": { var wp = actionPath(a.path, ctx, evaluate); if (wp === null) { log.push({ level: "error", msg: a.do + ": the path is not a state path" }); break; } setPath(draft.state, wp, a.do === "set" ? evaluate(a.value, ctx) : !getPath(draft.state, wp)); break; }'],
     // `watch` handlers run after the transaction on the same draft, bounded like the pure engine.
@@ -57,8 +62,8 @@ export function referenceBundle() {
   }
   // Additive roles change catalog capabilities, so every inheriting system
   // advertises a minor release; the existing component refs stay immutable.
-  source = source.replace('version: "1.4.0", className: "kg-sys-core"', 'version: "1.24.0", className: "kg-sys-core"')
-    .replace('version: "2.1.0", className: "kg-sys-ledger"', 'version: "2.21.0", className: "kg-sys-ledger"')
-    .replace('version: "1.0.0", className: "kg-sys-atelier"', 'version: "1.20.0", className: "kg-sys-atelier"');
+  source = source.replace('version: "1.4.0", className: "kg-sys-core"', 'version: "1.25.0", className: "kg-sys-core"')
+    .replace('version: "2.1.0", className: "kg-sys-ledger"', 'version: "2.22.0", className: "kg-sys-ledger"')
+    .replace('version: "1.0.0", className: "kg-sys-atelier"', 'version: "1.21.0", className: "kg-sys-atelier"');
   return source;
 }

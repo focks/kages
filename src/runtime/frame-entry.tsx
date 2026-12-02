@@ -11,6 +11,8 @@ let port: MessagePort | undefined;
 window.addEventListener("error", event => { if (event.error) port?.postMessage({ type: "error", message: event.message }); });
 window.addEventListener("unhandledrejection", event => port?.postMessage({ type: "error", message: String(event.reason) }));
 let revision = 0;
+let renderStarted = 0;
+let firstSlideMs: number | undefined;
 let current: KageRendererProps | undefined;
 let sequence = 0;
 const pending = new Map<number, (v: unknown) => void>();
@@ -30,9 +32,9 @@ window.addEventListener("message", event => {
   if (event.source !== parent || event.data?.type !== "kages-connect" || port || !event.ports[0]) return;
   port = event.ports[0];
   port.onmessage = ({ data }) => {
-    if (data.type === "location" && typeof data.chapter === "string" && /^[a-z][a-z0-9-]{0,47}$/.test(data.chapter)) {
+    if (data.type === "location" && typeof data.chapter === "string" && /^(?:[a-z][a-z0-9-]{0,47}|[1-9][0-9]?)$/.test(data.chapter)) {
       document.documentElement.dataset.kagesChapter = data.chapter;
-      window.dispatchEvent(new CustomEvent("kages-location", { detail: { chapter: data.chapter } }));
+      window.dispatchEvent(new CustomEvent("kages-location", { detail: { chapter: data.chapter, mode: ["normal", "present", "presenter"].includes(data.mode) ? data.mode : undefined } }));
       return;
     }
     if (data.type === "result") { pending.get(data.id)?.(data.value); pending.delete(data.id); return; }
@@ -46,8 +48,9 @@ window.addEventListener("message", event => {
     }
     if (data.type === "theme") { document.documentElement.classList.toggle("dark", !!data.dark); return; }
     if (data.type !== "render") return;
+    renderStarted = performance.now(); firstSlideMs = undefined;
     current = data.props as KageRendererProps;
-    document.documentElement.dataset.kagesChapter = typeof data.chapter === "string" && /^[a-z][a-z0-9-]{0,47}$/.test(data.chapter) ? data.chapter : "";
+    document.documentElement.dataset.kagesChapter = typeof data.chapter === "string" && /^(?:[a-z][a-z0-9-]{0,47}|[1-9][0-9]?)$/.test(data.chapter) ? data.chapter : "";
     document.documentElement.classList.toggle("dark", !!data.dark);
     root.render(<EmbeddedKageRenderer key={++revision} {...current} bridge={bridge} onState={state => port!.postMessage({ type: "state", state })} />);
   };
@@ -56,7 +59,7 @@ window.addEventListener("message", event => {
 // Only chapter slugs cross this boundary; the host validates against its guide.
 window.addEventListener("kages-navigate", ((event: CustomEvent) => {
   const chapter = event.detail?.chapter;
-  if (typeof chapter === "string" && /^[a-z][a-z0-9-]{0,47}$/.test(chapter)) port?.postMessage({ type: "navigate", chapter });
+  if (typeof chapter === "string" && /^(?:[a-z][a-z0-9-]{0,47}|[1-9][0-9]?)$/.test(chapter)) port?.postMessage({ type: "navigate", chapter, mode: event.detail?.mode });
 }) as EventListener);
 // Union display:contents wrappers so discussion pins keep their semantic anchors.
 function rectOf(el: Element, depth = 0): DOMRect | { left: number; top: number; width: number; height: number } | null {
@@ -69,19 +72,27 @@ function rectOf(el: Element, depth = 0): DOMRect | { left: number; top: number; 
   return { left, top, width: Math.max(...kids.map(r => r.left + r.width)) - left, height: Math.max(...kids.map(r => r.top + r.height)) - top };
 }
 let scheduled = false;
+let scheduledFrame = 0;
 let metricsDirty = true;
 let settledRevision = 0;
 function report() {
   scheduled = false;
+  scheduledFrame = 0;
   // Wheel frames only move comment anchors. Scanning every descendant for overflow
   // and image/text diagnostics on every scroll forced unnecessary layout work.
-  const metrics = metricsDirty ? measurePage() : undefined;
+  const firstStage = document.querySelector(".kg-slides [data-current-stage],.kg-deck__stage");
+  if (firstSlideMs === undefined && renderStarted && firstStage?.getBoundingClientRect().width) firstSlideMs = performance.now() - renderStarted;
+  const measured = metricsDirty ? measurePage() : undefined;
+  const metrics = measured && { ...measured, ...(firstSlideMs === undefined ? {} : { firstSlideMs }) };
   metricsDirty = false;
+  const presentation = document.querySelector<HTMLElement>(".kg-slides");
+  const stage = presentation?.querySelector<HTMLElement>("[data-current-stage]");
   const rects = [...document.querySelectorAll("[data-block]")].flatMap(el => {
-    const r = rectOf(el);
+    if (el.closest("[data-slide-preview]")) return [];
+    const r = presentation && el.getAttribute("data-block") === current?.doc.root && stage ? stage.getBoundingClientRect() : rectOf(el);
     return r ? [{ id: el.getAttribute("data-block"), left: r.left, top: r.top, width: r.width, height: r.height }] : [];
   });
-  port?.postMessage({ type: "layout", rects, metrics, height: Math.ceil(document.body.getBoundingClientRect().height) });
+  port?.postMessage({ type: "layout", rects, metrics, presentation: presentation ? { id: presentation.dataset.slideId, index: Number(presentation.dataset.slideIndex), mode: presentation.dataset.mode, stage: stage ? { left: stage.getBoundingClientRect().left, top: stage.getBoundingClientRect().top, width: stage.getBoundingClientRect().width, height: stage.getBoundingClientRect().height } : undefined } : undefined, height: Math.ceil(document.body.getBoundingClientRect().height) });
   if ((document.querySelector(".kg-kage") || document.querySelector(".kg-missing")) && settledRevision !== revision) {
     settledRevision = revision;
     const current = revision;
@@ -91,7 +102,15 @@ function report() {
     });
   }
 }
-function schedule(measure = true) { metricsDirty ||= measure; if (!scheduled) { scheduled = true; requestAnimationFrame(report); } }
+function schedule(measure = true) {
+  metricsDirty ||= measure;
+  // Chrome suspends RAF in offscreen frames. A print view waits for every slide,
+  // including those below the fold, so its readiness cannot depend on visibility.
+  if (current?.presentation?.view === "print") {
+    if (scheduledFrame) { cancelAnimationFrame(scheduledFrame); scheduledFrame = 0; scheduled = false; }
+    if (!scheduled) { scheduled = true; setTimeout(report, 0); }
+  } else if (!scheduled) { scheduled = true; scheduledFrame = requestAnimationFrame(report); }
+}
 // Scroll containment belongs to sandboxHtml: only fill frames own their scrolling.
 new ResizeObserver(() => schedule()).observe(document.body);
 // In a fill frame this document scrolls, which moves every block's rect; comment pins follow those rects.

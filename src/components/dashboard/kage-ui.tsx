@@ -104,6 +104,7 @@ export function relTime(iso: string): string {
 }
 
 export interface KageCard {
+  docKind?: "page" | "slides"; slideCount?: number;
   name: string; ref: string; uuid: string; repo: string; title: string; system: string; blocks: number;
   version: number; state: string; visibility: string; lastAuthor: string; createdAt: string;
   validation: { ok: boolean; errors: number; warnings: number };

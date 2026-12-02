@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { embedOrigins, publishedEmbedOrigins, embedCsp } from "./embed-policy.ts";
@@ -20,7 +21,11 @@ test("embed HTML keeps hostile document content inert and grants no host capabil
   const result = embedHtml(doc, "example", "https://app.getkages.com", ["https://example.com"], "instance");
   assert.doesNotMatch(result.html, /<script>alert/);
   assert.match(result.html, /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/);
+  assert.match(result.html, /allow="fullscreen"/);
   assert.match(result.html, /Host capabilities are not enabled/);
+  // The outer snippet must delegate too; the independent embed host never uses
+  // SandboxedKage, and one missing level denies native fullscreen.
+  assert.match(readFileSync(new URL('../components/dashboard/published-actions.tsx', import.meta.url), 'utf8'), /allow="fullscreen"/);
   assert.match(result.csp, /frame-ancestors 'self' https:\/\/example.com$/);
   assert.match(result.csp, /sha256-/); assert.match(result.csp, /sha384-/);
 });

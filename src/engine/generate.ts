@@ -76,8 +76,9 @@ export function generationSchema(systemId: string): Any {
     title: "Kage generation envelope for " + sys.name + " " + sys.version,
     type: "object",
     additionalProperties: false,
-    required: ["title", "root", "state_json", "data_json", "compositions_json", "blocks"],
+    required: ["title", "root", "state_json", "data_json", "compositions_json", "blocks", "kind"],
     properties: {
+      kind: { type: ["string", "null"], enum: ["page", "slides", null] },
       title: { type: "string" },
       root: { type: "string" },
       state_json: { type: "string", description: "JSON object of initial app state" },
@@ -109,6 +110,7 @@ export function fromGenerated(gen: Any, systemId: string): KageDoc {
     state: parseJ(gen.state_json, {}),
     blocks: {},
   };
+  if (gen.kind != null) doc.kind = gen.kind;
   const data = parseJ(gen.data_json, null);
   if (data) doc.data = data;
   const compositions = parseJ(gen.compositions_json, null);
@@ -152,6 +154,7 @@ export function toGenerated(doc: KageDoc, systemId?: string): Any {
     compositions_json: doc.compositions ? JSON.stringify(doc.compositions) : null,
     blocks: [],
   };
+  if (doc.kind) out.kind = doc.kind;
   Object.keys(doc.blocks).forEach((id) => {
     const b = doc.blocks[id];
     const r = resolve(sysId, b.type);

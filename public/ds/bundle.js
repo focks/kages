@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Kages","components":[{"name":"CoreShell"},{"name":"CoreSidebar"},{"name":"CoreDropdown"},{"name":"CoreTabs"},{"name":"CoreButton"},{"name":"CoreTextInput"},{"name":"CoreCard"},{"name":"CoreStack"},{"name":"CoreText"},{"name":"CoreBadge"},{"name":"CoreStat"},{"name":"CoreTable"},{"name":"LedgerSidebar"},{"name":"LedgerDropdown"},{"name":"LedgerTabs"},{"name":"LedgerButton"},{"name":"LedgerCard"},{"name":"LedgerStat"},{"name":"AtelierSidebar"},{"name":"AtelierDropdown"},{"name":"AtelierTabs"},{"name":"AtelierButton"},{"name":"AtelierCard"},{"name":"AtelierStat"},{"name":"KageRenderer"},{"name":"CorePage"},{"name":"CoreSection"},{"name":"CoreGrid"},{"name":"CoreSplit"},{"name":"CoreImage"},{"name":"CoreCode"},{"name":"CoreList"},{"name":"CoreDivider"},{"name":"CoreTextarea"},{"name":"CoreSlider"},{"name":"CoreCheckbox"},{"name":"CoreBarChart"},{"name":"CoreSectionV2"},{"name":"CoreComposition"},{"name":"CoreLink"},{"name":"CoreRichText"},{"name":"CoreTextField"},{"name":"CoreNumberInput"},{"name":"CoreDateInput"},{"name":"CoreChoice"},{"name":"CoreMultiselect"},{"name":"CoreForm"},{"name":"CoreScene"},{"name":"CoreDiagram"},{"name":"CoreLineChart"},{"name":"CoreScatterChart"},{"name":"CoreDiagramV2"},{"name":"CoreAreaChart"},{"name":"CoreDonutChart"},{"name":"CoreGauge"},{"name":"CoreSparkline"},{"name":"CoreHeatmap"},{"name":"CoreAlert"},{"name":"CoreAccordion"},{"name":"CoreStepper"},{"name":"CoreTimeline"},{"name":"CoreModal"},{"name":"CoreSwitch"},{"name":"CoreCombobox"},{"name":"CoreTree"},{"name":"CoreDataGrid"},{"name":"CoreKanban"},{"name":"CoreCalendar"},{"name":"CoreCarousel"},{"name":"CoreMarkdown"},{"name":"CoreMath"},{"name":"CoreDeck"},{"name":"CoreComboChart"},{"name":"CoreStackedBarChart"},{"name":"CoreFunnelChart"},{"name":"CoreTreemap"},{"name":"CoreSankey"},{"name":"CoreMap"},{"name":"CoreTabPanel"},{"name":"CoreCodeTabs"},{"name":"CoreAnchor"},{"name":"CoreToc"},{"name":"CoreVideo"},{"name":"CoreAudio"},{"name":"CoreGallery"},{"name":"CoreGlossary"},{"name":"CoreReferences"},{"name":"CoreDateRange"},{"name":"CoreFileUpload"},{"name":"CoreGuide"},{"name":"CoreDisclosure"},{"name":"CoreCanvas"},{"name":"CoreTableV2"},{"name":"CoreCartesianPlot"},{"name":"CoreGraphExplorer"},{"name":"CoreGraphExplorerV2"},{"name":"CoreHistogram"},{"name":"CoreBoxPlot"},{"name":"CoreWaterfall"},{"name":"CoreSmallMultiples"},{"name":"CoreCsvImport"},{"name":"CoreSourceStatus"},{"name":"CoreCanvasV2"},{"name":"CoreGuideV2"},{"name":"CorePreciseDiagram"},{"name":"CoreGraphExplorerV3"},{"name":"CoreGraphExplorerV4"},{"name":"CoreBoundaryDiagramV2"},{"name":"CoreBoundaryDiagram"},{"name":"CoreBoundaryDiagramV3"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Kages","components":[{"name":"CoreShell"},{"name":"CoreSidebar"},{"name":"CoreDropdown"},{"name":"CoreTabs"},{"name":"CoreButton"},{"name":"CoreTextInput"},{"name":"CoreCard"},{"name":"CoreStack"},{"name":"CoreText"},{"name":"CoreBadge"},{"name":"CoreStat"},{"name":"CoreTable"},{"name":"LedgerSidebar"},{"name":"LedgerDropdown"},{"name":"LedgerTabs"},{"name":"LedgerButton"},{"name":"LedgerCard"},{"name":"LedgerStat"},{"name":"AtelierSidebar"},{"name":"AtelierDropdown"},{"name":"AtelierTabs"},{"name":"AtelierButton"},{"name":"AtelierCard"},{"name":"AtelierStat"},{"name":"KageRenderer"},{"name":"CorePage"},{"name":"CoreSection"},{"name":"CoreGrid"},{"name":"CoreSplit"},{"name":"CoreImage"},{"name":"CoreCode"},{"name":"CoreList"},{"name":"CoreDivider"},{"name":"CoreTextarea"},{"name":"CoreSlider"},{"name":"CoreCheckbox"},{"name":"CoreBarChart"},{"name":"CoreSectionV2"},{"name":"CoreComposition"},{"name":"CoreLink"},{"name":"CoreRichText"},{"name":"CoreTextField"},{"name":"CoreNumberInput"},{"name":"CoreDateInput"},{"name":"CoreChoice"},{"name":"CoreMultiselect"},{"name":"CoreForm"},{"name":"CoreScene"},{"name":"CoreDiagram"},{"name":"CoreLineChart"},{"name":"CoreScatterChart"},{"name":"CoreDiagramV2"},{"name":"CoreAreaChart"},{"name":"CoreDonutChart"},{"name":"CoreGauge"},{"name":"CoreSparkline"},{"name":"CoreHeatmap"},{"name":"CoreAlert"},{"name":"CoreAccordion"},{"name":"CoreStepper"},{"name":"CoreTimeline"},{"name":"CoreModal"},{"name":"CoreSwitch"},{"name":"CoreCombobox"},{"name":"CoreTree"},{"name":"CoreDataGrid"},{"name":"CoreKanban"},{"name":"CoreCalendar"},{"name":"CoreCarousel"},{"name":"CoreMarkdown"},{"name":"CoreMath"},{"name":"CoreDeck"},{"name":"CoreSlides"},{"name":"CoreSlide"},{"name":"CoreComboChart"},{"name":"CoreStackedBarChart"},{"name":"CoreFunnelChart"},{"name":"CoreTreemap"},{"name":"CoreSankey"},{"name":"CoreMap"},{"name":"CoreTabPanel"},{"name":"CoreCodeTabs"},{"name":"CoreAnchor"},{"name":"CoreToc"},{"name":"CoreVideo"},{"name":"CoreAudio"},{"name":"CoreGallery"},{"name":"CoreGlossary"},{"name":"CoreReferences"},{"name":"CoreDateRange"},{"name":"CoreFileUpload"},{"name":"CoreGuide"},{"name":"CoreDisclosure"},{"name":"CoreCanvas"},{"name":"CoreTableV2"},{"name":"CoreCartesianPlot"},{"name":"CoreGraphExplorer"},{"name":"CoreGraphExplorerV2"},{"name":"CoreHistogram"},{"name":"CoreBoxPlot"},{"name":"CoreWaterfall"},{"name":"CoreSmallMultiples"},{"name":"CoreCsvImport"},{"name":"CoreSourceStatus"},{"name":"CoreCanvasV2"},{"name":"CoreGuideV2"},{"name":"CorePreciseDiagram"},{"name":"CoreGraphExplorerV3"},{"name":"CoreGraphExplorerV4"},{"name":"CoreBoundaryDiagramV2"},{"name":"CoreBoundaryDiagram"},{"name":"CoreBoundaryDiagramV3"}]} */
 /*
  * Kages reference bundle.
  *   - 3 design systems (core, ledger, atelier) = token scope + component map
@@ -345,6 +345,66 @@
     stat: contract("core", "stat", "1.0.0", "kages/stat@1", CoreStat, { tokens: ["ink", "ink-muted", "success", "danger"], agent: { use: "3–4 KPIs in a stack with `columns`. Feed `value` with `$count`/`$sum` over data.", avoid: "More than 6 in a row." } }),
     table: contract("core", "table", "1.0.0", "kages/table@1", CoreTable, { tokens: ["surface", "line", "sunken"], agent: { use: "Records; bind `rows` to `$filter` over a data source for interactive filtering.", avoid: "Over ~200 rows without paging." } })
   };
+// The slide tree remains the ordinary flat block graph. Shared by the pure engine
+// and additive oracle so a renderer never accepts a structure agents cannot validate.
+// See oracle/slides.feature.
+const SLIDE_LAYOUTS = ['title', 'section', 'content', 'two-column', 'media', 'quote', 'big-number'];
+
+/** Findings are advisory only for visual fit; malformed presentation structure is
+ * rejected. contractOf resolves roles rather than guessing at qualified refs. */
+function slideFindings(doc, contractOf) {
+  const errors = [], warnings = [];
+  const add = (at, code, msg, warning = false) => (warning ? warnings : errors).push({ at, code, msg });
+  const blocks = doc.blocks || {}, role = id => contractOf(blocks[id]?.type)?.role || contractOf(blocks[id]?.type)?.name;
+  if (doc.kind !== undefined && doc.kind !== 'page' && doc.kind !== 'slides') add('/kind', 'bad-kind', 'Document kind must be page or slides');
+  for (const [name, def] of Object.entries(doc.compositions || {})) for (const [id, b] of Object.entries(def?.blocks || {})) {
+    const c = contractOf(b?.type); if (c && ['slide', 'slides'].includes(c.role || c.name)) add('/compositions/' + name + '/blocks/' + id, 'slide-placement', 'Structural slide frames cannot be composition definitions');
+  }
+  const frames = Object.keys(blocks).filter(id => role(id) === 'slide');
+  const roots = Object.keys(blocks).filter(id => role(id) === 'slides');
+  if (doc.kind !== 'slides') {
+    if (frames.length || roots.length) add('/kind', 'slides-kind', 'Slide frames require kind:slides and a slides root');
+    return { errors, warnings };
+  }
+  if (role(doc.root) !== 'slides' || roots.length !== 1) add('/root', 'slides-root', 'A slides Kage needs exactly one slides root');
+  if (doc.root === 'root') add('/root', 'slide-root-claim', 'Use slides as the root block id to keep its claim separate from the structural root claim', true);
+  const ids = blocks[doc.root]?.slots?.children || [];
+  if (ids.length < 1 || ids.length > 60) add('/blocks/' + doc.root, 'slide-count', 'A presentation has 1 to 60 slides');
+  let total = 0;
+  for (const id of [...new Set([...ids, ...frames])]) {
+    const b = blocks[id], at = '/blocks/' + id;
+    if (role(id) !== 'slide') { add(at, 'slide-frame', 'Every presentation child must be a slide frame'); continue; }
+    if (!ids.includes(id)) add(at, 'slide-placement', 'Slide frames belong directly in the presentation children slot');
+    const p = b.props || {}, layout = p.layout || 'content';
+    if (typeof p.title !== 'string' || !p.title.trim() || p.title.length > 160) add(at + '/props/title', 'slide-title', 'Slide titles have 1 to 160 characters');
+    if (p.notes !== undefined && (typeof p.notes !== 'string' || p.notes.length > 8000)) add(at + '/props/notes', 'slide-notes', 'Speaker notes are plain text up to 8000 characters');
+    if (!SLIDE_LAYOUTS.includes(layout)) add(at + '/props/layout', 'slide-layout', 'Choose an installed slide layout');
+    const primary = b.slots?.children || [], secondary = b.slots?.secondary || [];
+    if (layout !== 'title' && layout !== 'section' && !primary.length) add(at, 'slide-empty', 'This layout needs primary content');
+    if (layout === 'two-column' ? !secondary.length : secondary.length > 0) add(at, 'slide-slot', layout === 'two-column' ? 'Two-column needs both content slots' : 'Only two-column accepts secondary content');
+    const seen = new Set();
+    function walk(child, depth = 0) {
+      if (seen.has(child) || depth > 64 || !blocks[child]) return;
+      seen.add(child);
+      for (const children of Object.values(blocks[child].slots || {})) for (const c of children) walk(c, depth + 1);
+    }
+    [...primary, ...secondary].forEach(child => walk(child)); total += seen.size;
+    if (seen.size > 40) add(at, 'slide-block-limit', 'Split this slide: at most 40 rendered content blocks');
+    const content = [...seen].map(child => blocks[child]);
+    const chars = content.reduce((n, child) => n + JSON.stringify(Object.fromEntries(Object.entries(child.props || {}).filter(([key]) => key !== 'src' && key !== 'href'))).length, 0);
+    if (p.title?.length > 90 || chars > 2400 || content.some(child => (child.props?.rows?.length || 0) > 10)) add(at, 'slide-overflow', 'Content may not fit the fixed stage; shorten it or split the slide, then render to check', true);
+    if (layout === 'quote' && !content.some(c => Array.isArray(c.props?.nodes) && c.props.nodes.some(n => n && typeof n.attribution === 'string' && n.attribution.trim()) || typeof c.props?.text === 'string' && /(?:^|\n)\s*(?:>\s*)?[—–-]\s+\S/.test(c.props.text))) add(at, 'slide-attribution', 'Add visible attribution to this quotation', true);
+    const roles = [...seen].map(role);
+    if (layout === 'media' && !roles.includes('image') || layout === 'big-number' && !roles.includes('stat') || layout === 'quote' && !content.some(c => c.type?.includes('rich-text') && JSON.stringify(c.props).includes('quote') || c.type?.includes('markdown') && typeof c.props?.text === 'string' && /^\s*>/m.test(c.props.text))) add(at, 'slide-layout-content', 'Use content matching this slide layout, or choose content layout', true);
+  }
+  for (const id of [doc.root, ...frames]) {
+    const b = blocks[id]; if (!b) continue;
+    if (b.bind || b.repeat || b.visible !== undefined || b.watch) add('/blocks/' + id, 'slide-static', 'Presentation frames have literal metadata and static placement; bind normal content blocks instead');
+  }
+  if (total > 2400) add('/blocks', 'slides-block-limit', 'A presentation supports at most 2400 rendered content blocks');
+  return { errors, warnings };
+}
+
 /* Additional portable contracts run inside the reference bundle's closure.
  * Composition stays data: bounded design choices become classes, while text,
  * code and labels remain React text nodes. See oracle/free-flow.feature. */
@@ -1639,6 +1699,91 @@
     agent: { use: "A presentation: a talk, pitch or walkthrough shown one slide at a time. slides [{layout?:title|section|content|split|quote|stat, eyebrow?, title?, text?, items?:string[<=8], quote?, cite?, value?, caption?, src?, alt?, notes?}], up to 60. Open with a title slide, give every slide one idea and at most 8 short items, and use split with src+alt when a picture carries the point. ratio 16:9 (default) or 4:3; palette tints the stage; notes:true shows each slide's notes under it. change emits {index}; the shown index is the public output `index`, so a progress label or a link can bind to it. Navigation clamps at both ends. Use carousel for an unordered gallery, guide for chaptered reading." }
   });
   Object.assign(freeFlowExports, { CoreDeck: CoreDeck });
+
+/* Presentation contracts use the normal slot graph, preserving immutable block
+ * identity for patches, signatures and comments. The renderer supplies metadata
+ * and a separate read-only next render pass; authored props never contain code.
+ * See oracle/slides.feature. */
+  function CoreSlide(p) {
+    var layout = choice(p.layout, SLIDE_LAYOUTS, 'content');
+    return h('article', { className: 'kg-slide kg-slide--' + layout + ' kg-palette-' + regionPalette(p.palette) },
+      h('h1', { className: 'kg-slide__title' }, p.title),
+      h('div', { className: 'kg-slide__body' }, h('div', { className: 'kg-slide__primary' }, p.children), layout === 'two-column' ? h('div', { className: 'kg-slide__secondary' }, p.secondary) : null));
+  }
+  function SlideStage(p) {
+    var ref = R().useRef(null), size = R().useState(1), scale = size[0];
+    R().useLayoutEffect(function () {
+      var el = ref.current; if (!el) return;
+      function resize() { var width = el.parentElement.clientWidth; var k = width / 1280; if (p.fill) k = Math.min(k, Math.max(160, window.innerHeight - 170) / 720); size[1](Math.max(.01, k)); }
+      resize(); var ro = new ResizeObserver(resize); ro.observe(el.parentElement); window.addEventListener('resize', resize);
+      return function () { ro.disconnect(); window.removeEventListener('resize', resize); };
+    }, [p.fill]);
+    return h('div', { ref: ref, className: 'kg-slides__stage', 'data-current-stage': p.current ? 'true' : undefined, style: { width: 1280 * scale, height: 720 * scale }, tabIndex: p.current ? 0 : undefined, role: 'group', 'aria-roledescription': 'slide', 'aria-label': p.label, onClick: function (e) { if (p.current && p.onAdvance && ['kg-slide', 'kg-slides__canvas', 'kg-slides__stage'].some(function (cls) { return e.target.classList.contains(cls); })) p.onAdvance(); } },
+      h('div', { className: 'kg-slides__canvas', style: { transform: 'scale(' + scale + ')' } }, p.children));
+  }
+  function CoreSlides(p) {
+    var frames = p._frames || [], children = R().Children.toArray(p.children), count = frames.length || children.length;
+    var local = R().useState(0), at = Math.max(0, Math.min(count - 1, Math.floor(typeof p.index === 'number' ? p.index : local[0])));
+    var initial = p._presentation || {}, modeState = R().useState(initial.view || 'normal'), mode = modeState[0];
+    var printState = R().useState(false), printing = printState[0] || mode === 'print';
+    var overflow = R().useState(false);
+    var timer = R().useState(0), running = R().useState(false), root = R().useRef(null), invoker = R().useRef(null), status = R().useState('');
+    function go(index) { var next = Math.max(0, Math.min(count - 1, index)); local[1](next); if (next !== at) fire(p.onChange, { index: next }); }
+    function navigate(index, view) { go(index); if (view) modeState[1](view); window.dispatchEvent(new CustomEvent('kages-navigate', { detail: { chapter: String(index + 1), mode: view || mode } })); }
+    R().useEffect(function () { if (typeof p.index === 'number' && p.index !== at) fire(p.onChange, { index: at }); }, [p.index, at]);
+    R().useEffect(function () {
+      if (typeof initial.index === 'number') go(initial.index);
+      function locationChanged(e) { var n = Number(e.detail && e.detail.chapter); if (Number.isInteger(n) && n >= 1 && n <= count) go(n - 1); if (e.detail && ['normal','present','presenter'].indexOf(e.detail.mode) >= 0) modeState[1](e.detail.mode); }
+      window.addEventListener('kages-location', locationChanged); return function () { window.removeEventListener('kages-location', locationChanged); };
+    }, [count]);
+    R().useEffect(function () { if (!running[0]) return; var start = performance.now(), before = timer[0]; var id = setInterval(function () { timer[1](before + Math.floor((performance.now() - start) / 1000)); }, 250); return function () { clearInterval(id); }; }, [running[0]]);
+    R().useEffect(function () {
+      function ended() { if (!document.fullscreenElement) { modeState[1]('normal'); requestAnimationFrame(function () { if (invoker.current) invoker.current.focus(); }); } }
+      function before() { if (window.ReactDOM && window.ReactDOM.flushSync) window.ReactDOM.flushSync(function () { printState[1](true); }); else printState[1](true); }
+      function after() { printState[1](false); }
+      document.addEventListener('fullscreenchange', ended); window.addEventListener('beforeprint', before); window.addEventListener('afterprint', after);
+      return function () { document.removeEventListener('fullscreenchange', ended); window.removeEventListener('beforeprint', before); window.removeEventListener('afterprint', after); };
+    }, []);
+    R().useEffect(function () {
+      var stage = root.current && root.current.querySelector('[data-current-stage]'); if (!stage) return;
+      function check() { var r = stage.getBoundingClientRect(); overflow[1](Array.from(stage.querySelectorAll('.kg-slide *')).some(function (e) { var b = e.getBoundingClientRect(); return b.width > 1 && b.height > 1 && (b.right > r.right + 1 || b.bottom > r.bottom + 1) && getComputedStyle(e).position !== 'absolute'; })); }
+      var ro = new ResizeObserver(check); ro.observe(stage); var mo = new MutationObserver(check); mo.observe(stage, { childList: true, subtree: true, attributes: true }); check();
+      return function () { ro.disconnect(); mo.disconnect(); };
+    }, [at, mode]);
+    function present(e) { invoker.current = e.currentTarget; modeState[1]('present'); if (root.current.requestFullscreen) root.current.requestFullscreen().catch(function () { status[1]('Fullscreen is unavailable here. Presentation mode remains open.'); }); }
+    function keys(e) {
+      if (e.key === 'Escape') { modeState[1]('normal'); if (document.fullscreenElement) document.exitFullscreen(); if (invoker.current) invoker.current.focus(); return; }
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('input,textarea,select,[contenteditable=true],[role=slider],[role=application],svg,a') || e.key === ' ' && e.target.closest('button')) return;
+      var map = { ArrowRight: at + 1, PageDown: at + 1, ' ': at + 1, ArrowLeft: at - 1, PageUp: at - 1, Home: 0, End: count - 1 };
+      if (Object.prototype.hasOwnProperty.call(map, e.key)) { e.preventDefault(); navigate(Math.max(0, Math.min(count - 1, map[e.key]))); }
+    }
+    function stage(index, preview) { return h(SlideStage, { key: preview ? 'preview-' + index : 'active', current: !preview, onAdvance: function () { navigate(Math.min(count - 1, at + 1)); }, fill: !printing && (mode === 'present' || !!p._fill), label: 'Slide ' + (index + 1) + ' of ' + count }, p._renderSlide ? p._renderSlide(index, preview) : children[index]); }
+    if (!count) return h('p', null, 'No slides');
+    var current = frames[at] || {}, next = frames[at + 1];
+    return h('section', { ref: root, className: 'kg-slides', 'data-mode': printing ? 'print' : mode, 'data-slide-index': at, 'data-slide-id': current.id, 'aria-label': p.label, 'aria-roledescription': 'presentation', onKeyDown: keys },
+      printing ? h('div', { className: 'kg-slides__print' }, (initial.single ? [at] : frames.map(function (_, i) { return i; })).map(function (i) { return h('div', { key: i, className: 'kg-slides__print-page' }, stage(i, false)); })) :
+      h('div', { className: 'kg-slides__workspace' }, h('div', { className: 'kg-slides__current' }, stage(at, false)), mode === 'presenter' ? h('aside', { className: 'kg-slides__presenter', 'aria-label': 'Presenter view' },
+        h('h2', null, 'Next: ' + (next ? next.title : 'End of presentation')),
+        next ? h('div', { inert: true, 'aria-hidden': 'true', 'data-slide-preview': 'true' }, stage(at + 1, true)) : null,
+        h('h2', null, 'Speaker notes'), h('p', { className: 'kg-slides__notes' }, current.notes || 'No notes for this slide.'),
+        h('output', { 'aria-label': 'Elapsed time' }, Math.floor(timer[0] / 60) + ':' + String(timer[0] % 60).padStart(2, '0')),
+        h('button', { className: 'kg-btn', onClick: function () { running[1](!running[0]); } }, running[0] ? 'Pause timer' : 'Start timer'),
+        h('button', { className: 'kg-btn', onClick: function () { running[1](false); timer[1](0); } }, 'Reset timer')) : null),
+      !printing ? h('div', { className: 'kg-slides__chrome' },
+        h('div', { className: 'kg-deck__bar' }, h('button', { className: 'kg-btn', 'aria-disabled': at === 0, onClick: function () { navigate(Math.max(0, at - 1)); } }, 'Previous'),
+          h('span', { role: 'status', 'aria-live': 'polite' }, (at + 1) + ' / ' + count + ' · ' + (current.title || 'Slide')),
+          h('button', { className: 'kg-btn', 'aria-disabled': at === count - 1, onClick: function () { navigate(Math.min(count - 1, at + 1)); } }, 'Next')),
+        h('div', { className: 'kg-slides__actions' }, h('button', { className: 'kg-btn', onClick: present }, 'Present'), h('button', { className: 'kg-btn', onClick: function () { navigate(at, mode === 'presenter' ? 'normal' : 'presenter'); } }, mode === 'presenter' ? 'Audience view' : 'Presenter view'), mode !== 'normal' ? h('button', { className: 'kg-btn', onClick: function () { modeState[1]('normal'); if (document.fullscreenElement) document.exitFullscreen(); } }, 'Exit presentation') : null),
+        mode !== 'present' ? h('ol', { className: 'kg-slides__rail', 'aria-label': 'Slides' }, frames.map(function (s, i) { return h('li', { key: s.id }, h('button', { className: 'kg-deck__thumb', 'aria-current': at === i ? 'true' : undefined, onClick: function () { navigate(i); } }, (i + 1) + '. ' + s.title)); })) : null,
+        overflow[0] && mode === 'normal' ? h('p', { role: 'status', className: 'kg-slides__overflow' }, 'Content exceeds this slide. Shorten it or split the slide before presenting.') : null,
+        status[0] ? h('p', { role: 'status' }, status[0]) : null) : null);
+  }
+  interfaces['kages/slides@1'] = { role: 'slides', summary: 'Whole presentation root. Requires document kind:slides; ordered children are slide frames with normal blocks.', props: { label: S('string', { required: true }), index: S('number') }, slots: { children: { required: true, max: 60 } }, local: { index: { type: 'number', default: 0 } }, events: { change: { payload: { index: 'number' } } }, outputs: ['index'] };
+  DEFAULTS.slides = { change: [{ do: 'setLocal', key: 'index', value: { $event: 'index' } }] };
+  core.slides = contract('core', 'slides', '1.0.0', 'kages/slides@1', CoreSlides, { agent: { use: 'A whole presentation, with kind:slides. Use root id slides (not root), ordered children of type slide. Notes appear only in presenter view. Use deck for legacy compact text-only embedded decks.' } });
+  interfaces['kages/slide@1'] = { role: 'slide', summary: 'A fixed 16:9 frame holding ordinary blocks; only directly under a slides root.', props: { title: S('string', { required: true }), layout: S('string', { enum: SLIDE_LAYOUTS, default: 'content' }), palette: S('string', { enum: REGION_PALETTES, default: 'inherit' }), notes: S('string') }, slots: { children: {}, secondary: {} } };
+  core.slide = contract('core', 'slide', '1.0.0', 'kages/slide@1', CoreSlide, { agent: { use: 'One idea per slide. title/section may have no body. two-column requires both slots; all other layouts use children only. Dense content must be split, not shrunk. Notes are authored data, not private secrets.' } });
+  Object.assign(freeFlowExports, { CoreSlides: CoreSlides, CoreSlide: CoreSlide });
 
 /* Batch 4: richer data visualisation — combo, stacked bar, funnel, treemap,
  * Sankey and map. Same rules as rich.js: numbers are sanitised and bounded
@@ -3010,9 +3155,9 @@
   };
   function extend(base, own) { var o = {}, k; for (k in base) o[k] = base[k]; for (k in own) o[k] = own[k]; return o; }
   var systems = {
-    core: { id: "core", name: "Kages Core", version: "1.24.0", className: "kg-sys-core", extends: null, summary: "Neutral lattice system. The base every other system extends.", components: core },
-    ledger: { id: "ledger", name: "Ledger", version: "2.21.0", className: "kg-sys-ledger", extends: "core@1", summary: "Dense, square, mono-numeral system for data and operations tools.", components: extend(core, ledger) },
-    atelier: { id: "atelier", name: "Atelier", version: "1.20.0", className: "kg-sys-atelier", extends: "core@1", summary: "Soft, editorial, serif system for consumer and storytelling artifacts.", components: extend(core, atelier) }
+    core: { id: "core", name: "Kages Core", version: "1.25.0", className: "kg-sys-core", extends: null, summary: "Neutral lattice system. The base every other system extends.", components: core },
+    ledger: { id: "ledger", name: "Ledger", version: "2.22.0", className: "kg-sys-ledger", extends: "core@1", summary: "Dense, square, mono-numeral system for data and operations tools.", components: extend(core, ledger) },
+    atelier: { id: "atelier", name: "Atelier", version: "1.21.0", className: "kg-sys-atelier", extends: "core@1", summary: "Soft, editorial, serif system for consumer and storytelling artifacts.", components: extend(core, atelier) }
   };
 
   /* resolve a block `type` against a system:
@@ -3162,7 +3307,7 @@
       if (p.onState) p.onState(draft.state);
     }
 
-    function renderBlock(id, seen) {
+    function renderBlock(id, seen, preview) {
       seen = seen || {};
       if (seen[id]) return h(Missing, { key: id, id: id, msg: "slot cycle" });
       var b = doc.blocks[id]; if (!b) return h(Missing, { key: id, id: id, msg: "no such block" });
@@ -3173,12 +3318,13 @@
       try { props = merge({}, ctx.output(id)); } catch (e) { return h(Missing, { key: id, id: id, msg: e.message }); }
       var nseen = merge(seen, {}); nseen[id] = true;
       Object.keys(c.slots).forEach(function (sl) {
-        var kids = ((b.slots || {})[sl] || []).map(function (cid) { return renderBlock(cid, nseen); });
+        var kids = ((b.slots || {})[sl] || []).map(function (cid) { return renderBlock(cid, nseen, preview); });
         if (sl === "children") props.children = kids; else props[sl] = kids;
       });
-      Object.keys(c.events).forEach(function (ev) { props[c.events[ev].handler] = function (payload) { dispatch(id, ev, payload); }; });
+      Object.keys(c.events).forEach(function (ev) { if (preview) return; props[c.events[ev].handler] = function (payload) { dispatch(id, ev, payload); }; });
+      if (c.name === "slides") { props._frames = (b.slots.children || []).map(function (sid) { var frame = doc.blocks[sid].props || {}; return {id:sid,title:frame.title,notes:frame.notes,layout:frame.layout}; }); props._presentation = p.presentation; props._fill = p.fill; props._renderSlide = function (index, readonly) { return renderBlock(b.slots.children[index], nseen, readonly); }; }
       props.key = id;
-      return h("div", { key: id, className: "kg-block", "data-block": id, "data-type": rr.ref, style: { display: "contents" } }, h(rr.impl, props));
+      return h("div", { key: id, className: "kg-block", "data-block": preview ? undefined : id, "data-preview-block": preview ? id : undefined, "data-type": rr.ref, style: { display: "contents" } }, h(rr.impl, props));
     }
     return h("div", { className: cx("kg-kage", sys.className, p.className), "data-system": sys.id + "@" + sys.version }, renderBlock(doc.root));
   }
@@ -3860,21 +4006,25 @@ function boundaryFindings(p) {
   var baseValidate = validate;
   validate = function (doc, override) {
     var result = baseValidate(doc, override);
+    var slides = slideFindings(doc, function (type) { return type ? resolve(result.system, type).contract : undefined; });
     var errors = advancedFindings(doc, function (d) { return baseValidate(d, override); }, isExpr, walkExpr, function (type) { return resolve(result.system, type).contract; });
     if (result.ok && !errors.length) {
       try { var expanded = expandDocument(doc, makeCtx(doc, result.system, doc.state || {}, initLocals(doc, result.system)), evaluate, getPath, function (d) { return makeCtx(d, result.system, doc.state || {}, initLocals(d, result.system)); });
+        var expandedSlides = slideFindings(expanded, function (type) { return type ? resolve(result.system, type).contract : undefined; });
+        if (!slides.errors.length) expandedSlides.errors.forEach(function (f) { if (["slide-block-limit", "slides-block-limit"].indexOf(f.code) >= 0) errors.push(f); });
         var ctx = makeCtx(expanded, result.system, doc.state || {}, initLocals(expanded, result.system));
         Object.keys(expanded.blocks).forEach(function (id) { var b = expanded.blocks[id]; if (b.type === "composition" && doc.compositions && doc.compositions[b.props.name] && doc.compositions[b.props.name].outputType) ctx.output(id); });
       }
       catch (e) { errors.push({ at: "/blocks", code: "bad-expansion", msg: e.message }); }
     }
-    return merge(result, { ok: result.ok && !errors.length, errors: result.errors.concat(errors) });
+    return merge(result, { ok: result.ok && !errors.length && !slides.errors.length, errors: result.errors.concat(errors, slides.errors), warnings: result.warnings.concat(slides.warnings) });
   };
   var baseDescribe = describe;
   describe = function (doc, override, state) {
     var sys = systemOf(doc, override), count = Object.keys(doc.blocks || {}).length;
     var expanded = expandDocument(doc, makeCtx(doc, sys, state || doc.state || {}, initLocals(doc, sys)), evaluate, getPath, function (d) { return makeCtx(d, sys, state || doc.state || {}, initLocals(d, sys)); });
     var text = baseDescribe(expanded, override, state);
+    if (doc.kind === "slides") text = text.replace("\nstate ", "\nkind slides · " + (doc.blocks[doc.root].slots.children || []).length + " slides (speaker notes are authored data; audience exports omit them)\nstate ");
     var instances = Object.keys(expanded.blocks).length;
     return text.replace(" · " + instances + " blocks\n", " · " + count + " blocks" + (instances !== count ? " · " + instances + " instances" : "") + "\n");
   };
@@ -3882,6 +4032,7 @@ function boundaryFindings(p) {
   generationSchema = function (sys) {
     var schema = baseSchema(sys);
     schema.required.splice(4, 0, "compositions_json");
+    schema.required.push("kind"); schema.properties.kind = { type: ["string", "null"], enum: ["page", "slides", null] };
     schema.properties.compositions_json = { type: ["string", "null"], description: "JSON object of local compositions: typed inputs, root, blocks, optional output" };
     schema.properties.blocks.items.anyOf.forEach(function (v) {
       v.required.push("repeat_json");
@@ -3892,6 +4043,7 @@ function boundaryFindings(p) {
   var baseToGenerated = toGenerated;
   toGenerated = function (doc, sys) {
     var envelope = baseToGenerated(doc, sys);
+    if (doc.kind) envelope.kind = doc.kind;
     envelope.compositions_json = doc.compositions ? JSON.stringify(doc.compositions) : null;
     envelope.blocks.forEach(function (g) {
       var b = doc.blocks[g.id], c = resolve(systemOf(doc, sys), b.type).contract;
@@ -3907,6 +4059,7 @@ function boundaryFindings(p) {
   var baseFromGenerated = fromGenerated;
   fromGenerated = function (g, sys) {
     var doc = baseFromGenerated(g, sys);
+    if (g.kind != null) doc.kind = g.kind;
     var compositions = parseJ(g.compositions_json, null); if (compositions) doc.compositions = compositions;
     (g.blocks || []).forEach(function (b) { if (b.repeat_json) doc.blocks[b.id].repeat = parseJ(b.repeat_json); });
     return doc;

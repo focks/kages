@@ -1,9 +1,51 @@
 ---
 name: kages-slide-decks
-description: "The deck form: a Kage that is presented one slide at a time with the deck block — layouts, slide rail, speaker notes, keyboard navigation and the rules for a deck that reads at rest. Read before building any talk, pitch, review or walkthrough Kage. A page to be scrolled is report-kages or answer-pages; this is for something shown."
+description: "The presentation form: a whole-Kage slides kind composed from normal blocks, with layouts, a slide rail, fullscreen, presenter notes and a timer. Also covers the legacy embedded deck block. Read before building a talk, pitch, review or walkthrough; use report-kages or answer-pages for scrolling documents."
 ---
 
 # Slide decks
+
+## Whole-Kage slides (new presentations)
+
+Use document `kind:"slides"` with root block id `slides`, a `slides` block with
+`props.label` and an ordered `slots.children` list. Each child is a normal `slide`
+block: `props:{title,layout,notes?,palette?}`, `slots:{children:[blockIds],secondary?}`.
+Contents are ordinary blocks from the system: charts, diagrams, raster images,
+tables and text. The flat block map, ids, signatures and patch operations stay the same.
+Core 1.25+, Ledger 2.22+ and Atelier 1.21+ support this kind. Start from
+`block-presentation`; page Kages omit kind (or use page).
+
+Layouts: title and section may have no body. content, media, quote and big-number
+require children. two-column requires both children and secondary; all other
+layouts reject populated secondary. Up to 60 slides, 40 rendered content blocks
+per slide; title <=160 chars and notes <=8000. Structural metadata stays literal;
+put bindings/repeats inside content instead. Do not name the root block `root`:
+it collides with the structural claim key. The validator warns about that choice.
+
+The stage is fixed 16:9, uniformly scaled on phones; controls stay native size.
+Dense charts need landscape/fullscreen. Render every slide and split clipped
+content. Normal audience view omits notes; Presenter view shows current/next,
+notes and start/pause/reset timer. Next is an inert preview. Notes are signed
+content available to readers, not private information. Present needs a trusted
+click; embed fullscreen also requires delegation by its embedding host.
+
+CLI: `kages from-markdown talk.md --kind slides --create` (from-outline is an
+alias). Standalone `---` breaks slides outside code fences/frontmatter. A heading-only
+opening becomes title, subsequent heading-only segments section. REST/MCP use
+`outline_to_kage` with `{markdown,docKind:"slides"}`, then `create_kage` with `{doc}`.
+Patch notes at `/blocks/<slideId>/props/notes`; reorder the root's
+`/blocks/slides/slots/children`. The latter is governed by the slides block claim;
+changing document `/kind` is structural and governed by the `root` claim.
+
+Dedicated opt-in links use `#3~mode=presenter`, with optional `~view=<shared-state JSON>`
+last. Wrong order/duplicates are ignored as a whole. Embedded cards keep navigation
+local. Export JSON, Markdown (without notes), artifact HTML, or use the shared
+page's Print / save PDF view: one slide per landscape page. PPTX is out of scope.
+For screenshots use `kages screenshot talk.kage.json --slide 2 --view presenter`
+or local MCP `render_kage` with slide/view. Screenshots of present mode do not prove
+native fullscreen: the browser test uses real trusted input for that.
+
+## Legacy embedded deck block
 
 Use the `deck` block (core 1.20+, ledger 2.17+, atelier 1.16+). It shows one
 slide on a fixed-ratio stage with Previous and Next, a rail of slide buttons,
