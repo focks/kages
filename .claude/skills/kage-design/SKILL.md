@@ -147,6 +147,17 @@ figures fill or centre in the same width. Size every diagram to that column
 (see `kage-diagramming`), so the figure, its caption and the prose share one
 edge on each side.
 
+**Pair, don't stack.** A page where every block runs full width, one under
+another, reads as a long scroll rather than a layout. When a section has a
+figure, table or code sample and the text or cards that explain it, put them
+side by side in a `split` (the visual in one pane, its explanation in the
+other) on a `wide` page; two short tables or a table and its notes pair the
+same way. Card sets go in a two- or three-column `grid`. Keep a single full-width
+block only for things that need the width: a long field table, a wide drawing,
+a paragraph of prose. On a phone the split stacks in source order, so put the
+pane that should come first first. `reading` is for pages that are mostly
+prose; a reference page of figures, tables and cards is `wide`.
+
 **Use layout for spacing.** Group siblings with `stack`, `grid` and `split` and
 their `gap`, not empty text blocks. Keep nesting to one container level
 (`nested-sections`). A plain section is only spacing and a heading.

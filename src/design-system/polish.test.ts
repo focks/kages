@@ -212,3 +212,18 @@ test("diagram 1.6.0 lays a long chain down by rank, never as a serpentine", () =
   assert.match(html, /max-width:\d+px/);
   assert.doesNotMatch(html, /NaN|Infinity|undefined/);
 });
+
+// 1.0.0 tables inherited the section's overflow-wrap:anywhere and split words mid-letter on phones, and had
+// no way to set identifiers apart. 1.1.0 adds format:"code" and word-only wrapping; 1.0.0 must render as before.
+test('table 1.1.0 renders code columns in mono and wraps only between words; 1.0.0 is unchanged', () => {
+  const props = { columns: [{ key: "f", label: "Field", format: "code" }, { key: "m", label: "Meaning" }], rows: [{ f: "provenanceSignature?", m: "Also attests <b>provenance</b>" }] };
+  const v2 = render("core/table@1.1.0", props);
+  assert.match(v2, /class="kg-table kg-table--words"/);
+  assert.match(v2, /<td class="kg-table__code"[^>]*>provenanceSignature\?<\/td>/);
+  assert.match(v2, /&lt;b&gt;provenance&lt;\/b&gt;/);
+  const v1 = render("core/table@1.0.0", { ...props, columns: [{ key: "f", label: "Field" }, { key: "m", label: "Meaning" }] });
+  assert.doesNotMatch(v1, /kg-table--words|kg-table__code/);
+  const doc = (format: string) => ({ kages: "1.0", id: "t", title: "T", system: "core", root: "t", blocks: { t: { type: "table", props: { columns: [{ key: "f", label: "F", format }], rows: [] } } } }) as unknown as KageDoc;
+  assert.equal(validate(doc("code")).ok, true);
+  assert.match(readFileSync(new URL("../../public/ds/bundle.css", import.meta.url), "utf8"), /\.kg-table--words th, \.kg-kage \.kg-table--words td \{ overflow-wrap: break-word; \}/);
+});

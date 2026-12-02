@@ -1241,6 +1241,11 @@ button.kg-analytical-bars__row:focus-visible { outline: 2px solid var(--kg-focus
 .kg-analytical-bars__bar { transition: width var(--motion-duration-base) var(--motion-ease-out), left var(--motion-duration-base) var(--motion-ease-out); }
 .kg-cartesian circle { transition: opacity var(--motion-duration-fast) var(--motion-ease-out); }
 
+/* table 1.1.0: wrap between words only, so narrow columns scroll in .kg-tablewrap instead of splitting words. */
+.kg-kage .kg-table--words th, .kg-kage .kg-table--words td { overflow-wrap: break-word; }
+.kg-kage .kg-table--words td { min-width: 6ch; }
+.kg-kage .kg-table__code { font-family: var(--font-mono); font-size: 0.88em; color: var(--kg-ink); }
+
 /* One density scale coordinates spacing, text and controls. New canvas classes
    keep historical explicit contract references visually stable. */
 .kg-canvas--refined { --kg-layout-gap: 24px; --kg-control-height: 40px; --kg-body-size: 15px; font-size: var(--kg-body-size); }

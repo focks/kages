@@ -5,6 +5,8 @@ All notable changes are recorded here, newest first. The format follows
 
 ## [Unreleased]
 
+- `table` 1.1.0 (Core 1.23.0, Ledger 2.20.0, Atelier 1.19.0): a column with `format: "code"` renders in mono for field names, identifiers and types, and cells wrap only between words, so a table wider than its column scrolls in its own frame instead of splitting words mid-letter on phones. Documents pinned to 1.0.0 render as before.
+- `kage-design` adds "Pair, don't stack": put a figure, table or code beside its explanation in a `split` on a `wide` page instead of stacking every block full width; `kage-diagramming` sizes a drawing for its half of the page.
 - `boundary-diagram` 1.1.0 (Core 1.22.0, Ledger 2.19.0, Atelier 1.18.0): the drawing centres in its column and scales down to fit, to no less than 72%, instead of sitting at a fixed size pinned to the left; phones keep the full-size scroll. Documents pinned to 1.0.0 render as before.
 - Added the `kage-diagramming` skill (`/kage-diagramming`, packed as `kages-kage-diagramming`): Claude's artifact-diagramming skill in Kages terms. `kage-design` now requires one centred column (`reading` or `wide`, never `full` for a document).
 - `diagram` 1.6.0 (Core 1.21.0, Ledger 2.18.0, Atelier 1.17.0): a flow that does not fit across its container now reads top to bottom by rank instead of wrapping into a two-column serpentine with wrap-around links; nodes take an optional mono `detail` line; the accent stripe marks only nodes with a palette; the drawing is no longer stretched past its natural size. Documents pinned to 1.5.0 render as before.

@@ -61,7 +61,11 @@ result as deliberate as a hand-drawn figure.
   it scrolls, and on phones it scrolls at full size. Draw it to read at full
   size: about 1100-1300 canvas units on a `wide` page and about 700 on a
   `reading` page. Choose width and height for the content, not a preset; wide
-  flows read left to right, layered stacks top to bottom.
+  flows read left to right, layered stacks top to bottom. A drawing beside its
+  explanation in a `split` on a `wide` page gets about half the column: draw it
+  at about 500-600 units so it fits its pane without scrolling. On a `reading`
+  page a pane is under 400px, too narrow for most drawings, so give the figure
+  the full column there or move the page to `wide`.
 
 - **Theme through palettes, never literals.** Colour comes from a card's or
   edge's `palette` (ocean, mint, violet, amber, rose) and the system's tokens,

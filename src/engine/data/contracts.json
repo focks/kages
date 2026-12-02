@@ -7902,6 +7902,94 @@
     },
     "limits": {}
   },
+  "core/table@1.1.0": {
+    "$contract": "kages.contract/1",
+    "id": "core/table",
+    "version": "1.1.0",
+    "ref": "core/table@1.1.0",
+    "system": "core",
+    "name": "table",
+    "implements": [
+      "kages/table@1"
+    ],
+    "role": "table",
+    "summary": "Rows of records under typed columns.",
+    "props": {
+      "columns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "requiredKeys": [
+            "key",
+            "label"
+          ],
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "right",
+                "center"
+              ]
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "text",
+                "number",
+                "currency",
+                "percent",
+                "code"
+              ]
+            }
+          }
+        },
+        "required": true
+      },
+      "rows": {
+        "type": "array",
+        "required": true
+      },
+      "empty": {
+        "type": "string"
+      },
+      "dense": {
+        "type": "boolean"
+      }
+    },
+    "slots": {},
+    "local": {},
+    "events": {
+      "rowSelect": {
+        "handler": "onRowSelect",
+        "payload": {
+          "row": "object",
+          "index": "number"
+        }
+      }
+    },
+    "commands": {},
+    "defaults": {},
+    "outputs": [
+      "rows"
+    ],
+    "tokens": [
+      "surface",
+      "line",
+      "sunken"
+    ],
+    "agent": {
+      "use": "Records; bind `rows` to `$filter` over a data source for interactive filtering. format:\"code\" sets a column in mono for identifiers, field names and types. Cells wrap only between words; a table wider than its column scrolls sideways in its own frame.",
+      "avoid": "Over ~200 rows without paging."
+    },
+    "limits": {}
+  },
   "core/line-chart@1.2.0": {
     "$contract": "kages.contract/1",
     "id": "core/line-chart",

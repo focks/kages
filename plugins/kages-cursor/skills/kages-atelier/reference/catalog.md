@@ -1,4 +1,4 @@
-# Atelier 1.18.0 (atelier) extends core@1
+# Atelier 1.19.0 (atelier) extends core@1
 Soft, editorial, serif system for consumer and storytelling artifacts.
 Any catalog block can be the root. Choose the shape from the content: page for reading/wide/full canvases, section for heroes or chapters, grid for collections, split for two panes, stack for local flow. Navigation is optional; tabs may be primary navigation and sidebars suit persistent workspace navigation.
 
@@ -35,9 +35,9 @@ Any catalog block can be the root. Choose the shape from the content: page for r
 - stat → atelier/stat@1.0.0 [kages/stat@1] One headline number with context.
   props: label*:string, value*:number|string, format:text|number|currency|percent, delta:number|string, caption:string
   use: Big serif figure with a sentence `caption`. · avoid: More than 3 per row.
-- table → core/table@1.0.0 [kages/table@1] Rows of records under typed columns.
+- table → core/table@1.1.0 [kages/table@1] Rows of records under typed columns.
   props: columns*:array, rows*:array, empty:string, dense:boolean · events: rowSelect · outputs: rows
-  use: Records; bind `rows` to `$filter` over a data source for interactive filtering. · avoid: Over ~200 rows without paging.
+  use: Records; bind `rows` to `$filter` over a data source for interactive filtering. format:"code" sets a column in mono for identifiers, field names and types. Cells wrap only between words; a table wider than its column scrolls sideways in its own frame. · avoid: Over ~200 rows without paging.
 - page → core/page@1.0.0 [kages/page@1] Sidebar-free page with optional header and footer and a reading, wide or full canvas.
   props: width:reading|wide|full, inset:0|1|2|3|4|6|8, gap:0|1|2|3|4|6|8 · slots: header, children, footer
   use: Choose freely: reading for reports, wide for landing pages, full for tools. Any block may be the root. Navigation is optional.
