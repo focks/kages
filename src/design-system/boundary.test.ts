@@ -144,3 +144,23 @@ test('boundary-diagram 1.1.0 fits and centres its drawing; 1.0.0 keeps its fixed
   assert.match(draw('core/boundary-diagram@1.1.0', { ...props(), __fit: false, extra: 1 }), /unknown key extra/);
   assert.match(readFileSync(new URL('../../public/ds/bundle.css', import.meta.url), 'utf8'), /\.kg-boundary--fit svg \{[^}]*max-width: var\(--kg-bw\)[^}]*margin-inline: auto/);
 });
+
+// 1.1.0 drew on a separate technical canvas with square cards and heavy strokes. 1.2.0 must draw in the
+// page's tokens with rounded cards and fine strokes, honour header and align:end, and leave 1.1.0 unchanged.
+test('boundary-diagram 1.2.0 draws refined cards with header bands and end-aligned lines; 1.1.0 is unchanged', () => {
+  const draw = (ref: string, p: object) => renderToStaticMarkup(React.createElement(K.implementation(ref), p));
+  const base = props() as any;
+  const table = { ...base, cards: [{ ...base.cards[0], header: true, lines: [{ text: 'id', y: 74, font: 'mono' }, { text: 'text · PK', y: 74, font: 'mono', align: 'end' }] }, ...base.cards.slice(1)] };
+  const refined = draw('core/boundary-diagram@1.2.0', table);
+  assert.match(refined, /class="kg-boundary kg-boundary--fit kg-boundary--refined"/);
+  assert.match(refined, /<rect[^>]*rx="8"/);
+  assert.match(refined, /class="kg-boundary__header"/);
+  assert.match(refined, /text-anchor="end"[^>]*>text · PK</);
+  assert.match(refined, /stroke-width="1.5"/);
+  const fit = draw('core/boundary-diagram@1.1.0', table);
+  assert.doesNotMatch(fit, /kg-boundary--refined|kg-boundary__header|text-anchor|rx="/);
+  assert.match(fit, /stroke-width="2.5"/);
+  assert.match(draw('core/boundary-diagram@1.2.0', { ...table, cards: [{ ...table.cards[0], header: 'yes' }, ...table.cards.slice(1)] }), /header must be true or false/);
+  const css = readFileSync(new URL('../../public/ds/bundle.css', import.meta.url), 'utf8');
+  assert.match(css, /\.kg-kage:not\(\.kg-design\) \.kg-boundary:not\(\.kg-boundary--refined\) \{/);
+});

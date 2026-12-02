@@ -378,7 +378,8 @@ export function boundaryFindings(p) {
     // Excess input is an error, never a silently truncated successful drawing.
     if (++rectangleCount > 2000) { if (!overBudget) fail('boundary-geometry', 'At most 2000 rectangles per drawing'); overBudget = true; return; }
     if (!object(r)) { fail('boundary-geometry', at + ' must be an object'); return; }
-    keys(r, ['id','x','y','width','height','label','title','subtitle','lines','rules','children','style','outline','palette'], at);
+    keys(r, ['id','x','y','width','height','label','title','subtitle','lines','rules','children','style','outline','palette','header'], at);
+    if (r.header !== undefined && typeof r.header !== 'boolean') fail('boundary-content', at + ': header must be true or false');
     if (typeof r.id !== 'string' || !/^[a-zA-Z][\w-]{0,79}$/.test(r.id) || ids.has(r.id)) fail('boundary-id', at + ' requires a unique safe id');
     else ids.set(r.id, { x: parent.x + r.x, y: parent.y + r.y, width: r.width, height: r.height });
     if (!['x', 'y', 'width', 'height'].every(k => num(r[k])) || r.x < 0 || r.y < 0 || r.width <= 0 || r.height <= 0 || r.x + r.width > parent.width || r.y + r.height > parent.height) fail('boundary-geometry', at + ' must fit inside its parent with finite positive dimensions');
@@ -388,7 +389,7 @@ export function boundaryFindings(p) {
     if (r.style !== undefined && !['solid', 'dashed', 'dotted'].includes(r.style)) fail('boundary-content', at + ' has unknown outline style');
     if (r.palette !== undefined && !['inherit', 'ocean', 'mint', 'violet', 'amber', 'rose'].includes(r.palette)) fail('boundary-content', at + ' has unknown palette');
     for (const line of list(r.lines === undefined ? [] : r.lines, at + '.lines', 200)) {
-      if (object(line)) { keys(line, ['text','y','x','font','emphasis'], at + '.lines'); if (line.emphasis !== undefined && !['normal','accent'].includes(line.emphasis)) fail('boundary-content', at + ': unknown line emphasis'); }
+      if (object(line)) { keys(line, ['text','y','x','font','emphasis','align'], at + '.lines'); if (line.align !== undefined && !['start','end'].includes(line.align)) fail('boundary-content', at + ': unknown line align'); if (line.emphasis !== undefined && !['normal','accent'].includes(line.emphasis)) fail('boundary-content', at + ': unknown line emphasis'); }
       if (!object(line) || typeof line.text !== 'string' || !line.text.trim() || !num(line.y) || line.y < 0 || line.y > r.height || (line.x !== undefined && (!num(line.x) || line.x < 0 || line.x >= r.width)) || (line.font !== undefined && !['sans', 'mono'].includes(line.font))) fail('boundary-content', at + ' lines need text, a baseline inside the card, and sans/mono font');
     }
     for (const y of list(r.rules === undefined ? [] : r.rules, at + '.rules', 100)) if (!num(y) || y < 0 || y > r.height) fail('boundary-geometry', at + ' rule must fit inside card');

@@ -67,6 +67,14 @@ result as deliberate as a hand-drawn figure.
   page a pane is under 400px, too narrow for most drawings, so give the figure
   the full column there or move the page to `wide`.
 
+- **Draw like the page, not a separate canvas.** 1.2.0 draws in the page's own
+  colours: rounded cards, 1px outlines, fine teal arrows. Leave edges without a
+  palette so they read as plain references; give a palette to one card that
+  carries the point. For a table-like card (a database table, a record type),
+  set `header: true` to shade the title row, start its lines at y 74, step 22
+  per row, make the card `64 + 22 × rows` tall, and put a type or value column
+  on lines with `align: "end"` so it sits against the right edge.
+
 - **Theme through palettes, never literals.** Colour comes from a card's or
   edge's `palette` (ocean, mint, violet, amber, rose) and the system's tokens,
   so light and dark both work. Give a palette to the one thing that carries
@@ -77,10 +85,11 @@ result as deliberate as a hand-drawn figure.
   `none`, and `style` to `dashed` or `dotted` for optional or asynchronous
   paths. Do not draw arrows out of cards or text.
 
-- **Keep text legible and short.** Card titles render at about 21px and mono
-  lines at 15px, so a mono character is about 9 canvas units and a title
-  character about 11. Budget card widths from that: `width = 36 + 11 × title
-  length` and each mono line at most `(width − 40) / 9` characters. Split a long
+- **Keep text legible and short.** From `boundary-diagram` 1.2.0 card titles
+  render at 18px and mono lines at 14px, so a title character is about 10 canvas
+  units and a mono character about 8.5 (1.0/1.1: 11 and 9). Budget card widths
+  from that: `width = 40 + 10 × title length` and each mono line at most
+  `(width − 40) / 8.5` characters. Split a long
   sub-line over two lines rather than letting it run out of the card; the
   render check reports text that leaves its card. Explanatory sentences belong
   in the `caption`, not in the drawing.

@@ -52,3 +52,24 @@
 .kg-kage .kg-boundary--fit { container-type: inline-size; }
 .kg-kage .kg-boundary--fit svg { width: 100%; max-width: var(--kg-bw); min-width: calc(var(--kg-bw) * 0.72); margin-inline: auto; }
 @container (max-width: 40rem) { .kg-kage .kg-boundary--fit svg { min-width: var(--kg-bw); } }
+
+/* 1.2.0: draw in the page's own tokens, not the technical palette, so a figure reads as part of the page. */
+.kg-kage .kg-boundary--refined .kg-boundary__ground { fill: none; }
+.kg-kage .kg-boundary--refined .kg-boundary__card > rect { fill: var(--kg-surface); stroke: var(--kg-line-control); stroke-width: 1; }
+.kg-kage .kg-boundary--refined .kg-boundary__card.kg-boundary__outline-muted > rect { stroke: var(--kg-line); }
+.kg-kage .kg-boundary--refined .kg-boundary__cell > rect { fill: var(--kg-sunken); stroke: var(--kg-line); stroke-width: 1; }
+.kg-kage .kg-boundary--refined .kg-boundary__zone > rect { stroke: var(--kg-line-control); stroke-width: 1; }
+.kg-kage .kg-boundary--refined [class*="kg-palette-"]:not(.kg-palette-inherit) > rect { fill: var(--kg-accent-soft); stroke: var(--kg-accent); }
+.kg-kage .kg-boundary--refined .kg-boundary__header { fill: var(--kg-sunken); }
+.kg-kage .kg-boundary--refined [class*="kg-palette-"]:not(.kg-palette-inherit) > .kg-boundary__header { fill: color-mix(in srgb, var(--kg-accent) 14%, var(--kg-accent-soft)); }
+.kg-kage .kg-boundary--refined .kg-boundary__title { font: 600 18px var(--kg-font-body, var(--font-sans)); }
+.kg-kage .kg-boundary--refined .kg-boundary__sans { font-size: 15px; }
+.kg-kage .kg-boundary--refined .kg-boundary__mono { font-size: 14px; }
+.kg-kage .kg-boundary--refined .kg-boundary__edge { color: var(--kg-wire); }
+.kg-kage .kg-boundary--refined .kg-boundary__edge:not(.kg-palette-inherit) { color: var(--kg-accent); }
+.kg-kage .kg-boundary--refined .kg-boundary__edge.kg-palette-ocean { color: var(--kg-wire); }
+.kg-kage .kg-boundary--refined .kg-boundary__edge-label { font: 500 13px var(--kg-font-mono); fill: var(--kg-wire); }
+.kg-kage .kg-boundary--refined .kg-boundary__edge-label:not(.kg-palette-inherit) { fill: var(--kg-accent); }
+.kg-kage .kg-boundary--refined .kg-boundary__edge-label.kg-palette-ocean { fill: var(--kg-wire); }
+.kg-kage .kg-boundary--refined .kg-boundary__zone-label { fill: var(--kg-ink-muted); }
+.kg-kage .kg-boundary--refined figcaption { font-size: 14px; max-width: 60ch; }

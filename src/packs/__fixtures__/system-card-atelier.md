@@ -1,6 +1,6 @@
 ---
 system: atelier
-version: 1.19.0
+version: 1.20.0
 extends: core@1
 tokens:
   colors:

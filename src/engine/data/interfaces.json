@@ -5064,6 +5064,14 @@
                       "accent"
                     ],
                     "description": "Explicit semantic accent; normal text is never inferred from position"
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "end"
+                    ],
+                    "description": "1.2.0: end right-aligns the line to the card's inner edge (x is then the end point)"
                   }
                 }
               }
@@ -5099,6 +5107,10 @@
                 "amber",
                 "rose"
               ]
+            },
+            "header": {
+              "type": "boolean",
+              "description": "1.2.0: shade the title row (to y 46), for table-like cards"
             },
             "children": {
               "type": "array",
@@ -5169,6 +5181,14 @@
                             "accent"
                           ],
                           "description": "Explicit semantic accent; normal text is never inferred from position"
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "start",
+                            "end"
+                          ],
+                          "description": "1.2.0: end right-aligns the line to the card's inner edge (x is then the end point)"
                         }
                       }
                     }
@@ -5204,6 +5224,10 @@
                       "amber",
                       "rose"
                     ]
+                  },
+                  "header": {
+                    "type": "boolean",
+                    "description": "1.2.0: shade the title row (to y 46), for table-like cards"
                   },
                   "children": {
                     "type": "array",
@@ -5274,6 +5298,14 @@
                                   "accent"
                                 ],
                                 "description": "Explicit semantic accent; normal text is never inferred from position"
+                              },
+                              "align": {
+                                "type": "string",
+                                "enum": [
+                                  "start",
+                                  "end"
+                                ],
+                                "description": "1.2.0: end right-aligns the line to the card's inner edge (x is then the end point)"
                               }
                             }
                           }
@@ -5309,6 +5341,10 @@
                             "amber",
                             "rose"
                           ]
+                        },
+                        "header": {
+                          "type": "boolean",
+                          "description": "1.2.0: shade the title row (to y 46), for table-like cards"
                         },
                         "children": {
                           "type": "array",
@@ -5379,6 +5415,14 @@
                                         "accent"
                                       ],
                                       "description": "Explicit semantic accent; normal text is never inferred from position"
+                                    },
+                                    "align": {
+                                      "type": "string",
+                                      "enum": [
+                                        "start",
+                                        "end"
+                                      ],
+                                      "description": "1.2.0: end right-aligns the line to the card's inner edge (x is then the end point)"
                                     }
                                   }
                                 }
@@ -5414,6 +5458,10 @@
                                   "amber",
                                   "rose"
                                 ]
+                              },
+                              "header": {
+                                "type": "boolean",
+                                "description": "1.2.0: shade the title row (to y 46), for table-like cards"
                               },
                               "children": {
                                 "type": "array",
@@ -5484,6 +5532,14 @@
                                               "accent"
                                             ],
                                             "description": "Explicit semantic accent; normal text is never inferred from position"
+                                          },
+                                          "align": {
+                                            "type": "string",
+                                            "enum": [
+                                              "start",
+                                              "end"
+                                            ],
+                                            "description": "1.2.0: end right-aligns the line to the card's inner edge (x is then the end point)"
                                           }
                                         }
                                       }
@@ -5519,6 +5575,10 @@
                                         "amber",
                                         "rose"
                                       ]
+                                    },
+                                    "header": {
+                                      "type": "boolean",
+                                      "description": "1.2.0: shade the title row (to y 46), for table-like cards"
                                     }
                                   }
                                 },
@@ -5609,6 +5669,14 @@
                       "accent"
                     ],
                     "description": "Explicit semantic accent; normal text is never inferred from position"
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "end"
+                    ],
+                    "description": "1.2.0: end right-aligns the line to the card's inner edge (x is then the end point)"
                   }
                 }
               }
@@ -5644,6 +5712,10 @@
                 "amber",
                 "rose"
               ]
+            },
+            "header": {
+              "type": "boolean",
+              "description": "1.2.0: shade the title row (to y 46), for table-like cards"
             },
             "children": {
               "type": "array",
@@ -5714,6 +5786,14 @@
                             "accent"
                           ],
                           "description": "Explicit semantic accent; normal text is never inferred from position"
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "start",
+                            "end"
+                          ],
+                          "description": "1.2.0: end right-aligns the line to the card's inner edge (x is then the end point)"
                         }
                       }
                     }
@@ -5749,6 +5829,10 @@
                       "amber",
                       "rose"
                     ]
+                  },
+                  "header": {
+                    "type": "boolean",
+                    "description": "1.2.0: shade the title row (to y 46), for table-like cards"
                   },
                   "children": {
                     "type": "array",
@@ -5819,6 +5903,14 @@
                                   "accent"
                                 ],
                                 "description": "Explicit semantic accent; normal text is never inferred from position"
+                              },
+                              "align": {
+                                "type": "string",
+                                "enum": [
+                                  "start",
+                                  "end"
+                                ],
+                                "description": "1.2.0: end right-aligns the line to the card's inner edge (x is then the end point)"
                               }
                             }
                           }
@@ -5854,6 +5946,10 @@
                             "amber",
                             "rose"
                           ]
+                        },
+                        "header": {
+                          "type": "boolean",
+                          "description": "1.2.0: shade the title row (to y 46), for table-like cards"
                         },
                         "children": {
                           "type": "array",
@@ -5924,6 +6020,14 @@
                                         "accent"
                                       ],
                                       "description": "Explicit semantic accent; normal text is never inferred from position"
+                                    },
+                                    "align": {
+                                      "type": "string",
+                                      "enum": [
+                                        "start",
+                                        "end"
+                                      ],
+                                      "description": "1.2.0: end right-aligns the line to the card's inner edge (x is then the end point)"
                                     }
                                   }
                                 }
@@ -5959,6 +6063,10 @@
                                   "amber",
                                   "rose"
                                 ]
+                              },
+                              "header": {
+                                "type": "boolean",
+                                "description": "1.2.0: shade the title row (to y 46), for table-like cards"
                               },
                               "children": {
                                 "type": "array",
@@ -6029,6 +6137,14 @@
                                               "accent"
                                             ],
                                             "description": "Explicit semantic accent; normal text is never inferred from position"
+                                          },
+                                          "align": {
+                                            "type": "string",
+                                            "enum": [
+                                              "start",
+                                              "end"
+                                            ],
+                                            "description": "1.2.0: end right-aligns the line to the card's inner edge (x is then the end point)"
                                           }
                                         }
                                       }
@@ -6064,6 +6180,10 @@
                                         "amber",
                                         "rose"
                                       ]
+                                    },
+                                    "header": {
+                                      "type": "boolean",
+                                      "description": "1.2.0: shade the title row (to y 46), for table-like cards"
                                     }
                                   }
                                 },

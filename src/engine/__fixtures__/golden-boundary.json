@@ -35,6 +35,7 @@
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -51,6 +52,7 @@
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -67,6 +69,7 @@
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               }
             ],
@@ -85,6 +88,7 @@
                 "style": null,
                 "outline": "muted",
                 "palette": null,
+                "header": null,
                 "children": [
                   {
                     "id": "forge-source",
@@ -101,20 +105,23 @@
                         "y": 26,
                         "x": 17,
                         "font": "sans",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "forge api (queries)",
                         "y": 49,
                         "x": 17,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -132,20 +139,23 @@
                         "y": 26,
                         "x": 17,
                         "font": "sans",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "tracker issue view --raw",
                         "y": 49,
                         "x": 17,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -163,20 +173,23 @@
                         "y": 26,
                         "x": 17,
                         "font": "sans",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "not imported yet",
                         "y": 49,
                         "x": 17,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": "dashed",
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   }
                 ]
@@ -196,49 +209,56 @@
                     "y": 94,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "forge.py reads scoped batches",
                     "y": 119,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "tracker.py assigned + linked keys",
                     "y": 144,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "policy.py joins and labels",
                     "y": 169,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "Several CSV snapshots, each row has",
                     "y": 216,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "source and pulled_at",
                     "y": 240,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "sync.sh → sample db load --mode replace",
                     "y": 275,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": [
@@ -247,6 +267,7 @@
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -264,13 +285,15 @@
                     "y": 294,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": null,
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": [
                   {
                     "id": "job",
@@ -287,20 +310,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "120 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -318,20 +344,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "640 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -349,20 +378,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "560 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -380,20 +412,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "80 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -411,20 +446,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "160 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -442,20 +480,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "12 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -473,20 +514,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "6 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -504,20 +548,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "the only table the app writes",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": "accent"
+                        "emphasis": "accent",
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": "amber",
+                    "header": null,
                     "children": null
                   }
                 ]
@@ -537,62 +584,71 @@
                     "y": 94,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/queue Waiting on me",
                     "y": 119,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/mine My jobs",
                     "y": 144,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/tickets Ticket ledger",
                     "y": 169,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/jobs/KEY Job detail",
                     "y": 194,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/tickets/KEY Ticket detail",
                     "y": 219,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/quality Unmatched records",
                     "y": 244,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "Copy-only drafts; nothing is sent.",
                     "y": 286,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": null,
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -610,41 +666,47 @@
                     "y": 67,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "it injects your identity and a",
                     "y": 92,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "short-lived token limited to",
                     "y": 117,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "install consent ∩ your grants",
                     "y": 150,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "unauthenticated: 401",
                     "y": 186,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": null,
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -662,63 +724,72 @@
                     "y": 92,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "routes.py JSON APIs",
                     "y": 117,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "database.py SQL",
                     "y": 142,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "policy.py ranking",
                     "y": 167,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "review.py validation",
                     "y": 192,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "assets/ page UI",
                     "y": 217,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "SDK: SampleClient",
                     "y": 264,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": ".from_request(headers)",
                     "y": 289,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "no stored credential",
                     "y": 314,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": [
@@ -727,6 +798,7 @@
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -744,34 +816,39 @@
                     "y": 92,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "Runs every query as the",
                     "y": 117,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "viewer, under governance.",
                     "y": 142,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "scales to zero when idle",
                     "y": 178,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": null,
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               }
             ],
@@ -969,6 +1046,7 @@
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -985,6 +1063,7 @@
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -1001,6 +1080,7 @@
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               }
             ],
@@ -1019,6 +1099,7 @@
                 "style": null,
                 "outline": "muted",
                 "palette": null,
+                "header": null,
                 "children": [
                   {
                     "id": "forge-source",
@@ -1035,20 +1116,23 @@
                         "y": 26,
                         "x": 17,
                         "font": "sans",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "forge api (queries)",
                         "y": 49,
                         "x": 17,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -1066,20 +1150,23 @@
                         "y": 26,
                         "x": 17,
                         "font": "sans",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "tracker issue view --raw",
                         "y": 49,
                         "x": 17,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -1097,20 +1184,23 @@
                         "y": 26,
                         "x": 17,
                         "font": "sans",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "not imported yet",
                         "y": 49,
                         "x": 17,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": "dashed",
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   }
                 ]
@@ -1130,49 +1220,56 @@
                     "y": 94,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "forge.py reads scoped batches",
                     "y": 119,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "tracker.py assigned + linked keys",
                     "y": 144,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "policy.py joins and labels",
                     "y": 169,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "Several CSV snapshots, each row has",
                     "y": 216,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "source and pulled_at",
                     "y": 240,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "sync.sh → sample db load --mode replace",
                     "y": 275,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": [
@@ -1181,6 +1278,7 @@
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -1198,13 +1296,15 @@
                     "y": 294,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": null,
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": [
                   {
                     "id": "job",
@@ -1221,20 +1321,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "120 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -1252,20 +1355,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "640 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -1283,20 +1389,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "560 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -1314,20 +1423,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "80 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -1345,20 +1457,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "160 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -1376,20 +1491,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "12 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -1407,20 +1525,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "6 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -1438,20 +1559,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "the only table the app writes",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": "accent"
+                        "emphasis": "accent",
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": "amber",
+                    "header": null,
                     "children": null
                   }
                 ]
@@ -1471,62 +1595,71 @@
                     "y": 94,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/queue Waiting on me",
                     "y": 119,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/mine My jobs",
                     "y": 144,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/tickets Ticket ledger",
                     "y": 169,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/jobs/KEY Job detail",
                     "y": 194,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/tickets/KEY Ticket detail",
                     "y": 219,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/quality Unmatched records",
                     "y": 244,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "Copy-only drafts; nothing is sent.",
                     "y": 286,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": null,
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -1544,41 +1677,47 @@
                     "y": 67,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "it injects your identity and a",
                     "y": 92,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "short-lived token limited to",
                     "y": 117,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "install consent ∩ your grants",
                     "y": 150,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "unauthenticated: 401",
                     "y": 186,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": null,
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -1596,63 +1735,72 @@
                     "y": 92,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "routes.py JSON APIs",
                     "y": 117,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "database.py SQL",
                     "y": 142,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "policy.py ranking",
                     "y": 167,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "review.py validation",
                     "y": 192,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "assets/ page UI",
                     "y": 217,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "SDK: SampleClient",
                     "y": 264,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": ".from_request(headers)",
                     "y": 289,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "no stored credential",
                     "y": 314,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": [
@@ -1661,6 +1809,7 @@
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -1678,34 +1827,39 @@
                     "y": 92,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "Runs every query as the",
                     "y": 117,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "viewer, under governance.",
                     "y": 142,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "scales to zero when idle",
                     "y": 178,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": null,
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               }
             ],
@@ -1903,6 +2057,7 @@
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -1919,6 +2074,7 @@
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -1935,6 +2091,7 @@
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               }
             ],
@@ -1953,6 +2110,7 @@
                 "style": null,
                 "outline": "muted",
                 "palette": null,
+                "header": null,
                 "children": [
                   {
                     "id": "forge-source",
@@ -1969,20 +2127,23 @@
                         "y": 26,
                         "x": 17,
                         "font": "sans",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "forge api (queries)",
                         "y": 49,
                         "x": 17,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -2000,20 +2161,23 @@
                         "y": 26,
                         "x": 17,
                         "font": "sans",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "tracker issue view --raw",
                         "y": 49,
                         "x": 17,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -2031,20 +2195,23 @@
                         "y": 26,
                         "x": 17,
                         "font": "sans",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "not imported yet",
                         "y": 49,
                         "x": 17,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": "dashed",
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   }
                 ]
@@ -2064,49 +2231,56 @@
                     "y": 94,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "forge.py reads scoped batches",
                     "y": 119,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "tracker.py assigned + linked keys",
                     "y": 144,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "policy.py joins and labels",
                     "y": 169,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "Several CSV snapshots, each row has",
                     "y": 216,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "source and pulled_at",
                     "y": 240,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "sync.sh → sample db load --mode replace",
                     "y": 275,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": [
@@ -2115,6 +2289,7 @@
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -2132,13 +2307,15 @@
                     "y": 294,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": null,
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": [
                   {
                     "id": "job",
@@ -2155,20 +2332,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "120 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -2186,20 +2366,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "640 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -2217,20 +2400,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "560 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -2248,20 +2434,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "80 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -2279,20 +2468,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "160 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -2310,20 +2502,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "12 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -2341,20 +2536,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "6 rows",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": null,
+                    "header": null,
                     "children": null
                   },
                   {
@@ -2372,20 +2570,23 @@
                         "y": 24,
                         "x": null,
                         "font": "mono",
-                        "emphasis": null
+                        "emphasis": null,
+                        "align": null
                       },
                       {
                         "text": "the only table the app writes",
                         "y": 45,
                         "x": null,
                         "font": "mono",
-                        "emphasis": "accent"
+                        "emphasis": "accent",
+                        "align": null
                       }
                     ],
                     "rules": null,
                     "style": null,
                     "outline": null,
                     "palette": "amber",
+                    "header": null,
                     "children": null
                   }
                 ]
@@ -2405,62 +2606,71 @@
                     "y": 94,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/queue Waiting on me",
                     "y": 119,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/mine My jobs",
                     "y": 144,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/tickets Ticket ledger",
                     "y": 169,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/jobs/KEY Job detail",
                     "y": 194,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/tickets/KEY Ticket detail",
                     "y": 219,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "/quality Unmatched records",
                     "y": 244,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "Copy-only drafts; nothing is sent.",
                     "y": 286,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": null,
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -2478,41 +2688,47 @@
                     "y": 67,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "it injects your identity and a",
                     "y": 92,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "short-lived token limited to",
                     "y": 117,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "install consent ∩ your grants",
                     "y": 150,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "unauthenticated: 401",
                     "y": 186,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": null,
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -2530,63 +2746,72 @@
                     "y": 92,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "routes.py JSON APIs",
                     "y": 117,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "database.py SQL",
                     "y": 142,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "policy.py ranking",
                     "y": 167,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "review.py validation",
                     "y": 192,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "assets/ page UI",
                     "y": 217,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "SDK: SampleClient",
                     "y": 264,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": ".from_request(headers)",
                     "y": 289,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "no stored credential",
                     "y": 314,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": [
@@ -2595,6 +2820,7 @@
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               },
               {
@@ -2612,34 +2838,39 @@
                     "y": 92,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "Runs every query as the",
                     "y": 117,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "viewer, under governance.",
                     "y": 142,
                     "x": null,
                     "font": "sans",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   },
                   {
                     "text": "scales to zero when idle",
                     "y": 178,
                     "x": null,
                     "font": "mono",
-                    "emphasis": null
+                    "emphasis": null,
+                    "align": null
                   }
                 ],
                 "rules": null,
                 "style": null,
                 "outline": null,
                 "palette": null,
+                "header": null,
                 "children": null
               }
             ],
