@@ -114,3 +114,26 @@
   }, slots: { children: {}, actions: {}, footer: {} }, events: {}, outputs: [] };
   core.canvas = contract("core", "canvas", "1.0.0", "kages/canvas@1", CoreCanvas, { agent: { use: "Root for polished reports and tools. Choose analytical for compact metrics/charts, editorial for reading, exploratory for controls, teaching for progressive lessons, showcase for spacious stories. appearance:dark recreates a restrained dark analytical report; inherit follows the reader. Put metric grids and charts directly in children. Use one personality per artifact and inherit section palettes. Always label illustrative data." } });
   Object.assign(freeFlowExports, { CoreCanvas: CoreCanvas });
+
+  // table 1.1.0: reference tables (field, type, meaning) need identifiers set apart from prose, and on a phone
+  // the section's overflow-wrap:anywhere squeezed columns until words split mid-letter ("Signatu|re"). A
+  // column with format:"code" renders mono, and cells now wrap only between words, so a table too wide for
+  // its column scrolls inside its own frame instead. Documents pinned to 1.0.0 render as before.
+  function CoreTableV2(p) {
+    var cols = p.columns || [], rows = p.rows || [];
+    function cell(c, v) { return c.format === "code" ? (v == null ? "" : String(v)) : fmt(v, c.format); }
+    return h("div", { className: "kg-tablewrap" },
+      h("table", { className: cx("kg-table", "kg-table--words", p.dense && "is-dense") },
+        h("thead", null, h("tr", null, cols.map(function (c) { return h("th", { key: c.key, scope: "col", style: { textAlign: c.align || "left" } }, c.label); }))),
+        h("tbody", null, rows.length ? rows.map(function (row, i) {
+          return h("tr", { key: row.id != null ? row.id : i, onClick: p.onRowSelect ? function () { fire(p.onRowSelect, { row: row, index: i }); } : undefined, className: p.onRowSelect ? "is-clickable" : undefined },
+            cols.map(function (c) { return h("td", { key: c.key, className: c.format === "code" ? "kg-table__code" : undefined, style: { textAlign: c.align || "left" } }, cell(c, row[c.key])); }));
+        }) : h("tr", null, h("td", { colSpan: cols.length || 1, className: "kg-table__empty" }, p.empty || "Nothing to show")))));
+  }
+  var tableBase = contracts[core.table];
+  var TABLE_COLUMN = S("object", { requiredKeys: ["key", "label"], properties: { key: S("string"), label: S("string"), align: S("string", { enum: ["left", "right", "center"] }), format: S("string", { enum: ["text", "number", "currency", "percent", "code"] }) } });
+  core.table = contract("core", "table", "1.1.0", tableBase.implements[0], CoreTableV2, {
+    props: Object.assign({}, tableBase.props, { columns: S("array", { items: TABLE_COLUMN, required: true }) }), tokens: tableBase.tokens,
+    agent: { use: tableBase.agent.use + " format:\"code\" sets a column in mono for identifiers, field names and types. Cells wrap only between words; a table wider than its column scrolls sideways in its own frame.", avoid: tableBase.agent.avoid }
+  });
+  Object.assign(freeFlowExports, { CoreTableV2: CoreTableV2 });

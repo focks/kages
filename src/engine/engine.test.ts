@@ -24,7 +24,7 @@ test("resolve: bare role through the Kage system", () => {
 });
 
 test("resolve: inherited role falls through to the parent", () => {
-  assert.equal(resolve("ledger", "table").ref, "core/table@1.0.0");
+  assert.equal(resolve("ledger", "table").ref, "core/table@1.1.0");
   assert.equal(resolve("atelier", "stack").ref, "core/stack@1.0.0");
 });
 

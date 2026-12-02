@@ -142,3 +142,8 @@ button.kg-analytical-bars__row:focus-visible { outline: 2px solid var(--kg-focus
 .kg-source-status button:disabled { opacity: .6; cursor: wait; }
 .kg-analytical-bars__bar { transition: width var(--motion-duration-base) var(--motion-ease-out), left var(--motion-duration-base) var(--motion-ease-out); }
 .kg-cartesian circle { transition: opacity var(--motion-duration-fast) var(--motion-ease-out); }
+
+/* table 1.1.0: wrap between words only, so narrow columns scroll in .kg-tablewrap instead of splitting words. */
+.kg-kage .kg-table--words th, .kg-kage .kg-table--words td { overflow-wrap: break-word; }
+.kg-kage .kg-table--words td { min-width: 6ch; }
+.kg-kage .kg-table__code { font-family: var(--font-mono); font-size: 0.88em; color: var(--kg-ink); }
