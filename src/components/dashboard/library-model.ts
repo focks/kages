@@ -7,6 +7,7 @@
 /** The subset of a `list_kages` card the library reads. Declared here (not
  *  imported from the UI module) so this file runs under `node --test`. */
 export interface LibraryCard {
+  docKind?: "page" | "slides"; slideCount?: number;
   name: string; repo: string; title: string; system: string; blocks: number; version: number;
   state: string; visibility: string; lastAuthor: string; createdAt: string;
   description: string; kinds: string[];

@@ -1308,7 +1308,7 @@ function touchedBy(ops: PatchOp[], headDoc: KageDoc): { blockIds: string[]; stru
     const m = /^\/blocks\/([a-zA-Z0-9_-]+)/.exec(path);
     if (m) { ids.add(m[1]); return; }
     if (path === "/blocks") { for (const id of Object.keys(headDoc.blocks ?? {})) ids.add(id); structural = true; return; }
-    if (path === "" || path === "/" || /^\/(root|state|system|data|sources|persist|compositions)(\/|$)/.test(path)) structural = true;
+    if (path === "" || path === "/" || /^\/(kind|root|state|system|data|sources|persist|compositions)(\/|$)/.test(path)) structural = true;
   };
   for (const op of ops) { mark(op.path); if (op.op === "move") mark(op.from); }
   return { blockIds: [...ids], structural };

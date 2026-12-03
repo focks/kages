@@ -1,3 +1,4 @@
+import { slidesExample } from "../src/packs/slides-example.ts";
 import fs from "node:fs";
 import vm from "node:vm";
 import { referenceBundle, referenceFile } from "./ds-source.mjs";
@@ -73,3 +74,15 @@ for (const name of ["accepted", "rejected", "warned"]) {
   const systems = ["core", "ledger", "atelier"];
   w("golden-html-" + name, { validation: systems.map(system => K.validate(doc, system)), tree: K.sanitizeHtml(doc.blocks.body.props.markup), describe: systems.map(system => K.describe(doc, system)), describeComposed: systems.map(system => K.describe(composed, system)) });
 }
+
+// Capture slides against the additive oracle before wiring the pure validator.
+const slidesDoc = slidesExample();
+fs.writeFileSync("public/ds/block-presentation.kage.json", JSON.stringify(slidesDoc, null, 2) + "\n");
+const slidesCases = [slidesDoc];
+for (const [field, value] of [["kind", "unknown"], ["root", "root"]]) { const d = structuredClone(slidesDoc); d[field] = value; slidesCases.push(d); }
+const empty = structuredClone(slidesDoc); empty.blocks.comparison.slots = {}; slidesCases.push(empty);
+const dense = structuredClone(slidesDoc); dense.blocks.paragraph.props.text = "Evidence ".repeat(400); slidesCases.push(dense);
+const overfull = structuredClone(slidesDoc); overfull.blocks.comparison.slots.children = []; for (let i = 0; i < 41; i++) { const id = "dense-" + i; overfull.blocks.comparison.slots.children.push(id); overfull.blocks[id] = { type: "text", props: { text: "Row" } }; } slidesCases.push(overfull);
+const repeated = structuredClone(slidesDoc); repeated.blocks.comparison.slots.children = ["repeated"]; repeated.blocks.repeated = { type: "text", props: { text: "Row" }, repeat: { each: { $literal: Array(41).fill(1) } } }; slidesCases.push(repeated);
+const unattributed = structuredClone(slidesDoc); unattributed.blocks.words.props.text = "> A quotation."; slidesCases.push(unattributed);
+for (const sys of ["core", "ledger", "atelier"]) w("golden-slides-" + sys, slidesCases.map(d => ({ validation: K.validate(d, sys), envelope: K.toGenerated(d, sys) })));

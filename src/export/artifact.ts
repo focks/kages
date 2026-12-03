@@ -96,6 +96,7 @@ body { background: var(--page-bg); }
   // An exported file is a static copy outside our control; naming its bundle lets anyone tell whether it
   // carries a sanitizer later found flawed (html-security.ts) and should be re-exported.
   const bundle = "sha384-" + createHash("sha384").update(assets.bundleJs).digest("base64");
+  const slidesPrint = doc.kind === "slides" ? '@page{size:16in 9in;margin:0}@media print{body{margin:0}#kage{padding:0}.kg-kage .kg-slides__print-page{width:16in;height:9in;overflow:hidden}}' : '';
   const html = `<title>${title}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="kages-bundle" content="${bundle}">
@@ -103,6 +104,7 @@ ${links}
 <style>
 ${sheets.map((x) => inertStyle(x.css)).join("\n")}
 ${page}
+${slidesPrint}
 </style>
 <div id="kage"></div>
 <script>${inertScript(assets.runtimeJs)}</script>

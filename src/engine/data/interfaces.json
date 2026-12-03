@@ -3234,6 +3234,83 @@
       "index"
     ]
   },
+  "kages/slides@1": {
+    "role": "slides",
+    "summary": "Whole presentation root. Requires document kind:slides; ordered children are slide frames with normal blocks.",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": true
+      },
+      "index": {
+        "type": "number"
+      }
+    },
+    "slots": {
+      "children": {
+        "required": true,
+        "max": 60
+      }
+    },
+    "local": {
+      "index": {
+        "type": "number",
+        "default": 0
+      }
+    },
+    "events": {
+      "change": {
+        "payload": {
+          "index": "number"
+        }
+      }
+    },
+    "outputs": [
+      "index"
+    ]
+  },
+  "kages/slide@1": {
+    "role": "slide",
+    "summary": "A fixed 16:9 frame holding ordinary blocks; only directly under a slides root.",
+    "props": {
+      "title": {
+        "type": "string",
+        "required": true
+      },
+      "layout": {
+        "type": "string",
+        "enum": [
+          "title",
+          "section",
+          "content",
+          "two-column",
+          "media",
+          "quote",
+          "big-number"
+        ],
+        "default": "content"
+      },
+      "palette": {
+        "type": "string",
+        "enum": [
+          "inherit",
+          "ocean",
+          "mint",
+          "violet",
+          "amber",
+          "rose"
+        ],
+        "default": "inherit"
+      },
+      "notes": {
+        "type": "string"
+      }
+    },
+    "slots": {
+      "children": {},
+      "secondary": {}
+    }
+  },
   "kages/combo-chart@1": {
     "summary": "Grouped bars and lines on one shared axis for categories, with a legend and data table.",
     "props": {

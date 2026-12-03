@@ -6,7 +6,7 @@
     "system": "atelier",
     "portable": true
   },
-  "description": "Kage \"Platform review deck\" · system atelier@1.21.0 · 2 blocks\nstate {}\n- root [core/page@1.0.0]\n  children:\n    - talk [core/deck@1.0.0] label=\"Platform review\"",
+  "description": "Kage \"Platform review deck\" · system atelier@1.22.0 · 2 blocks\nstate {}\n- root [core/page@1.0.0]\n  children:\n    - talk [core/deck@1.0.0] label=\"Platform review\"",
   "envelope": {
     "title": "Platform review deck",
     "root": "root",
@@ -52,6 +52,7 @@
         "repeat_json": null
       }
     ],
+    "kind": null,
     "compositions_json": null
   }
 }

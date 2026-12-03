@@ -77,9 +77,12 @@ author  (operate on a .kage.json file, or a stored name; offline)
   preview  <file|name> [-s sys] headless render snapshot (visibility + outputs)
   screenshot <file|name> [-o out.png|dir/] [--width 390,1200] [--height 900] [--dark] [--scale 1]
   convert  <file> --to envelope|doc [-s sys]
-  from-markdown <file.md> [-o out.kage.json] [--title t] [--id i] [-s sys] [--toc auto|always|never] [--mode read|operate|persuade|experience] [--create]
+  from-outline <file.md> (alias of from-markdown)
+  from-markdown <file.md> [--kind page|slides] [-o out.kage.json] [--title t] [--id i] [-s sys] [--toc auto|always|never] [--mode read|operate|persuade|experience] [--create]
                                 write prose, get a Kage: headings → sections, > Note → alerts,
                                 tables, adjacent code → tabs, FAQ → accordion, 3+ sections → contents
+                                --kind slides: --- outside fences/frontmatter is a slide break,
+                                including a setext heading underline; speaker notes are not private
   from-mermaid <file.mmd> [-o out.json] [--label text]
                                 compile a Mermaid flowchart into one static diagram block;
                                 unsupported syntax is rejected whole, drops are listed as notes
@@ -390,7 +393,7 @@ async function run(cmd: string, rest: string[], flags: ParsedArgs["flags"], ctx:
       const doc = await resolveDoc(rest[0]);
       const widths = parseWidths(flag(flags, "width"));
       const files = shotFiles(flag<string>(flags, "out"), widths, doc.id); // before launching Chrome: a bad -o fails fast
-      const shots = await screenshotDoc(doc, { ...SHOT_DEFAULTS, widths, height: Number(flag(flags, "height", SHOT_DEFAULTS.height)) || SHOT_DEFAULTS.height, dark: !!flags.dark, scale: Math.min(3, Math.max(1, Number(flag(flags, "scale", 1)) || 1)), system: sys, url: flag<string>(flags, "url"), noSandbox: !!flags["no-sandbox"] });
+      const shots = await screenshotDoc(doc, { ...SHOT_DEFAULTS, presentation: doc.kind === "slides" ? { view: flag<"normal" | "present" | "presenter">(flags, "view", "normal"), index: Number(flag(flags, "slide", 1)) - 1 } : undefined, widths, height: Number(flag(flags, "height", SHOT_DEFAULTS.height)) || SHOT_DEFAULTS.height, dark: !!flags.dark, scale: Math.min(3, Math.max(1, Number(flag(flags, "scale", 1)) || 1)), system: sys, url: flag<string>(flags, "url"), noSandbox: !!flags["no-sandbox"] });
       shots.forEach((r, i) => { mkdirSync(dirname(files[i]), { recursive: true }); writeFileSync(files[i], r.png); });
       if (ctx.json) printJson(shots.map((r, i) => ({ file: files[i], width: r.width, height: r.height, truncated: r.truncated, blocks: r.metrics.blocks, issues: r.issues, consoleErrors: r.consoleErrors })));
       else for (const [i, r] of shots.entries()) {
@@ -410,9 +413,10 @@ async function run(cmd: string, rest: string[], flags: ParsedArgs["flags"], ctx:
       out(`${built.stats.nodes} node(s) · ${built.stats.edges} edge(s) · ${built.stats.groups} group(s)${built.stats.droppedLines ? ` · ${built.stats.droppedLines} line(s) dropped` : ""}`);
       return 0;
     }
+    case "from-outline":
     case "from-markdown": {
-      need(1, "from-markdown <file.md> [-o out.kage.json] [--title t] [--id i] [-s sys] [--toc auto|always|never] [--mode read|operate|persuade|experience] [--create]");
-      const built = outlineToKage(readFileSync(rest[0], "utf8"), { title: flag<string>(flags, "title"), id: flag<string>(flags, "id"), system: sys, toc: flag<"auto" | "always" | "never">(flags, "toc") });
+      need(1, "from-markdown <file.md> [--kind page|slides] [-o out.kage.json] [--title t] [--id i] [-s sys] [--toc auto|always|never] [--mode read|operate|persuade|experience] [--create]");
+      const built = outlineToKage(readFileSync(rest[0], "utf8"), { title: flag<string>(flags, "title"), id: flag<string>(flags, "id"), system: sys, docKind: flag<"page" | "slides">(flags, "kind"), toc: flag<"auto" | "always" | "never">(flags, "toc") });
       // Only a mode the author names is recorded; guessing one would be fake certainty.
       const mode = flag<string>(flags, "mode");
       if (mode) {

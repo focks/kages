@@ -16,6 +16,7 @@ import { createPortal } from "react-dom";
 import { Check, Eye, EyeOff, MessageSquarePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { slideForBlock } from "@/runtime/guide-navigation";
 import { wheelPixels } from "@/runtime/scroll";
 import { KageRenderer } from "@/runtime/KageRenderer";
 import type { KageDoc, Json } from "@/engine/types";
@@ -35,6 +36,8 @@ export function CommentStage({ doc, api, className, flash, toolbarSlot, fill, na
   const popRef = useRef<HTMLDivElement>(null);
 
   const [mode, setMode] = useState(false);
+  const [presentation, setPresentation] = useState<{ mode: string; index: number; stage: Rect } | null>(null);
+  const audience = doc.kind !== "slides" || !presentation || presentation.mode === "normal";
   const [showResolved, setShowResolved] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ block: string; pos: { x: number; y: number }; at: { x: number; y: number } } | null>(null);
@@ -95,12 +98,16 @@ export function CommentStage({ doc, api, className, flash, toolbarSlot, fill, na
   useEffect(() => {
     if (!flash || !contentRef.current) return;
     const r = frameRectOf(flash.block);
-    if (!r) return;
+    if (!r) {
+      const slide = slideForBlock(doc, flash.block);
+      if (slide !== undefined && presentation?.index !== slide) contentRef.current.querySelector("iframe")?.dispatchEvent(new CustomEvent("kages-location", { detail: { chapter: String(slide + 1) } }));
+      return;
+    }
     contentRef.current.querySelector("iframe")?.scrollIntoView({ block: "center", behavior: "smooth" });
     const t0 = setTimeout(() => { const r2 = frameRectOf(flash.block); if (r2 && stageRef.current) setFlashRect(toStage(r2)); }, 250);
     const t1 = setTimeout(() => setFlashRect(null), 2200);
     return () => { clearTimeout(t0); clearTimeout(t1); };
-  }, [flash, toStage, frameRectOf]);
+  }, [flash, toStage, frameRectOf, doc, presentation?.index]);
 
   /** The innermost block under a point that exists in the stored document (a
    *  repeated item's runtime instance id does not, so we climb to its template). */
@@ -180,16 +187,16 @@ export function CommentStage({ doc, api, className, flash, toolbarSlot, fill, na
 
       <div className={cn("min-h-0 flex-1", fill ? "relative overflow-hidden" : "overflow-auto")}>
         <div ref={stageRef} className={fill ? "absolute inset-0" : "relative"}>
-          <div ref={contentRef} className={fill ? "h-full" : undefined}><KageRenderer doc={doc} onLayout={onLayout} fill={fill} navigation={navigation} onState={onState} /></div>
+          <div ref={contentRef} className={fill ? "h-full" : undefined}><KageRenderer doc={doc} onLayout={onLayout} fill={fill} navigation={navigation} onState={onState} onPresentation={setPresentation} /></div>
 
-          {mode && (
-            <div ref={overlayRef} className="absolute inset-0 z-10 cursor-crosshair bg-primary/[0.03]" aria-hidden onMouseMove={onOverlayMove} onMouseLeave={() => setHover(null)} onClick={onOverlayClick} onWheel={(e) => { if (fill) contentRef.current?.querySelector("iframe")?.dispatchEvent(new CustomEvent("kages-scroll", { detail: wheelPixels(e, e.currentTarget.clientHeight) })); }} />
+          {mode && audience && (
+            <div ref={overlayRef} style={doc.kind === "slides" && presentation ? { left: presentation.stage.left, top: presentation.stage.top, width: presentation.stage.width, height: presentation.stage.height } : undefined} className="absolute inset-0 z-10 cursor-crosshair bg-primary/[0.03]" aria-hidden onMouseMove={onOverlayMove} onMouseLeave={() => setHover(null)} onClick={onOverlayClick} onWheel={(e) => { if (fill) contentRef.current?.querySelector("iframe")?.dispatchEvent(new CustomEvent("kages-scroll", { detail: wheelPixels(e, e.currentTarget.clientHeight) })); }} />
           )}
-          {mode && hover && <div aria-hidden className="pointer-events-none absolute z-10 rounded-sm border-2 border-wire bg-wire/10" style={{ left: hover.left, top: hover.top, width: hover.width, height: hover.height }} />}
+          {mode && audience && hover && <div aria-hidden className="pointer-events-none absolute z-10 rounded-sm border-2 border-wire bg-wire/10" style={{ left: hover.left, top: hover.top, width: hover.width, height: hover.height }} />}
           {flashRect && <div aria-hidden className="pointer-events-none absolute z-10 animate-pulse rounded-sm border-2 border-wire bg-wire/15" style={{ left: flashRect.left, top: flashRect.top, width: flashRect.width, height: flashRect.height }} />}
 
           <div ref={pinsRef} className="pointer-events-none absolute inset-0 z-20">
-            {pins.map((p) => {
+            {(audience ? pins : []).map((p) => {
               const at = layout.pins[p.id];
               if (!at) return null;
               const n = numbers.get(p.id), isActive = p.id === activeId;
@@ -206,7 +213,7 @@ export function CommentStage({ doc, api, className, flash, toolbarSlot, fill, na
             {draft && <span aria-hidden className="absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-dashed border-primary bg-card text-primary" style={{ left: draft.at.x, top: draft.at.y }}><MessageSquarePlus className="size-3" /></span>}
           </div>
 
-          {draft && (
+          {draft && audience && (
             <div ref={popRef} role="dialog" aria-label="New comment" className="absolute z-30 flex flex-col gap-2 rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg" style={{ width: POP.width, ...popAt(draft.at) }}>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span>New comment on</span><span className="rounded-sm bg-wire-soft px-1.5 font-mono text-[11px] text-wire">@{draft.block}</span>
@@ -222,7 +229,7 @@ export function CommentStage({ doc, api, className, flash, toolbarSlot, fill, na
             </div>
           )}
 
-          {activeNode && activePos && (
+          {audience && activeNode && activePos && (
             <div ref={popRef} role="dialog" aria-label={`Comment thread ${numbers.get(activeNode.comment.id) ?? ""}`} className="absolute z-30 flex max-h-80 flex-col gap-2 overflow-y-auto rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg" style={{ width: POP.width, ...popAt(activePos) }}>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span className="rounded-sm bg-primary-soft px-1.5 font-mono text-[11px] text-primary">Pin {numbers.get(activeNode.comment.id)}</span>

@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Kages","components":[{"name":"CoreShell"},{"name":"CoreSidebar"},{"name":"CoreDropdown"},{"name":"CoreTabs"},{"name":"CoreButton"},{"name":"CoreTextInput"},{"name":"CoreCard"},{"name":"CoreStack"},{"name":"CoreText"},{"name":"CoreBadge"},{"name":"CoreStat"},{"name":"CoreTable"},{"name":"LedgerSidebar"},{"name":"LedgerDropdown"},{"name":"LedgerTabs"},{"name":"LedgerButton"},{"name":"LedgerCard"},{"name":"LedgerStat"},{"name":"AtelierSidebar"},{"name":"AtelierDropdown"},{"name":"AtelierTabs"},{"name":"AtelierButton"},{"name":"AtelierCard"},{"name":"AtelierStat"},{"name":"KageRenderer"},{"name":"CorePage"},{"name":"CoreSection"},{"name":"CoreGrid"},{"name":"CoreSplit"},{"name":"CoreImage"},{"name":"CoreCode"},{"name":"CoreList"},{"name":"CoreDivider"},{"name":"CoreTextarea"},{"name":"CoreSlider"},{"name":"CoreCheckbox"},{"name":"CoreBarChart"},{"name":"CoreSectionV2"},{"name":"CoreComposition"},{"name":"CoreLink"},{"name":"CoreRichText"},{"name":"CoreTextField"},{"name":"CoreNumberInput"},{"name":"CoreDateInput"},{"name":"CoreChoice"},{"name":"CoreMultiselect"},{"name":"CoreForm"},{"name":"CoreScene"},{"name":"CoreDiagram"},{"name":"CoreLineChart"},{"name":"CoreScatterChart"},{"name":"CoreDiagramV2"},{"name":"CoreAreaChart"},{"name":"CoreDonutChart"},{"name":"CoreGauge"},{"name":"CoreSparkline"},{"name":"CoreHeatmap"},{"name":"CoreAlert"},{"name":"CoreAccordion"},{"name":"CoreStepper"},{"name":"CoreTimeline"},{"name":"CoreModal"},{"name":"CoreSwitch"},{"name":"CoreCombobox"},{"name":"CoreTree"},{"name":"CoreDataGrid"},{"name":"CoreKanban"},{"name":"CoreCalendar"},{"name":"CoreCarousel"},{"name":"CoreMarkdown"},{"name":"CoreMath"},{"name":"CoreDeck"},{"name":"CoreComboChart"},{"name":"CoreStackedBarChart"},{"name":"CoreFunnelChart"},{"name":"CoreTreemap"},{"name":"CoreSankey"},{"name":"CoreMap"},{"name":"CoreTabPanel"},{"name":"CoreCodeTabs"},{"name":"CoreAnchor"},{"name":"CoreToc"},{"name":"CoreVideo"},{"name":"CoreAudio"},{"name":"CoreGallery"},{"name":"CoreGlossary"},{"name":"CoreReferences"},{"name":"CoreDateRange"},{"name":"CoreFileUpload"},{"name":"CoreGuide"},{"name":"CoreDisclosure"},{"name":"CoreCanvas"},{"name":"CoreTableV2"},{"name":"CoreCartesianPlot"},{"name":"CoreGraphExplorer"},{"name":"CoreGraphExplorerV2"},{"name":"CoreHistogram"},{"name":"CoreBoxPlot"},{"name":"CoreWaterfall"},{"name":"CoreSmallMultiples"},{"name":"CoreCsvImport"},{"name":"CoreSourceStatus"},{"name":"CoreCanvasV2"},{"name":"CoreGuideV2"},{"name":"CorePreciseDiagram"},{"name":"CoreGraphExplorerV3"},{"name":"CoreGraphExplorerV4"},{"name":"CoreBoundaryDiagramV2"},{"name":"CoreBoundaryDiagram"},{"name":"CoreBoundaryDiagramV3"},{"name":"CoreHtml"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Kages","components":[{"name":"CoreShell"},{"name":"CoreSidebar"},{"name":"CoreDropdown"},{"name":"CoreTabs"},{"name":"CoreButton"},{"name":"CoreTextInput"},{"name":"CoreCard"},{"name":"CoreStack"},{"name":"CoreText"},{"name":"CoreBadge"},{"name":"CoreStat"},{"name":"CoreTable"},{"name":"LedgerSidebar"},{"name":"LedgerDropdown"},{"name":"LedgerTabs"},{"name":"LedgerButton"},{"name":"LedgerCard"},{"name":"LedgerStat"},{"name":"AtelierSidebar"},{"name":"AtelierDropdown"},{"name":"AtelierTabs"},{"name":"AtelierButton"},{"name":"AtelierCard"},{"name":"AtelierStat"},{"name":"KageRenderer"},{"name":"CorePage"},{"name":"CoreSection"},{"name":"CoreGrid"},{"name":"CoreSplit"},{"name":"CoreImage"},{"name":"CoreCode"},{"name":"CoreList"},{"name":"CoreDivider"},{"name":"CoreTextarea"},{"name":"CoreSlider"},{"name":"CoreCheckbox"},{"name":"CoreBarChart"},{"name":"CoreSectionV2"},{"name":"CoreComposition"},{"name":"CoreLink"},{"name":"CoreRichText"},{"name":"CoreTextField"},{"name":"CoreNumberInput"},{"name":"CoreDateInput"},{"name":"CoreChoice"},{"name":"CoreMultiselect"},{"name":"CoreForm"},{"name":"CoreScene"},{"name":"CoreDiagram"},{"name":"CoreLineChart"},{"name":"CoreScatterChart"},{"name":"CoreDiagramV2"},{"name":"CoreAreaChart"},{"name":"CoreDonutChart"},{"name":"CoreGauge"},{"name":"CoreSparkline"},{"name":"CoreHeatmap"},{"name":"CoreAlert"},{"name":"CoreAccordion"},{"name":"CoreStepper"},{"name":"CoreTimeline"},{"name":"CoreModal"},{"name":"CoreSwitch"},{"name":"CoreCombobox"},{"name":"CoreTree"},{"name":"CoreDataGrid"},{"name":"CoreKanban"},{"name":"CoreCalendar"},{"name":"CoreCarousel"},{"name":"CoreMarkdown"},{"name":"CoreMath"},{"name":"CoreDeck"},{"name":"CoreSlides"},{"name":"CoreSlide"},{"name":"CoreComboChart"},{"name":"CoreStackedBarChart"},{"name":"CoreFunnelChart"},{"name":"CoreTreemap"},{"name":"CoreSankey"},{"name":"CoreMap"},{"name":"CoreTabPanel"},{"name":"CoreCodeTabs"},{"name":"CoreAnchor"},{"name":"CoreToc"},{"name":"CoreVideo"},{"name":"CoreAudio"},{"name":"CoreGallery"},{"name":"CoreGlossary"},{"name":"CoreReferences"},{"name":"CoreDateRange"},{"name":"CoreFileUpload"},{"name":"CoreGuide"},{"name":"CoreDisclosure"},{"name":"CoreCanvas"},{"name":"CoreTableV2"},{"name":"CoreCartesianPlot"},{"name":"CoreGraphExplorer"},{"name":"CoreGraphExplorerV2"},{"name":"CoreHistogram"},{"name":"CoreBoxPlot"},{"name":"CoreWaterfall"},{"name":"CoreSmallMultiples"},{"name":"CoreCsvImport"},{"name":"CoreSourceStatus"},{"name":"CoreCanvasV2"},{"name":"CoreGuideV2"},{"name":"CorePreciseDiagram"},{"name":"CoreGraphExplorerV3"},{"name":"CoreGraphExplorerV4"},{"name":"CoreBoundaryDiagramV2"},{"name":"CoreBoundaryDiagram"},{"name":"CoreBoundaryDiagramV3"},{"name":"CoreHtml"}]} */
 /*
  * Kages reference bundle.
  *   - 3 design systems (core, ledger, atelier) = token scope + component map
@@ -345,6 +345,64 @@
     stat: contract("core", "stat", "1.0.0", "kages/stat@1", CoreStat, { tokens: ["ink", "ink-muted", "success", "danger"], agent: { use: "3–4 KPIs in a stack with `columns`. Feed `value` with `$count`/`$sum` over data.", avoid: "More than 6 in a row." } }),
     table: contract("core", "table", "1.0.0", "kages/table@1", CoreTable, { tokens: ["surface", "line", "sunken"], agent: { use: "Records; bind `rows` to `$filter` over a data source for interactive filtering.", avoid: "Over ~200 rows without paging." } })
   };
+// The slide tree remains the ordinary flat block graph. Shared by the pure engine
+// and additive oracle so a renderer never accepts a structure agents cannot validate.
+// See oracle/slides.feature.
+const SLIDE_LAYOUTS = ['title', 'section', 'content', 'two-column', 'media', 'quote', 'big-number'];
+
+/** Findings are advisory only for visual fit; malformed presentation structure is
+ * rejected. contractOf resolves roles rather than guessing at qualified refs. */
+function slideFindings(doc, contractOf) {
+  const errors = [], warnings = [];
+  const add = (at, code, msg, warning = false) => (warning ? warnings : errors).push({ at, code, msg });
+  const blocks = doc.blocks || {}, role = id => contractOf(blocks[id]?.type)?.role || contractOf(blocks[id]?.type)?.name;
+  if (doc.kind !== undefined && doc.kind !== 'page' && doc.kind !== 'slides') add('/kind', 'bad-kind', 'Document kind must be page or slides');
+  for (const [name, def] of Object.entries(doc.compositions || {})) for (const [id, b] of Object.entries(def?.blocks || {})) {
+    const c = contractOf(b?.type); if (c && ['slide', 'slides'].includes(c.role || c.name)) add('/compositions/' + name + '/blocks/' + id, 'slide-placement', 'Structural slide frames cannot be composition definitions');
+  }
+  const frames = Object.keys(blocks).filter(id => role(id) === 'slide');
+  const roots = Object.keys(blocks).filter(id => role(id) === 'slides');
+  if (doc.kind !== 'slides') {
+    if (frames.length || roots.length) add('/kind', 'slides-kind', 'Slide frames require kind:slides and a slides root');
+    return { errors, warnings };
+  }
+  if (role(doc.root) !== 'slides' || roots.length !== 1) add('/root', 'slides-root', 'A slides Kage needs exactly one slides root');
+  if (doc.root === 'root') add('/root', 'slide-root-claim', 'Use slides as the root block id to keep its claim separate from the structural root claim', true);
+  const ids = blocks[doc.root]?.slots?.children || [];
+  if (ids.length < 1 || ids.length > 60) add('/blocks/' + doc.root, 'slide-count', 'A presentation has 1 to 60 slides');
+  for (const id of [...new Set([...ids, ...frames])]) {
+    const b = blocks[id], at = '/blocks/' + id;
+    if (role(id) !== 'slide') { add(at, 'slide-frame', 'Every presentation child must be a slide frame'); continue; }
+    if (!ids.includes(id)) add(at, 'slide-placement', 'Slide frames belong directly in the presentation children slot');
+    const p = b.props || {}, layout = p.layout || 'content';
+    if (typeof p.title !== 'string' || !p.title.trim() || p.title.length > 160) add(at + '/props/title', 'slide-title', 'Slide titles have 1 to 160 characters');
+    if (p.notes !== undefined && (typeof p.notes !== 'string' || p.notes.length > 8000)) add(at + '/props/notes', 'slide-notes', 'Speaker notes are plain text up to 8000 characters');
+    if (!SLIDE_LAYOUTS.includes(layout)) add(at + '/props/layout', 'slide-layout', 'Choose an installed slide layout');
+    const primary = b.slots?.children || [], secondary = b.slots?.secondary || [];
+    if (layout !== 'title' && layout !== 'section' && !primary.length) add(at, 'slide-empty', 'This layout needs primary content');
+    if (layout === 'two-column' ? !secondary.length : secondary.length > 0) add(at, 'slide-slot', layout === 'two-column' ? 'Two-column needs both content slots' : 'Only two-column accepts secondary content');
+    const seen = new Set();
+    function walk(child, depth = 0) {
+      if (seen.has(child) || depth > 64 || !blocks[child]) return;
+      seen.add(child);
+      for (const children of Object.values(blocks[child].slots || {})) for (const c of children) walk(c, depth + 1);
+    }
+    [...primary, ...secondary].forEach(child => walk(child));
+    if (seen.size > 40) add(at, 'slide-block-limit', 'Split this slide: at most 40 rendered content blocks');
+    const content = [...seen].map(child => blocks[child]);
+    const chars = content.reduce((n, child) => n + JSON.stringify(Object.fromEntries(Object.entries(child.props || {}).filter(([key]) => key !== 'src' && key !== 'href'))).length, 0);
+    if (p.title?.length > 90 || chars > 2400 || content.some(child => (child.props?.rows?.length || 0) > 10)) add(at, 'slide-overflow', 'Content may not fit the fixed stage; shorten it or split the slide, then render to check', true);
+    if (layout === 'quote' && !content.some(c => Array.isArray(c.props?.nodes) && c.props.nodes.some(n => n && typeof n.attribution === 'string' && n.attribution.trim()) || typeof c.props?.text === 'string' && /(?:^|\n)\s*(?:>\s*)?[—–-]\s+\S/.test(c.props.text))) add(at, 'slide-attribution', 'Add visible attribution to this quotation', true);
+    const roles = [...seen].map(role);
+    if (layout === 'media' && !roles.includes('image') || layout === 'big-number' && !roles.includes('stat') || layout === 'quote' && !content.some(c => c.type?.includes('rich-text') && JSON.stringify(c.props).includes('quote') || c.type?.includes('markdown') && typeof c.props?.text === 'string' && /^\s*>/m.test(c.props.text))) add(at, 'slide-layout-content', 'Use content matching this slide layout, or choose content layout', true);
+  }
+  for (const id of [doc.root, ...frames]) {
+    const b = blocks[id]; if (!b) continue;
+    if (b.bind || b.repeat || b.visible !== undefined || b.watch) add('/blocks/' + id, 'slide-static', 'Presentation frames have literal metadata and static placement; bind normal content blocks instead');
+  }
+  return { errors, warnings };
+}
+
 /* Additional portable contracts run inside the reference bundle's closure.
  * Composition stays data: bounded design choices become classes, while text,
  * code and labels remain React text nodes. See oracle/free-flow.feature. */
@@ -1636,6 +1694,91 @@
     agent: { use: "A presentation: a talk, pitch or walkthrough shown one slide at a time. slides [{layout?:title|section|content|split|quote|stat, eyebrow?, title?, text?, items?:string[<=8], quote?, cite?, value?, caption?, src?, alt?, notes?}], up to 60. Open with a title slide, give every slide one idea and at most 8 short items, and use split with src+alt when a picture carries the point. ratio 16:9 (default) or 4:3; palette tints the stage; notes:true shows each slide's notes under it. change emits {index}; the shown index is the public output `index`, so a progress label or a link can bind to it. Navigation clamps at both ends. Use carousel for an unordered gallery, guide for chaptered reading." }
   });
   Object.assign(freeFlowExports, { CoreDeck: CoreDeck });
+
+/* Presentation contracts use the normal slot graph, preserving immutable block
+ * identity for patches, signatures and comments. The renderer supplies metadata
+ * and a separate read-only next render pass; authored props never contain code.
+ * See oracle/slides.feature. */
+  function CoreSlide(p) {
+    var layout = choice(p.layout, SLIDE_LAYOUTS, 'content');
+    return h('article', { className: 'kg-slide kg-slide--' + layout + ' kg-palette-' + regionPalette(p.palette) },
+      h('h1', { className: 'kg-slide__title' }, p.title),
+      h('div', { className: 'kg-slide__body' }, h('div', { className: 'kg-slide__primary' }, p.children), layout === 'two-column' ? h('div', { className: 'kg-slide__secondary' }, p.secondary) : null));
+  }
+  function SlideStage(p) {
+    var ref = R().useRef(null), size = R().useState(1), scale = size[0];
+    R().useLayoutEffect(function () {
+      var el = ref.current; if (!el) return;
+      function resize() { var width = el.parentElement.clientWidth; var k = width / 1280; if (p.fill) k = Math.min(k, Math.max(160, window.innerHeight - 170) / 720); size[1](Math.max(.01, k)); }
+      resize(); var ro = new ResizeObserver(resize); ro.observe(el.parentElement); window.addEventListener('resize', resize);
+      return function () { ro.disconnect(); window.removeEventListener('resize', resize); };
+    }, [p.fill]);
+    return h('div', { ref: ref, className: 'kg-slides__stage', 'data-current-stage': p.current ? 'true' : undefined, style: { width: 1280 * scale, height: 720 * scale }, tabIndex: p.current ? 0 : undefined, role: 'group', 'aria-roledescription': 'slide', 'aria-label': p.label, onClick: function (e) { if (p.current && p.onAdvance && ['kg-slide', 'kg-slides__canvas', 'kg-slides__stage'].some(function (cls) { return e.target.classList.contains(cls); })) p.onAdvance(); } },
+      h('div', { className: 'kg-slides__canvas', style: { transform: 'scale(' + scale + ')' } }, p.children));
+  }
+  function CoreSlides(p) {
+    var frames = p._frames || [], children = R().Children.toArray(p.children), count = frames.length || children.length;
+    var local = R().useState(0), at = Math.max(0, Math.min(count - 1, Math.floor(typeof p.index === 'number' ? p.index : local[0])));
+    var initial = p._presentation || {}, modeState = R().useState(initial.view || 'normal'), mode = modeState[0];
+    var printState = R().useState(false), printing = printState[0] || mode === 'print';
+    var overflow = R().useState(false);
+    var timer = R().useState(0), running = R().useState(false), root = R().useRef(null), invoker = R().useRef(null), status = R().useState('');
+    function go(index) { var next = Math.max(0, Math.min(count - 1, index)); local[1](next); if (next !== at) fire(p.onChange, { index: next }); }
+    function navigate(index, view) { go(index); if (view) modeState[1](view); window.dispatchEvent(new CustomEvent('kages-navigate', { detail: { chapter: String(index + 1), mode: view || mode } })); }
+    R().useEffect(function () { if (typeof p.index === 'number' && p.index !== at) fire(p.onChange, { index: at }); }, [p.index, at]);
+    R().useEffect(function () {
+      if (typeof initial.index === 'number') go(initial.index);
+      function locationChanged(e) { var n = Number(e.detail && e.detail.chapter); if (Number.isInteger(n) && n >= 1 && n <= count) go(n - 1); if (e.detail && ['normal','present','presenter'].indexOf(e.detail.mode) >= 0) modeState[1](e.detail.mode); }
+      window.addEventListener('kages-location', locationChanged); return function () { window.removeEventListener('kages-location', locationChanged); };
+    }, [count]);
+    R().useEffect(function () { if (!running[0]) return; var start = performance.now(), before = timer[0]; var id = setInterval(function () { timer[1](before + Math.floor((performance.now() - start) / 1000)); }, 250); return function () { clearInterval(id); }; }, [running[0]]);
+    R().useEffect(function () {
+      function ended() { if (!document.fullscreenElement) { modeState[1]('normal'); requestAnimationFrame(function () { if (invoker.current) invoker.current.focus(); }); } }
+      function before() { if (window.ReactDOM && window.ReactDOM.flushSync) window.ReactDOM.flushSync(function () { printState[1](true); }); else printState[1](true); }
+      function after() { printState[1](false); }
+      document.addEventListener('fullscreenchange', ended); window.addEventListener('beforeprint', before); window.addEventListener('afterprint', after);
+      return function () { document.removeEventListener('fullscreenchange', ended); window.removeEventListener('beforeprint', before); window.removeEventListener('afterprint', after); };
+    }, []);
+    R().useEffect(function () {
+      var stage = root.current && root.current.querySelector('[data-current-stage]'); if (!stage) return;
+      function check() { var r = stage.getBoundingClientRect(); overflow[1](Array.from(stage.querySelectorAll('.kg-slide *')).some(function (e) { var b = e.getBoundingClientRect(); return b.width > 1 && b.height > 1 && (b.right > r.right + 1 || b.bottom > r.bottom + 1) && getComputedStyle(e).position !== 'absolute'; })); }
+      var ro = new ResizeObserver(check); ro.observe(stage); var mo = new MutationObserver(check); mo.observe(stage, { childList: true, subtree: true, attributes: true }); check();
+      return function () { ro.disconnect(); mo.disconnect(); };
+    }, [at, mode]);
+    function present(e) { invoker.current = e.currentTarget; modeState[1]('present'); if (root.current.requestFullscreen) root.current.requestFullscreen().catch(function () { status[1]('Fullscreen is unavailable here. Presentation mode remains open.'); }); }
+    function keys(e) {
+      if (e.key === 'Escape') { modeState[1]('normal'); if (document.fullscreenElement) document.exitFullscreen(); if (invoker.current) invoker.current.focus(); return; }
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('input,textarea,select,[contenteditable=true],[role=slider],[role=application],svg,a') || e.key === ' ' && e.target.closest('button')) return;
+      var map = { ArrowRight: at + 1, PageDown: at + 1, ' ': at + 1, ArrowLeft: at - 1, PageUp: at - 1, Home: 0, End: count - 1 };
+      if (Object.prototype.hasOwnProperty.call(map, e.key)) { e.preventDefault(); navigate(Math.max(0, Math.min(count - 1, map[e.key]))); }
+    }
+    function stage(index, preview) { return h(SlideStage, { key: preview ? 'preview-' + index : 'active', current: !preview, onAdvance: function () { navigate(Math.min(count - 1, at + 1)); }, fill: !printing && (mode === 'present' || !!p._fill), label: 'Slide ' + (index + 1) + ' of ' + count }, p._renderSlide ? p._renderSlide(index, preview) : children[index]); }
+    if (!count) return h('p', null, 'No slides');
+    var current = frames[at] || {}, next = frames[at + 1];
+    return h('section', { ref: root, className: 'kg-slides', 'data-mode': printing ? 'print' : mode, 'data-slide-index': at, 'data-slide-id': current.id, 'aria-label': p.label, 'aria-roledescription': 'presentation', onKeyDown: keys },
+      printing ? h('div', { className: 'kg-slides__print' }, (initial.single ? [at] : frames.map(function (_, i) { return i; })).map(function (i) { return h('div', { key: i, className: 'kg-slides__print-page' }, stage(i, false)); })) :
+      h('div', { className: 'kg-slides__workspace' }, h('div', { className: 'kg-slides__current' }, stage(at, false)), mode === 'presenter' ? h('aside', { className: 'kg-slides__presenter', 'aria-label': 'Presenter view' },
+        h('h2', null, 'Next: ' + (next ? next.title : 'End of presentation')),
+        next ? h('div', { inert: true, 'aria-hidden': 'true', 'data-slide-preview': 'true' }, stage(at + 1, true)) : null,
+        h('h2', null, 'Speaker notes'), h('p', { className: 'kg-slides__notes' }, current.notes || 'No notes for this slide.'),
+        h('output', { 'aria-label': 'Elapsed time' }, Math.floor(timer[0] / 60) + ':' + String(timer[0] % 60).padStart(2, '0')),
+        h('button', { className: 'kg-btn', onClick: function () { running[1](!running[0]); } }, running[0] ? 'Pause timer' : 'Start timer'),
+        h('button', { className: 'kg-btn', onClick: function () { running[1](false); timer[1](0); } }, 'Reset timer')) : null),
+      !printing ? h('div', { className: 'kg-slides__chrome' },
+        h('div', { className: 'kg-deck__bar' }, h('button', { className: 'kg-btn', 'aria-disabled': at === 0, onClick: function () { navigate(Math.max(0, at - 1)); } }, 'Previous'),
+          h('span', { role: 'status', 'aria-live': 'polite' }, (at + 1) + ' / ' + count + ' · ' + (current.title || 'Slide')),
+          h('button', { className: 'kg-btn', 'aria-disabled': at === count - 1, onClick: function () { navigate(Math.min(count - 1, at + 1)); } }, 'Next')),
+        h('div', { className: 'kg-slides__actions' }, h('button', { className: 'kg-btn', onClick: present }, 'Present'), h('button', { className: 'kg-btn', onClick: function () { navigate(at, mode === 'presenter' ? 'normal' : 'presenter'); } }, mode === 'presenter' ? 'Audience view' : 'Presenter view'), mode !== 'normal' ? h('button', { className: 'kg-btn', onClick: function () { modeState[1]('normal'); if (document.fullscreenElement) document.exitFullscreen(); } }, 'Exit presentation') : null),
+        mode !== 'present' ? h('ol', { className: 'kg-slides__rail', 'aria-label': 'Slides' }, frames.map(function (s, i) { return h('li', { key: s.id }, h('button', { className: 'kg-deck__thumb', 'aria-current': at === i ? 'true' : undefined, onClick: function () { navigate(i); } }, (i + 1) + '. ' + s.title)); })) : null,
+        overflow[0] && mode === 'normal' ? h('p', { role: 'status', className: 'kg-slides__overflow' }, 'Content exceeds this slide. Shorten it or split the slide before presenting.') : null,
+        status[0] ? h('p', { role: 'status' }, status[0]) : null) : null);
+  }
+  interfaces['kages/slides@1'] = { role: 'slides', summary: 'Whole presentation root. Requires document kind:slides; ordered children are slide frames with normal blocks.', props: { label: S('string', { required: true }), index: S('number') }, slots: { children: { required: true, max: 60 } }, local: { index: { type: 'number', default: 0 } }, events: { change: { payload: { index: 'number' } } }, outputs: ['index'] };
+  DEFAULTS.slides = { change: [{ do: 'setLocal', key: 'index', value: { $event: 'index' } }] };
+  core.slides = contract('core', 'slides', '1.0.0', 'kages/slides@1', CoreSlides, { agent: { use: 'A whole presentation, with kind:slides. Use root id slides (not root), ordered children of type slide. Notes appear only in presenter view. Use deck for legacy compact text-only embedded decks.' } });
+  interfaces['kages/slide@1'] = { role: 'slide', summary: 'A fixed 16:9 frame holding ordinary blocks; only directly under a slides root.', props: { title: S('string', { required: true }), layout: S('string', { enum: SLIDE_LAYOUTS, default: 'content' }), palette: S('string', { enum: REGION_PALETTES, default: 'inherit' }), notes: S('string') }, slots: { children: {}, secondary: {} } };
+  core.slide = contract('core', 'slide', '1.0.0', 'kages/slide@1', CoreSlide, { agent: { use: 'One idea per slide. title/section may have no body. two-column requires both slots; all other layouts use children only. Dense content must be split, not shrunk. Notes are authored data, not private secrets.' } });
+  Object.assign(freeFlowExports, { CoreSlides: CoreSlides, CoreSlide: CoreSlide });
 
 /* Batch 4: richer data visualisation — combo, stacked bar, funnel, treemap,
  * Sankey and map. Same rules as rich.js: numbers are sanitised and bounded
@@ -2989,21 +3132,11 @@
   core["boundary-diagram"] = contract("core", "boundary-diagram", "1.2.0", boundaryFit.implements[0], CoreBoundaryDiagramV3, { props: boundaryFit.props, tokens: boundaryFit.tokens, agent: { use: boundaryFit.agent.use + " 1.2.0 draws in the page's own colours with rounded cards and fine strokes; titles are about 10 canvas units per character and mono lines about 8.5. header:true shades a card's title row (put the first line at y 74 or below); a line with align:end sits against the card's right inner edge, for a type or value column." } });
   Object.assign(freeFlowExports, { CoreBoundaryDiagramV3: CoreBoundaryDiagramV3 });
 
-/* The html block's renderer. sanitizeHtml (src/engine/html.js, spliced into
- * this bundle) turns the author's markup into an allowlisted JSON tree; this
- * builds React elements from it. No markup ever reaches innerHTML, so the
- * browser never parses author HTML: text stays text nodes and React sets each
- * attribute on its own. Re-sanitizing on every render means a stored version
- * that predates today's rules, or a hand-edited store, still shows nothing
- * hostile. See oracle/html.feature. */
 
   var HTML_REACT_NAMES = { colspan: "colSpan", rowspan: "rowSpan", datetime: "dateTime" };
   function htmlCamel(property) { return property.replace(/-([a-z])/g, function (m, c) { return c.toUpperCase(); }); }
 
   function CoreHtml(p) {
-    // useId is per mounted occurrence, never from props, so a block referenced
-    // twice, repeated or inside a composition used twice still gets unique DOM
-    // ids, and authors cannot choose (or spoof) the namespace.
     var occurrence = String(R().useId()).toLowerCase().replace(/[^a-z0-9]/g, "");
     var wrapper = { className: "kg-html", role: p.label ? "region" : undefined, "aria-label": p.label || undefined };
     if (typeof p.markup !== "string") return h("div", wrapper, h("p", { className: "kg-missing", role: "alert" }, HTML_REFUSAL));
@@ -3021,14 +3154,11 @@
         else if (name === "href") props.href = value.charAt(0) === "#" && ids[value.slice(1)] ? "#" + prefix + value.slice(1) : value;
         else props[HTML_REACT_NAMES[name] || name] = value;
       });
-      // rel, target and referrer are the renderer's, never the author's.
       if (tag === "a") {
         props.rel = "noopener noreferrer nofollow ugc";
         props.referrerPolicy = "no-referrer";
         if (/^[a-z][a-z0-9+.-]*:/i.test(props.href || "")) props.target = "_blank";
       }
-      // An anonymous CORS fetch sends no cookies or HTTP auth to any other
-      // origin, including across redirects; no-referrer hides the page URL.
       if (tag === "img") { props.crossOrigin = "anonymous"; props.referrerPolicy = "no-referrer"; props.loading = "lazy"; props.decoding = "async"; }
       var children = [];
       for (var i = 2; i < node.length; i++) children.push(build(node[i], i));
@@ -3052,7 +3182,6 @@
       avoid: "Layouts, charts, controls or anything a block already does; markup computed from state."
     }
   });
-  // sanitizeHtml is public so tests and hosts can compare trees with the Node build.
   Object.assign(freeFlowExports, { CoreHtml: CoreHtml, sanitizeHtml: sanitizeHtml });
 
   var ledger = {
@@ -3073,9 +3202,9 @@
   };
   function extend(base, own) { var o = {}, k; for (k in base) o[k] = base[k]; for (k in own) o[k] = own[k]; return o; }
   var systems = {
-    core: { id: "core", name: "Kages Core", version: "1.25.0", className: "kg-sys-core", extends: null, summary: "Neutral lattice system. The base every other system extends.", components: core },
-    ledger: { id: "ledger", name: "Ledger", version: "2.22.0", className: "kg-sys-ledger", extends: "core@1", summary: "Dense, square, mono-numeral system for data and operations tools.", components: extend(core, ledger) },
-    atelier: { id: "atelier", name: "Atelier", version: "1.21.0", className: "kg-sys-atelier", extends: "core@1", summary: "Soft, editorial, serif system for consumer and storytelling artifacts.", components: extend(core, atelier) }
+    core: { id: "core", name: "Kages Core", version: "1.26.0", className: "kg-sys-core", extends: null, summary: "Neutral lattice system. The base every other system extends.", components: core },
+    ledger: { id: "ledger", name: "Ledger", version: "2.23.0", className: "kg-sys-ledger", extends: "core@1", summary: "Dense, square, mono-numeral system for data and operations tools.", components: extend(core, ledger) },
+    atelier: { id: "atelier", name: "Atelier", version: "1.22.0", className: "kg-sys-atelier", extends: "core@1", summary: "Soft, editorial, serif system for consumer and storytelling artifacts.", components: extend(core, atelier) }
   };
 
   /* resolve a block `type` against a system:
@@ -3225,7 +3354,7 @@
       if (p.onState) p.onState(draft.state);
     }
 
-    function renderBlock(id, seen) {
+    function renderBlock(id, seen, preview) {
       seen = seen || {};
       if (seen[id]) return h(Missing, { key: id, id: id, msg: "slot cycle" });
       var b = doc.blocks[id]; if (!b) return h(Missing, { key: id, id: id, msg: "no such block" });
@@ -3236,12 +3365,13 @@
       try { props = merge({}, ctx.output(id)); } catch (e) { return h(Missing, { key: id, id: id, msg: e.message }); }
       var nseen = merge(seen, {}); nseen[id] = true;
       Object.keys(c.slots).forEach(function (sl) {
-        var kids = ((b.slots || {})[sl] || []).map(function (cid) { return renderBlock(cid, nseen); });
+        var kids = ((b.slots || {})[sl] || []).map(function (cid) { return renderBlock(cid, nseen, preview); });
         if (sl === "children") props.children = kids; else props[sl] = kids;
       });
-      Object.keys(c.events).forEach(function (ev) { props[c.events[ev].handler] = function (payload) { dispatch(id, ev, payload); }; });
+      Object.keys(c.events).forEach(function (ev) { if (preview) return; props[c.events[ev].handler] = function (payload) { dispatch(id, ev, payload); }; });
+      if (c.name === "slides") { props._frames = (b.slots.children || []).map(function (sid) { var frame = doc.blocks[sid].props || {}; return {id:sid,title:frame.title,notes:frame.notes,layout:frame.layout}; }); props._presentation = p.presentation; props._fill = p.fill; props._renderSlide = function (index, readonly) { return renderBlock(b.slots.children[index], nseen, readonly); }; }
       props.key = id;
-      return h("div", { key: id, className: "kg-block", "data-block": id, "data-type": rr.ref, style: { display: "contents" } }, h(rr.impl, props));
+      return h("div", { key: id, className: "kg-block", "data-block": preview ? undefined : id, "data-preview-block": preview ? id : undefined, "data-type": rr.ref, style: { display: "contents" } }, h(rr.impl, props));
     }
     return h("div", { className: cx("kg-kage", sys.className, p.className), "data-system": sys.id + "@" + sys.version }, renderBlock(doc.root));
   }
@@ -3912,22 +4042,6 @@ function boundaryFindings(p) {
   return out;
 }
 
-/* The html block: author markup that can carry no script or other active
- * content. One source runs in Node (the validators) and, spliced into the
- * design-system bundle by scripts/ds-source.mjs, in the browser renderer, so
- * what validation accepts is exactly what a reader is shown.
- *
- * Nothing here hands markup to a browser HTML parser. The tokenizer is a subset
- * of the WHATWG states, the tree builder applies an allowlist, and the renderer
- * turns the JSON tree into React elements whose text is text nodes. A browser
- * never reparses our output, which removes mutation XSS and parser-differential
- * attacks by construction: where this tokenizer disagrees with a browser on odd
- * input, the cost is an odd-looking block, never execution.
- *
- * Plain ES2017, no imports: the bundle inlines this file with `export` removed,
- * in the same closure as advanced.js and the reference, so every top-level name
- * carries an html prefix to avoid colliding with the bundle's identifiers.
- * See oracle/html.feature. */
 
 const HTML_LIMITS = { markup: 100000, depth: 32, elements: 4000, attributes: 16, attributeValue: 2048, declarations: 24, value: 160, tokens: 12 };
 
@@ -3935,30 +4049,16 @@ const htmlOwn = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k
 const htmlObject = (o) => o != null && typeof o === "object" && !Array.isArray(o);
 function htmlSet(words) { const o = Object.create(null); words.split(" ").forEach((w) => { o[w] = true; }); return o; }
 
-// ---------------------------------------------------------------------------
-// Which blocks are html blocks. Every security gate asks this one question, so
-// a qualified or pinned spelling (core/html@1, ledger/html) cannot slip past a
-// check that compared type === "html". Recognition is wider than resolve(): any
-// spelling whose role part is "html" counts, even one resolve() rejects, so a
-// gate never says "not html" about something that could mount as html.
-// ---------------------------------------------------------------------------
 
-/** True when a block `type` names the html role, in any system or pin. */
 function isHtmlType(type) {
   if (typeof type !== "string") return false;
   return type.split("@")[0].split("/").pop().trim().toLowerCase() === "html";
 }
 
-/** True for a resolved pin such as "core/html@1.0.0" (doc.resolved.blocks). */
 function isHtmlRef(ref) {
   return typeof ref === "string" && /^[^/@]*\/html@/i.test(ref.trim());
 }
 
-/** Every html block, top level and in composition definitions, as
- * [path, block, id]. A block also counts when its resolved pin names the html
- * contract: expansion lets a pin (keyed "<id>" at top level and
- * "compositions/<name>/<id>" inside a definition) override the written type.
- * Own keys only. */
 function htmlBlocks(doc) {
   const out = [];
   if (!htmlObject(doc)) return out;
@@ -3976,27 +4076,15 @@ function htmlBlocks(doc) {
   return out;
 }
 
-// ---------------------------------------------------------------------------
-// The literal gate. Props are evaluated before a renderer sees them, and
-// props.x.<system> merges over props, so markup computed from an expression
-// could carry reader state into an https image URL. Markup must be a JSON
-// string wherever it is written. This runs on the raw document, before
-// expansion or evaluation, at every validator and render entry; a hit refuses
-// the whole document, because after expansion a block's identity is no longer
-// the author's id.
-// ---------------------------------------------------------------------------
 
 const HTML_NOT_LITERAL = "html-markup-not-literal";
 const HTML_REFUSAL = "This Kage has an html block whose markup is not plain text, so it is not shown.";
 
-/** describe()'s whole answer for a refused document, identical in Node and the
- * bundle. Reads only the title, never evaluates. */
 function htmlRefusalLine(doc) {
   const name = htmlObject(doc) && typeof doc.title === "string" ? doc.title : htmlObject(doc) && typeof doc.id === "string" ? doc.id : "";
   return "Kage \"" + name + "\" · " + HTML_REFUSAL;
 }
 
-/** Findings for any html block whose markup could be computed. Evaluates nothing. */
 function htmlLiteralFindings(doc) {
   const errors = [];
   const fail = (at) => errors.push({ at, code: HTML_NOT_LITERAL, msg: "html markup must be a literal string: no expressions, bind or composition inputs" });
@@ -4017,35 +4105,20 @@ function htmlLiteralFindings(doc) {
   return errors;
 }
 
-// ---------------------------------------------------------------------------
-// URLs. mediaUrl is the image block's rule, moved here so image, deck and html
-// share one predicate. Checks run on the decoded attribute value and refuse any
-// whitespace or control character outright: stricter than browsers, which
-// strip tabs and newlines, so entity and whitespace obfuscation of a scheme
-// fails closed instead of being normalised into a match.
-// ---------------------------------------------------------------------------
 
-/** https://host/…, a root-local /path, or base64 raster data; else undefined. */
 function mediaUrl(value) {
   if (typeof value !== "string" || /[\s\\<>]/.test(value)) return undefined;
   if (/^https:\/\/[^/]+\//i.test(value) || /^\/(?!\/)/.test(value) || /^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(value)) return value;
   return undefined;
 }
 
-/** A link target: what mediaUrl allows minus data:, plus mailto: and #fragment. */
 function linkUrl(value) {
   if (typeof value !== "string" || /[\u0000- \u007f\\<>]/.test(value) || /^data:/i.test(value)) return undefined;
   if (/^#/.test(value) || /^mailto:[^/]/i.test(value)) return value;
-  // userinfo in a link only serves to disguise the real host
   if (/^https:\/\/[^/]*@/i.test(value)) return undefined;
   return mediaUrl(value);
 }
 
-// ---------------------------------------------------------------------------
-// Character references: numeric, plus a small named table. An unknown name
-// stays literal, which is safe (output is a text node, never reparsed) and
-// fails closed for URLs (&colon; never completes a scheme).
-// ---------------------------------------------------------------------------
 
 const HTML_NAMED = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: " ", copy: "©", reg: "®", trade: "™", hellip: "…", mdash: "—", ndash: "–", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", laquo: "«", raquo: "»", times: "×", divide: "÷", deg: "°", middot: "·", bull: "•" };
 
@@ -4063,10 +4136,6 @@ function htmlDecode(s) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Tokenizer: a linear, index-based subset of the WHATWG states. Every state
-// advances with indexOf or a forward scan, so no input backtracks.
-// ---------------------------------------------------------------------------
 
 const HTML_RAW = htmlSet("script style xmp iframe noembed noframes noscript textarea title");
 const HTML_WS = htmlSet("\t \n \f \r");
@@ -4078,8 +4147,6 @@ function htmlTokens(s) {
   const n = s.length;
   let i = 0, text = "", lower = null;
   const flush = () => { if (text) { out.push({ t: "text", v: htmlDecode(text) }); text = ""; } };
-  // Attributes, up to '>'. Returns {end:-1} for a tag cut off by the end of
-  // input, which WHATWG drops. The first of duplicate names wins.
   function attributes(j, attrs) {
     const names = Object.create(null);
     for (;;) {
@@ -4160,9 +4227,6 @@ function htmlTokens(s) {
       i = r.end;
       if (name === "plaintext") { i = n; break; }
       if (HTML_RAW[name]) {
-        // Raw text runs to the matching end tag. The element is dropped with
-        // its content, so the body is never tokenized as markup, exactly as a
-        // browser would treat it as inert.
         if (lower === null) lower = s.toLowerCase();
         let at = i;
         for (;;) {
@@ -4187,9 +4251,6 @@ function htmlTokens(s) {
   return out;
 }
 
-// ---------------------------------------------------------------------------
-// Allowlist.
-// ---------------------------------------------------------------------------
 
 const HTML_KEEP = htmlSet("p br hr h2 h3 h4 h5 h6 blockquote pre a strong b em i u s del ins mark small sub sup code kbd samp var abbr cite q dfn time span wbr div section article aside header footer figure figcaption ul ol li dl dt dd table caption colgroup col thead tbody tfoot tr th td img details summary");
 const HTML_DROP = htmlSet("script style template noscript title textarea xmp iframe frame frameset object embed applet svg math form input button select option optgroup datalist output canvas video audio source track picture portal dialog slot base meta link head noembed noframes plaintext param keygen");
@@ -4206,25 +4267,14 @@ const HTML_UTILITIES = ["cols-2", "cols-3", "row", "stack", "center", "muted", "
 
 const HTML_GLOBAL_ATTRS = htmlSet("class id title lang dir style aria-label aria-hidden");
 const HTML_ELEMENT_ATTRS = { a: htmlSet("href"), img: htmlSet("src alt width height"), td: htmlSet("colspan rowspan"), th: htmlSet("colspan rowspan scope"), ol: htmlSet("start reversed type"), li: htmlSet("value"), time: htmlSet("datetime"), col: htmlSet("span"), colgroup: htmlSet("span"), details: htmlSet("open") };
-// Dropping one of these is an error: each could run script, load a resource,
-// submit, navigate or take focus. Other unknown attributes (data-*, role,
-// tabindex) are benign clean-ups and only warn.
 const HTML_HOSTILE_ATTRS = htmlSet("href src srcset style action formaction background poster ping data codebase dynsrc lowsrc target autofocus contenteditable form download rel srcdoc is nonce http-equiv content manifest");
 const HTML_NO_ATTRS = Object.create(null); // never {}: "constructor" would read as allowed
 const HTML_INT = { width: [1, 4000], height: [1, 4000], colspan: [1, 100], rowspan: [1, 100], span: [1, 100], start: [-1000000, 1000000], value: [-1000000, 1000000] };
 
-// ---------------------------------------------------------------------------
-// Inline style: a declaration splitter, a value tokenizer and one grammar per
-// property, each with finite bounds so layout work stays small whatever the
-// input. Quotes are banned outright, so no quoted ";" needs respecting.
-// ---------------------------------------------------------------------------
 
 const HTML_COLOURS = htmlSet("transparent currentcolor aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen");
 const HTML_BANNED_VALUE = /url\(|image-set|expression|@|\\|\/\*|<|!important|["']/i;
 
-// Value tokens: {t:"num", n, unit} | {t:"ident", v} | {t:"hash", v} |
-// {t:"fn", name, args: token[][]} | {t:","}. Returns null on anything else,
-// including a negative number, an exponent's stray unit or nesting past 2.
 function htmlValueTokens(v, depth) {
   const out = [];
   let i = 0;
@@ -4273,7 +4323,6 @@ function htmlColour(tok) {
   if (tok.t === "hash") return /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(tok.v);
   if (tok.t === "ident") return !!HTML_COLOURS[tok.v];
   if (tok.t !== "fn") return false;
-  // var() takes exactly one --kg-* token and no fallback, so nothing nests through it.
   if (tok.name === "var") return tok.args.length === 1 && tok.args[0].length === 1 && tok.args[0][0].t === "ident" && /^--kg-[a-z0-9-]{1,40}$/.test(tok.args[0][0].v);
   const parts = tok.args.map((a) => (a.length === 1 && a[0].t === "num" ? a[0] : null));
   if (parts.some((p) => !p) || (parts.length !== 3 && parts.length !== 4)) return false;
@@ -4306,8 +4355,6 @@ function htmlTrack(t) {
   const lo = t.args[0][0], hi = t.args[1][0];
   return (htmlLength(lo) || htmlKeyword(lo, "auto")) && (htmlLength(hi) || htmlKeyword(hi, "auto") || htmlFr(hi));
 }
-// repeat(n, minmax(...)) is the only two-deep nesting, and the tokenizer stops
-// a third level; the expanded track count, not the source length, is bounded.
 function htmlGrid(tokens) {
   let count = 0;
   for (const t of tokens) {
@@ -4384,8 +4431,6 @@ const HTML_STYLE_RULES = {
 
 function htmlTokenCount(tokens) { return tokens.reduce((n, t) => n + 1 + (t.t === "fn" ? t.args.reduce((m, a) => m + htmlTokenCount(a), 0) : 0), 0); }
 
-/** Parse an inline style into an ordered {property: value} object of accepted
- * declarations; each rejected declaration is reported through `drop`. */
 function htmlStyle(source, drop) {
   const out = {};
   let kept = 0, count = 0, level = 0, from = 0;
@@ -4412,15 +4457,7 @@ function htmlStyle(source, drop) {
   return kept ? out : null;
 }
 
-// ---------------------------------------------------------------------------
-// Tree builder.
-// ---------------------------------------------------------------------------
 
-/** Sanitize markup into a JSON tree. Returns {nodes, removed}: a node is a
- * string (text) or ["tag", {attrs}, ...children]; removed lists each clean-up
- * once as {severity, kind, name, reason, path}. Total: any input yields a
- * tree, never a throw, in time linear in the input. Ids stay as written; the
- * renderer prefixes them per occurrence. */
 function sanitizeHtml(markup) {
   const removed = [];
   const seen = Object.create(null);
@@ -4433,8 +4470,6 @@ function sanitizeHtml(markup) {
   if (typeof markup !== "string") { report("error", "markup", "markup", "markup must be a string"); return { nodes: [], removed }; }
   if (markup.length > HTML_LIMITS.markup) { report("error", "limit", "markup", "longer than " + HTML_LIMITS.markup + " characters"); return { nodes: [], removed }; }
   const nodes = [];
-  // Open kept elements only; each frame's `list` receives its children. The
-  // depth limit bounds this stack, so the scans below stay constant-time.
   const stack = [{ name: "#root", list: nodes, base: 0 }];
   const ids = Object.create(null);
   let elements = 0, dropName = null, dropCount = 0;
@@ -4513,19 +4548,15 @@ function sanitizeHtml(markup) {
     if (dropName) { if (name === dropName && !HTML_VOID[name] && !tok.self) dropCount++; return; }
     if (HTML_DROP[name]) {
       report("error", "element", name, "element not allowed; removed with its content", where());
-      // Raw-text bodies were already skipped by the tokenizer.
       if (!HTML_RAW[name] && !HTML_VOID[name] && !(tok.self && (name === "svg" || name === "math"))) { dropName = name; dropCount = 1; }
       return;
     }
     if (name === "h1") { report("warning", "element", "h1", "h1 rewritten to h2: the page's section owns the h1", where()); name = "h2"; }
     if (!HTML_KEEP[name]) {
       report("warning", "element", name.slice(0, 64), "element not allowed; its text is kept", where());
-      // Unwrapping discards the attributes too, but an onload handler on a body tag
-      // is still a hostile removal the author must hear about.
       for (const [an] of tok.attrs) if (/^on/.test(an) || /^(xlink|xmlns)/.test(an) || HTML_HOSTILE_ATTRS[an]) report("error", "attribute", an, "attribute not allowed on " + name.slice(0, 64), where());
       return;
     }
-    // Implied end tags that matter for plain content.
     if (HTML_P_CLOSERS[name]) closeOpen("p", HTML_STOP_P);
     if (name === "li") closeOpen("li", HTML_STOP_LI);
     if (name === "dt" || name === "dd") { closeOpen("dt", HTML_STOP_DL); closeOpen("dd", HTML_STOP_DL); }
@@ -4548,7 +4579,6 @@ function sanitizeHtml(markup) {
     const name = tok.name === "h1" ? "h2" : tok.name;
     if (dropName) {
       if (name === dropName) { if (--dropCount === 0) dropName = null; return; }
-      // An end tag for an open kept ancestor also ends the dropped region.
       const k = openIndex(name);
       if (k > 0) { dropName = null; stack.length = k; }
       return;
@@ -4567,7 +4597,6 @@ function sanitizeHtml(markup) {
   return { nodes, removed };
 }
 
-/** The text a reader would see, for describe() and previews. */
 function htmlText(nodes) {
   const parts = [];
   const walk = (list, from) => {
@@ -4580,9 +4609,6 @@ function htmlText(nodes) {
   walk(nodes, 0);
   return parts.join("").replace(/\s+/g, " ").trim();
 }
-/** describe()'s facts for an html block: its sanitized text (first 200
- * characters) and how many hostile items were removed. Shared so the engine
- * and the bundle's describe() print exactly the same line. */
 function htmlDescribeFacts(markup) {
   if (typeof markup !== "string") return [];
   const clean = sanitizeHtml(markup);
@@ -4593,14 +4619,7 @@ function htmlDescribeFacts(markup) {
 }
 const HTML_INLINE_TEXT = htmlSet("a strong b em i u s del ins mark small sub sup code kbd samp var abbr cite q dfn time span wbr");
 
-// ---------------------------------------------------------------------------
-// Validation findings.
-// ---------------------------------------------------------------------------
 
-/** Findings for every html block, top level and in composition definitions:
- * errors for hostile removals (the write is refused) and warnings for benign
- * clean-ups. The literal gate (htmlLiteralFindings) is separate and runs first;
- * this only reads string markup. */
 function htmlFindings(doc) {
   const errors = [], warnings = [];
   for (const [at, b] of htmlBlocks(doc)) {
@@ -4635,17 +4654,20 @@ function htmlFindings(doc) {
     var literal = htmlLiteralFindings(doc);
     if (literal.length) { var base = baseValidate(doc, override); return { ok: false, errors: literal, warnings: [], system: base.system, portable: base.portable }; }
     var result = baseValidate(doc, override);
+    var slides = slideFindings(doc, function (type) { return type ? resolve(result.system, type).contract : undefined; });
     var errors = advancedFindings(doc, function (d) { return baseValidate(d, override); }, isExpr, walkExpr, function (type) { return resolve(result.system, type).contract; });
     var html = htmlFindings(doc);
     errors = errors.concat(html.errors);
     if (result.ok && !errors.length) {
       try { var expanded = expandDocument(doc, makeCtx(doc, result.system, doc.state || {}, initLocals(doc, result.system)), evaluate, getPath, function (d) { return makeCtx(d, result.system, doc.state || {}, initLocals(d, result.system)); });
+        var expandedSlides = slideFindings(expanded, function (type) { return type ? resolve(result.system, type).contract : undefined; });
+        if (!slides.errors.length) expandedSlides.errors.forEach(function (f) { if (f.code === "slide-block-limit") errors.push(f); });
         var ctx = makeCtx(expanded, result.system, doc.state || {}, initLocals(expanded, result.system));
         Object.keys(expanded.blocks).forEach(function (id) { var b = expanded.blocks[id]; if (b.type === "composition" && doc.compositions && doc.compositions[b.props.name] && doc.compositions[b.props.name].outputType) ctx.output(id); });
       }
       catch (e) { errors.push({ at: "/blocks", code: "bad-expansion", msg: e.message }); }
     }
-    return merge(result, { ok: result.ok && !errors.length, errors: result.errors.concat(errors), warnings: result.warnings.concat(html.warnings) });
+    return merge(result, { ok: result.ok && !errors.length && !slides.errors.length, errors: result.errors.concat(errors, slides.errors), warnings: result.warnings.concat(html.warnings, slides.warnings) });
   };
   var baseDescribe = describe;
   describe = function (doc, override, state) {
@@ -4663,6 +4685,7 @@ function htmlFindings(doc) {
       var facts = htmlDescribeFacts(x && Object.prototype.hasOwnProperty.call(x, "markup") ? x.markup : p.markup);
       return facts.length ? line + " " + facts.join(" ") : line;
     }).join("\n");
+    if (doc.kind === "slides") text = text.replace("\nstate ", "\nkind slides · " + (doc.blocks[doc.root].slots.children || []).length + " slides (speaker notes are authored data; audience exports omit them)\nstate ");
     var instances = Object.keys(expanded.blocks).length;
     return text.replace(" · " + instances + " blocks\n", " · " + count + " blocks" + (instances !== count ? " · " + instances + " instances" : "") + "\n");
   };
@@ -4678,6 +4701,7 @@ function htmlFindings(doc) {
   generationSchema = function (sys) {
     var schema = baseSchema(sys);
     schema.required.splice(4, 0, "compositions_json");
+    schema.required.push("kind"); schema.properties.kind = { type: ["string", "null"], enum: ["page", "slides", null] };
     schema.properties.compositions_json = { type: ["string", "null"], description: "JSON object of local compositions: typed inputs, root, blocks, optional output" };
     schema.properties.blocks.items.anyOf.forEach(function (v) {
       v.required.push("repeat_json");
@@ -4688,6 +4712,7 @@ function htmlFindings(doc) {
   var baseToGenerated = toGenerated;
   toGenerated = function (doc, sys) {
     var envelope = baseToGenerated(doc, sys);
+    envelope.kind = doc.kind == null ? null : doc.kind;
     envelope.compositions_json = doc.compositions ? JSON.stringify(doc.compositions) : null;
     envelope.blocks.forEach(function (g) {
       var b = doc.blocks[g.id], c = resolve(systemOf(doc, sys), b.type).contract;
@@ -4703,6 +4728,7 @@ function htmlFindings(doc) {
   var baseFromGenerated = fromGenerated;
   fromGenerated = function (g, sys) {
     var doc = baseFromGenerated(g, sys);
+    if (g.kind != null) doc.kind = g.kind;
     var compositions = parseJ(g.compositions_json, null); if (compositions) doc.compositions = compositions;
     (g.blocks || []).forEach(function (b) { if (b.repeat_json) doc.blocks[b.id].repeat = parseJ(b.repeat_json); });
     return doc;

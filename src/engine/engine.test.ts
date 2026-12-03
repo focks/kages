@@ -74,6 +74,17 @@ test("toGenerated: matches the oracle envelope", () => {
   assert.deepEqual(toGenerated(ops), golden);
 });
 
+test("toGenerated: serialized page and slides envelopes include every required schema key", () => {
+  const slides = read("__fixtures__/../../../public/ds/block-presentation.kage.json") as KageDoc;
+  for (const system of ["core", "ledger", "atelier"]) {
+    for (const doc of [ops, { ...ops, kind: "page" as const }, slides]) {
+      const envelope = JSON.parse(JSON.stringify(toGenerated(doc, system)));
+      for (const key of generationSchema(system).required) assert.ok(Object.hasOwn(envelope, key), `${system} ${doc.kind ?? "implicit page"}: missing ${key}`);
+      assert.equal(envelope.kind, doc.kind ?? null);
+    }
+  }
+});
+
 test("round trip: document -> envelope -> document validates clean in all three systems", () => {
   for (const sys of ["core", "ledger", "atelier"] as const) {
     const back = fromGenerated(toGenerated(ops, sys), sys);

@@ -25,7 +25,7 @@ const brief: InputSchema = { type: "object", properties: { mode: choice("read", 
 const shared: Record<string, InputSchema> = {
   personality: choice("analytical", "editorial", "exploratory", "teaching", "showcase"),
   sort: choice("top", "newest"), offset: integer,
-  origins: strings, toc: choice("auto", "always", "never"),
+  docKind: choice("page", "slides"), origins: strings, toc: choice("auto", "always", "never"),
   density: choice("comfortable", "compact"), appearance: choice("inherit", "light", "dark"),
   ...Object.fromEntries(["path", "system", "design", "brand", "ref", "text", "label", "author", "name", "uuid", "intent", "repo", "command", "title", "markdown", "id", "kage", "reason", "body", "degradedReason", "fingerprint", "block", "parent"].map(k => [k, str])),
   ...Object.fromEntries(["apply", "all", "full", "merge", "resolved", "default", "keepSystem", "publish_all"].map(k => [k, bool])),

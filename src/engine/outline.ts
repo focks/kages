@@ -21,6 +21,7 @@
 import type { Block, KageDoc } from "./types.ts";
 
 export interface OutlineOptions {
+  docKind?: "page" | "slides";
   title?: string;
   id?: string;
   system?: string;
@@ -121,6 +122,8 @@ function tokenize(body: string): Piece[] {
 }
 
 export function outlineToKage(markdown: string, opts: OutlineOptions = {}): OutlineResult {
+  if (opts.docKind !== undefined && !["page", "slides"].includes(opts.docKind)) throw new Error("docKind must be page or slides");
+  if (opts.docKind === "slides") return slidesFromMarkdown(markdown, opts);
   if (typeof markdown !== "string" || !markdown.trim()) throw new Error("the markdown is empty");
   const notes: string[] = [];
   let src = markdown;
@@ -266,4 +269,70 @@ export function outlineToKage(markdown: string, opts: OutlineOptions = {}): Outl
   const doc: KageDoc = { kages: "1.0", id, title: title.slice(0, 160), system: opts.system ?? "core@1", root: "root", blocks };
   if (meta.description) (doc as { description?: string }).description = plain(meta.description).slice(0, 300);
   return { doc, notes, stats };
+}
+
+/** Split only outside fences/frontmatter; each segment goes through the existing
+ * safe prose converter so slides gain no new parser or image URL exception. */
+function slidesFromMarkdown(markdown: string, opts: OutlineOptions): OutlineResult {
+  if (typeof markdown !== "string" || !markdown.trim()) throw new Error("the markdown is empty");
+  if (markdown.length > MAX_CHARS) throw new Error("Split this outline: slides input exceeds 100,000 characters");
+  const { meta, body } = frontMatter(markdown);
+  const segments: string[] = [], lines: string[] = [];
+  let fenceChar = "", fenceLength = 0;
+  for (const line of body.replace(/\r\n?/g, "\n").split("\n")) {
+    const f = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
+    if (f) {
+      if (!fenceChar) { fenceChar = f[1][0]; fenceLength = f[1].length; }
+      else if (f[1][0] === fenceChar && f[1].length >= fenceLength && /^\s{0,3}(`+|~+)\s*$/.test(line)) fenceChar = "";
+    }
+    if (!fenceChar && /^\s*---\s*$/.test(line)) { segments.push(lines.splice(0).join("\n")); continue; }
+    lines.push(line);
+  }
+  segments.push(lines.join("\n"));
+  const nonempty = segments.filter(s => s.trim());
+  if (!nonempty.length) throw new Error("the slides outline is empty");
+  if (nonempty.length > 60) throw new Error("Split this outline: presentations support at most 60 slides");
+  const blocks: Record<string, Block> = {}, ids: string[] = [], notes: string[] = [];
+  if (nonempty.length !== segments.length) notes.push("Empty slide segments were skipped.");
+  const stats = { blocks: 0, sections: nonempty.length, tables: 0, code: 0, callouts: 0, images: 0, faq: 0 };
+  let firstTitle = "";
+  nonempty.forEach((segment, index) => {
+    const segmentLines = segment.split("\n");
+    let fenced = "", fenceSize = 0, headingAt = -1, headingText = "";
+    for (let n = 0; n < segmentLines.length; n++) {
+      const line = segmentLines[n], fence = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
+      if (fence) {
+        if (!fenced) { fenced = fence[1][0]; fenceSize = fence[1].length; }
+        else if (fence[1][0] === fenced && fence[1].length >= fenceSize && /^\s{0,3}(`+|~+)\s*$/.test(line)) fenced = "";
+        continue;
+      }
+      const h = !fenced && /^(#{1,6})\s+(.+)$/.exec(line);
+      if (h) { headingAt = n; headingText = h[2]; break; }
+    }
+    const title = plain(headingText || "Slide " + (index + 1)).slice(0, 160);
+    firstTitle ||= title;
+    // Normalize the segment's title to H1 so the page converter extracts it as
+    // metadata instead of repeating a divider heading inside its own slide.
+    if (headingAt >= 0) segmentLines[headingAt] = "# " + headingText;
+    const prose = headingAt >= 0 ? segmentLines.join("\n") : "# " + title + "\n\n" + segment;
+    const built = outlineToKage(prose, { system: opts.system, toc: "never" });
+    const bodyIds = built.doc.blocks[built.doc.root].slots?.children?.filter(id => id !== "hero") ?? [];
+    const map = new Map(Object.keys(built.doc.blocks).filter(id => id !== "hero" && id !== built.doc.root).map((id, n) => [id, "s" + (index + 1) + "-b" + n]));
+    for (const [old, id] of map) {
+      const b = structuredClone(built.doc.blocks[old]);
+      for (const [slot, children] of Object.entries(b.slots ?? {})) b.slots![slot] = children.map(c => map.get(c)!).filter(Boolean);
+      blocks[id] = b;
+    }
+    const children = bodyIds.map(id => map.get(id)!);
+    const description = built.doc.blocks.hero.props?.description;
+    if (description) { const intro = "s" + (index + 1) + "-intro"; blocks[intro] = { type: "text", props: { text: description } }; children.unshift(intro); }
+    const id = "slide-" + (index + 1); ids.push(id);
+    blocks[id] = { type: "slide", props: { title, layout: children.length ? "content" : index === 0 ? "title" : "section" }, slots: { children } };
+    notes.push(...built.notes);
+    for (const key of ["tables", "code", "callouts", "images", "faq"] as const) stats[key] += built.stats[key];
+  });
+  const title = opts.title ?? meta.title ?? firstTitle;
+  blocks.slides = { type: "slides", props: { label: title }, slots: { children: ids } };
+  stats.blocks = Object.keys(blocks).length;
+  return { doc: { kages: "1.0", kind: "slides", id: opts.id ?? (slug(title, 48) || "slides"), title, system: opts.system ?? "core@1", root: "slides", brief: { mode: "experience" }, blocks }, notes, stats };
 }
