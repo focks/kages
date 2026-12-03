@@ -4,6 +4,7 @@
 import { KageSession } from '../engine/session.ts';
 import { resolve } from '../engine/resolve.ts';
 import type { KageDoc, Json } from '../engine/types.ts';
+import { sanitizeHtml } from '../engine/html.js';
 
 type Props = Record<string, any>;
 const value = (v: unknown): string => v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
@@ -58,6 +59,58 @@ function rich(nodes: unknown): string {
     if (n.kind === 'quote') return body.split('\n').map(s => '> ' + s).join('\n') + (n.attribution ? '\n\n— ' + link(n.attribution, n.href) : '');
     return body;
   }).join('\n\n');
+}
+
+// An html block is rebuilt from its sanitized tree. Markdown viewers pass raw
+// HTML through, so no markup is ever emitted: every text run goes through
+// text(), links through url(), and images become their alt text.
+type HNode = string | [string, Props, ...HNode[]];
+const HTML_BLOCKS = new Set('p div section article aside header footer figure figcaption details summary blockquote pre ul ol li dl dt dd table caption hr h2 h3 h4 h5 h6'.split(' '));
+const kids = (n: HNode) => (n as unknown[]).slice(2) as HNode[];
+const plain = (nodes: HNode[]): string => nodes.map(n => typeof n === 'string' ? n : n[0] === 'img' ? String(n[1].alt ?? '') : plain(kids(n))).join('');
+const tight = (s: string) => s.replace(/\s+/g, ' ').trim();
+function htmlInline(nodes: HNode[]): string {
+  return nodes.map(n => {
+    if (typeof n === 'string') return text(n.replace(/\s+/g, ' '));
+    const [tag, a] = n, inner = htmlInline(kids(n));
+    if (tag === 'br') return '\n';
+    if (tag === 'img') return text(a.alt ?? '');
+    if (tag === 'a') return url(a.href) && inner.trim() ? `[${inner}](${url(a.href)})` : inner;
+    if ((tag === 'strong' || tag === 'b') && inner.trim()) return `**${inner}**`;
+    if ((tag === 'em' || tag === 'i') && inner.trim()) return `*${inner}*`;
+    if (tag === 'code' || tag === 'kbd' || tag === 'samp') return inlineCode(plain(kids(n)));
+    return HTML_BLOCKS.has(tag) ? ' ' + inner + ' ' : inner;
+  }).join('');
+}
+function htmlTable(node: HNode): string {
+  const rows: HNode[][] = [], captions: string[] = [];
+  const collect = (n: HNode) => { for (const c of kids(n)) if (typeof c !== 'string') { if (c[0] === 'tr') rows.push(kids(c).filter(x => typeof x !== 'string' && (x[0] === 'td' || x[0] === 'th'))); else if (c[0] === 'caption') captions.push(tight(plain(kids(c)))); else collect(c); } };
+  collect(node);
+  const head = rows[0]?.some(c => typeof c !== 'string' && c[0] === 'th') ? rows.shift()! : null;
+  const width = Math.max(0, ...rows.map(r => r.length), head?.length ?? 0);
+  const columns = Array.from({ length: width }, (_, i) => ({ key: 'c' + i, label: head?.[i] ? tight(plain(kids(head[i]))) : ' ' }));
+  const records = rows.map(r => Object.fromEntries(r.map((c, i) => ['c' + i, tight(plain(kids(c)))])));
+  return [...captions.map(c => text(c)), table(records, columns)].join('\n\n');
+}
+export function htmlMarkdown(nodes: HNode[]): string {
+  const out: string[] = [];
+  let run: HNode[] = [];
+  const flush = () => { const s = htmlInline(run).replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').trim(); if (s) out.push(s); run = []; };
+  for (const n of nodes) {
+    if (typeof n === 'string' || !HTML_BLOCKS.has(n[0])) { run.push(n); continue; }
+    flush();
+    const tag = n[0];
+    if (/^h[2-6]$/.test(tag)) out.push('#'.repeat(Number(tag[1])) + ' ' + tight(htmlInline(kids(n))));
+    else if (tag === 'ul' || tag === 'ol') out.push(kids(n).filter(li => typeof li !== 'string').map((li, i) => (tag === 'ol' ? `${i + 1}. ` : '- ') + tight(htmlInline(kids(li)))).join('\n'));
+    else if (tag === 'pre') out.push(code(plain(kids(n))));
+    else if (tag === 'blockquote') out.push(htmlMarkdown(kids(n)).split('\n').map(s => '> ' + s).join('\n'));
+    else if (tag === 'hr') out.push('---');
+    else if (tag === 'table') out.push(htmlTable(n));
+    else if (tag === 'dt') out.push('**' + tight(htmlInline(kids(n))) + '**');
+    else { const inner = htmlMarkdown(kids(n)); if (inner) out.push(inner); }
+  }
+  flush();
+  return out.join('\n\n');
 }
 
 // Each chart family has a different data shape. Keeping axis/category labels
@@ -115,6 +168,7 @@ export function kageMarkdown(doc: KageDoc, state?: Record<string, Json>): { mark
     if (containers.includes(role)) { heading(); if (p.description || p.subtitle) add(text(p.description ?? p.subtitle)); }
     else if (role === 'text') add((['display', 'title', 'heading'].includes(p.variant) ? '#'.repeat(Math.min(6, depth + 1)) + ' ' : '') + text(p.text));
     else if (role === 'markdown') add(value(p.text));
+    else if (role === 'html') add(htmlMarkdown(sanitizeHtml(p.markup).nodes as HNode[]));
     else if (role === 'rich-text') add(rich(p.nodes));
     else if (role === 'code') { add(code(p.code, p.language)); if (p.caption) add(text(p.caption)); }
     else if (role === 'code-tabs') { for (const tab of list(p.tabs)) { add('### ' + text(tab.label)); add(code(tab.code, tab.language)); } if (p.caption) add(text(p.caption)); }

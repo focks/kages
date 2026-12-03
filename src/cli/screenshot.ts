@@ -13,6 +13,7 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve as resolvePath } from "node:path";
 import type { KageDoc } from "../engine/types.ts";
+import { htmlAffected, HTML_AFFECTED_MESSAGE } from "../runtime/html-security.ts";
 
 export interface ShotOptions {
   /** Base URL of a running Kages app. Default: KAGES_URL, else probe local dev ports. */
@@ -155,6 +156,7 @@ const MEASURE = "window.__kages.metrics || {innerWidth:innerWidth,scrollWidth:in
 
 /** Render one document at each requested width. One browser, one page per width. */
 export async function screenshotDoc(doc: KageDoc, opts: ShotOptions): Promise<ShotResult[]> {
+  if (htmlAffected(doc)) throw new Error(HTML_AFFECTED_MESSAGE);
   const chrome = opts.chrome ?? findChrome();
   if (!chrome) throw new Error("no Chrome or Chromium found — install one, or set KAGES_CHROME to its path");
   const base = await resolveBase(opts.url);

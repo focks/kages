@@ -193,3 +193,25 @@ test('the three html goldens: TypeScript validate and the Node tree equal the re
   assert.equal(g('rejected').ok, false);
   assert.equal(g('warned').ok, true); assert.ok(g('warned').warnings.length > 0);
 });
+
+test('sanitizer timing for a 100 KB realistic block in Node (median of 20)', async (t) => {
+  const { realistic100k } = await import('../test-support/html-sample.ts');
+  const block = realistic100k();
+  assert.equal(block.length, 100000);
+  const times: number[] = [];
+  for (let i = 0; i < 22; i++) { const s = performance.now(); sanitizeHtml(block); times.push(performance.now() - s); }
+  const sorted = times.slice(2).sort((a, b) => a - b), median = (sorted[9] + sorted[10]) / 2;
+  t.diagnostic(`html sanitize 100KB node median ${median.toFixed(2)}ms over 20 runs`);
+  if (process.env.KAGES_HTML_TIMINGS_NODE) (await import('node:fs')).writeFileSync(process.env.KAGES_HTML_TIMINGS_NODE, JSON.stringify({ nodeMedianMs: median, runs: 20, chars: block.length }) + '\n');
+  assert.ok(median < 200, 'median ' + median);
+});
+
+test('review findings: pinned html inside compositions, prototype-named attributes, userinfo links', () => {
+  const pinnedInComposition = { root: 'c', blocks: { c: { type: 'composition', props: { name: 'k' } } }, compositions: { k: { inputs: { m: { type: 'string' } }, root: 'x', blocks: { x: { type: 'text', props: { markup: { $input: 'm' } } } } } }, resolved: { blocks: { 'compositions/k/x': 'core/html@1.0.0' } } };
+  assert.equal(htmlLiteralFindings(pinnedInComposition).length, 1);
+  for (const name of ['constructor', 'toString', 'hasOwnProperty', '__proto__', 'valueOf']) {
+    for (const tag of ['p', 'a', 'img src=/a.png']) assert.deepEqual(Object.keys((sanitizeHtml(`<${tag} ${name}="x">y`).nodes[0] as any)[1]).filter((k) => k === name || k === name.toLowerCase()), [], tag + ' ' + name);
+  }
+  assert.equal(linkUrl('https://user:pass@example.test/'), undefined);
+  assert.equal(linkUrl('https://example.test/@handle'), 'https://example.test/@handle');
+});

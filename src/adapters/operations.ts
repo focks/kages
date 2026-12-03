@@ -36,12 +36,14 @@ import { systemOf } from "../engine/resolve.ts";
 import { describe } from "../engine/describe.ts";
 import { catalog } from "../engine/catalog.ts";
 import { generationSchema, fromGenerated } from "../engine/generate.ts";
-import { KageSession } from "../engine/session.ts";
+import { KageSession, HtmlMarkupError } from "../engine/session.ts";
+import { htmlAffected, pinnedBundle, HTML_AFFECTED_MESSAGE } from "../runtime/html-security.ts";
+import currentAssets from "../../public/ds/assets.json" with { type: "json" };
 import { clone } from "../engine/expr.ts";
 import type { KageBrief, KageDoc } from "../engine/types.ts";
 import type { Store } from "../store/store.ts";
 import type { Provenance } from "../store/types.ts";
-import { artifactHtml } from "../export/artifact.ts";
+import { exportArtifact, artifactRefusal } from "../export/artifact.ts";
 import { loadArtifactAssets } from "../export/artifact-assets.ts";
 
 export interface OpContext {
@@ -292,11 +294,18 @@ export const OPERATIONS: OpSpec[] = [
     const r = c.store.authorizeRead(String(p.name), c.author);
     if (!r.ok) return fail(r.code, r.msg);
     const plan = planMigration(r.record.doc, reg);
-    const base = { name: String(p.name), from: r.record.v, patch: plan.patch, manual: plan.manual.map((m) => ({ id: m.entry.id, at: m.at, message: m.message })), migrations: plan.ids, wouldCreate: plan.patch.length ? `v${r.record.v + 1}` : null };
+    // A head pinned to a design-system build with a known html flaw is upgraded
+    // by writing a new version, even with no deprecation patch: Store.patch
+    // re-pins the current assets and re-validates under today's rules, with the
+    // usual permission, claim and identity checks.
+    const affected = htmlAffected(r.record.doc);
+    const assets = { pinned: pinnedBundle(r.record.doc) ?? null, current: currentAssets.integrity["bundle.js"], affected };
+    const base = { name: String(p.name), from: r.record.v, patch: plan.patch, manual: plan.manual.map((m) => ({ id: m.entry.id, at: m.at, message: m.message })), migrations: plan.ids, assets, wouldCreate: plan.patch.length || affected ? `v${r.record.v + 1}` : null };
     if (p.apply !== true) return ok({ ...base, applied: false });
-    if (!plan.patch.length) return ok({ ...base, applied: false });
-    const w = c.store.patch(String(p.name), plan.patch as never, c.author, { summary: `migrate: ${plan.ids.join(", ")}`, kind: "migration" });
-    return w.ok ? ok({ ...base, applied: true, version: w.version }) : fail(w.error!.code, w.error!.msg);
+    if (!plan.patch.length && !affected) return ok({ ...base, applied: false });
+    const summary = [plan.ids.length ? `migrate: ${plan.ids.join(", ")}` : "", affected ? "upgrade the html renderer" : ""].filter(Boolean).join("; ");
+    const w = c.store.patch(String(p.name), plan.patch as never, c.author, { summary, kind: affected ? "asset-upgrade" : "migration" });
+    return w.ok ? ok({ ...base, applied: true, version: w.version }) : toResult(w);
   } },
 
   { name: "validate_patch", summary: "Dry-run patch_kage: the verdict, validation, advice and a diff, with no version created and no quota spent. Use it when unsure; it is free. ok means the real patch would succeed for you", params: ["name", "ops", "baseVersion?"], run: (c, p) => {
@@ -523,6 +532,7 @@ export const OPERATIONS: OpSpec[] = [
     const r = c.store.authorizeRead(p.name, c.author);
     if (!r.ok) return fail(r.code, r.msg);
     if (p.system && !systems[systemOf({}, p.system)]) return fail("not_found", `no system '${p.system}'`);
+    if (htmlAffected(r.record.doc)) return fail("invalid_content", HTML_AFFECTED_MESSAGE);
     const s = new KageSession(r.record.doc, p.system);
     const snapshot: Record<string, unknown> = {};
     for (const id of Object.keys(s.instances().blocks)) snapshot[id] = { visible: s.visible(id), output: s.read(id) };
@@ -576,7 +586,12 @@ export const OPERATIONS: OpSpec[] = [
       case "json": return ok(JSON.stringify(r.record.doc, null, 2));
       case "markdown": return ok(describe(r.record.doc));
       case "card": return ok(c.store.card(p.name));
-      case "artifact": try { return ok(artifactHtml(r.record.doc, loadArtifactAssets(undefined, r.record.doc.resolved?.assets))); } catch (e) { return fail("unavailable", (e as Error).message); }
+      case "artifact": {
+        // exportArtifact refuses a Kage with html findings or an affected pin before assembling a page.
+        const refused = artifactRefusal(r.record.doc);
+        if (refused) return fail("invalid_content", refused.msg, { findings: refused.findings });
+        try { return ok(exportArtifact(r.record.doc, loadArtifactAssets(undefined, r.record.doc.resolved?.assets))); } catch (e) { return fail("unavailable", (e as Error).message); }
+      }
       default: return fail("invalid_content", `unknown format '${p.format}'`);
     }
   } },
@@ -763,6 +778,7 @@ export function dispatch(ctx: OpContext, op: string, params: Params = {}): OpRes
     return withEvalBudget(MAX_DOCUMENT_EVAL_STEPS, () => concealPrivate(ctx, spec.name, params, spec.run(ctx, params)));
   } catch (e) {
     if (e instanceof EvalBudgetError) return fail("invalid_content", e.message);
+    if (e instanceof HtmlMarkupError) return fail("invalid_content", e.message, { findings: e.findings });
     return fail("internal", (e as Error).message);
   }
 }

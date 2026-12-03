@@ -2,7 +2,9 @@
 
 An artifactory for agents: any agent, on any model or protocol, creates
 versioned interactive artifacts by assembling **blocks** from a **design
-system** against published **contracts**. Agents never write HTML.
+system** against published **contracts**. Agents never write HTML. The one exception is the `html` block, an escape
+hatch for pasted rich text whose markup is sanitized to an allowlist and
+rendered as plain elements, never executed (see `free-flow-composition`).
 
 This repo is **AI-native**: every load-bearing pattern and convention lives as a
 skill under `.claude/skills/` or `.codex/skills/`. The open-source readiness and

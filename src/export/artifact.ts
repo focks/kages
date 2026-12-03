@@ -10,6 +10,9 @@ import tokens from "../../public/ds/tokens.json" with { type: "json" };
 import { designCss, readSnapshot } from "../engine/design.ts";
 import { contracts } from "../engine/data.ts";
 import type { KageDoc } from "../engine/types.ts";
+import { createHash } from "node:crypto";
+import { htmlFindings, htmlLiteralFindings, HTML_REFUSAL } from "../engine/html.js";
+import { htmlAffected, HTML_AFFECTED_MESSAGE } from "../runtime/html-security.ts";
 
 export interface ArtifactAssets { tokensCss: string; bundleCss: string; bundleJs: string; runtimeJs: string }
 
@@ -51,6 +54,28 @@ export function assertPinsAvailable(doc: KageDoc): void {
   }
 }
 
+/** Why a Kage must not be exported, or null. The page runs under Claude's CSP,
+ *  not our frame's, so the sanitizer is the only defence there: a stored version
+ *  with hostile html (it predates today's rules, or a store was edited by hand),
+ *  markup computed from state, or a pin to a build with a known html flaw is not
+ *  re-published. */
+export function artifactRefusal(doc: KageDoc): { msg: string; findings: { at: string; code: string; msg: string }[] } | null {
+  if (htmlAffected(doc)) return { msg: HTML_AFFECTED_MESSAGE, findings: [] };
+  const literal = htmlLiteralFindings(doc);
+  if (literal.length) return { msg: HTML_REFUSAL, findings: literal };
+  const { errors } = htmlFindings(doc);
+  if (errors.length) return { msg: `this Kage's html blocks hold content that is not allowed (${errors.length} finding${errors.length === 1 ? "" : "s"}; first: ${errors[0].at} ${errors[0].msg}); fix it with patch_kage, then export again`, findings: errors };
+  return null;
+}
+
+/** The production export: the html precheck, then the pure page assembler.
+ *  Every caller outside tests goes through here, never artifactHtml directly. */
+export function exportArtifact(doc: KageDoc, assets: ArtifactAssets): string {
+  const refused = artifactRefusal(doc);
+  if (refused) throw new Error(refused.msg);
+  return artifactHtml(doc, assets);
+}
+
 export function artifactHtml(doc: KageDoc, assets: ArtifactAssets): string {
   assertPinsAvailable(doc);
   const system = String(doc.system ?? "core").split("@")[0];
@@ -68,8 +93,12 @@ body { background: var(--page-bg); }
   const design = readSnapshot(doc.resolved?.design);
   const sheets = [assets.tokensCss, assets.bundleCss].map(hoistFontImports);
   const links = [...new Set([...sheets.flatMap((x) => x.links), ...(design ? hoistFontImports(designCss(design)).links : [])])].map((u) => `<link rel="stylesheet" href="${escapeHtml(u).replace(/"/g, "&quot;")}">`).join("\n");
+  // An exported file is a static copy outside our control; naming its bundle lets anyone tell whether it
+  // carries a sanitizer later found flawed (html-security.ts) and should be re-exported.
+  const bundle = "sha384-" + createHash("sha384").update(assets.bundleJs).digest("base64");
   const html = `<title>${title}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="kages-bundle" content="${bundle}">
 ${links}
 <style>
 ${sheets.map((x) => inertStyle(x.css)).join("\n")}

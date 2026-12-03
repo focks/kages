@@ -41,22 +41,24 @@ export function isHtmlRef(ref) {
 }
 
 /** Every html block, top level and in composition definitions, as
- * [path, block, id]. A top-level block also counts when its resolved pin names
- * the html contract. Own keys only. */
+ * [path, block, id]. A block also counts when its resolved pin names the html
+ * contract: expansion lets a pin (keyed "<id>" at top level and
+ * "compositions/<name>/<id>" inside a definition) override the written type.
+ * Own keys only. */
 export function htmlBlocks(doc) {
   const out = [];
   if (!htmlObject(doc)) return out;
   const pins = htmlObject(doc.resolved) && htmlObject(doc.resolved.blocks) ? doc.resolved.blocks : null;
-  const scan = (blocks, base, pinned) => {
+  const scan = (blocks, base, pinPrefix) => {
     if (!htmlObject(blocks)) return;
     for (const id of Object.keys(blocks)) {
       const b = blocks[id];
       if (!htmlObject(b)) continue;
-      if (isHtmlType(b.type) || (pinned && pins && htmlOwn(pins, id) && isHtmlRef(pins[id]))) out.push([base + "/" + id, b, id]);
+      if (isHtmlType(b.type) || (pins && htmlOwn(pins, pinPrefix + id) && isHtmlRef(pins[pinPrefix + id]))) out.push([base + "/" + id, b, id]);
     }
   };
-  scan(doc.blocks, "/blocks", true);
-  if (htmlObject(doc.compositions)) for (const name of Object.keys(doc.compositions)) if (htmlObject(doc.compositions[name])) scan(doc.compositions[name].blocks, "/compositions/" + name + "/blocks", false);
+  scan(doc.blocks, "/blocks", "");
+  if (htmlObject(doc.compositions)) for (const name of Object.keys(doc.compositions)) if (htmlObject(doc.compositions[name])) scan(doc.compositions[name].blocks, "/compositions/" + name + "/blocks", "compositions/" + name + "/");
   return out;
 }
 
@@ -120,6 +122,8 @@ export function mediaUrl(value) {
 export function linkUrl(value) {
   if (typeof value !== "string" || /[\u0000- \u007f\\<>]/.test(value) || /^data:/i.test(value)) return undefined;
   if (/^#/.test(value) || /^mailto:[^/]/i.test(value)) return value;
+  // userinfo in a link only serves to disguise the real host
+  if (/^https:\/\/[^/]*@/i.test(value)) return undefined;
   return mediaUrl(value);
 }
 
@@ -292,6 +296,7 @@ const HTML_ELEMENT_ATTRS = { a: htmlSet("href"), img: htmlSet("src alt width hei
 // submit, navigate or take focus. Other unknown attributes (data-*, role,
 // tabindex) are benign clean-ups and only warn.
 const HTML_HOSTILE_ATTRS = htmlSet("href src srcset style action formaction background poster ping data codebase dynsrc lowsrc target autofocus contenteditable form download rel srcdoc is nonce http-equiv content manifest");
+const HTML_NO_ATTRS = Object.create(null); // never {}: "constructor" would read as allowed
 const HTML_INT = { width: [1, 4000], height: [1, 4000], colspan: [1, 100], rowspan: [1, 100], span: [1, 100], start: [-1000000, 1000000], value: [-1000000, 1000000] };
 
 // ---------------------------------------------------------------------------
@@ -537,7 +542,7 @@ export function sanitizeHtml(markup) {
 
   function attributes(name, raw) {
     const attrs = {};
-    const allowed = HTML_ELEMENT_ATTRS[name] || {};
+    const allowed = HTML_ELEMENT_ATTRS[name] || HTML_NO_ATTRS;
     const at = where() + (stack.length > 1 ? ">" : "") + name;
     const fail = (kind, an, reason) => report("error", kind, an, reason, at);
     const warn = (kind, an, reason) => report("warning", kind, an, reason, at);
