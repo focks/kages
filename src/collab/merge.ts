@@ -25,7 +25,7 @@ export interface MergeResult {
  *  non-block fields (state/data/root/system/compositions) are compared as the pseudo-block
  *  "/root" so a structural change is attributable too. */
 type Any = any;
-const STRUCTURAL = ["state", "data", "root", "system", "compositions"] as const;
+const STRUCTURAL = ["kind", "state", "data", "root", "system", "compositions"] as const;
 // `resolved` is rebuilt on every write and `blocks` merges by block.
 const FIELD_EXEMPT = new Set<string>([...STRUCTURAL, "blocks", "resolved"]);
 
@@ -80,5 +80,5 @@ export function mergeThreeWay(base: KageDoc, theirs: KageDoc, yours: KageDoc): M
 }
 
 function pickStructural(doc: KageDoc) {
-  return { state: doc.state, data: doc.data, root: doc.root, system: doc.system, compositions: doc.compositions };
+  return { kind: doc.kind, state: doc.state, data: doc.data, root: doc.root, system: doc.system, compositions: doc.compositions };
 }

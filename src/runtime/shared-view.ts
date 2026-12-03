@@ -1,5 +1,6 @@
 // Share links carry only author-selected scalar controls. Imported rows, host
 // results and personal/shared persistence never become accidental URL contents.
+import { slideLocation, slideHash } from './slide-navigation.ts';
 import type { KageDoc, Json } from '../engine/types.ts';
 const marker = '~view=';
 const scalar = (value: unknown): value is string | number | boolean | null => value === null || typeof value === 'boolean' || typeof value === 'number' && Number.isFinite(value) || typeof value === 'string' && value.length <= 120;
@@ -14,6 +15,7 @@ export function shareKeys(doc: KageDoc): string[] {
 /** Invalid or oversized links are ignored; values cannot change the declared type. */
 export function sharedView(doc: KageDoc, hash: string): Record<string, Json> {
   const result: Record<string, Json> = {};
+  if (doc.kind === "slides" && !slideLocation(doc, hash)) return result;
   const encoded = hash.split(marker)[1];
   if (!encoded || encoded.length > 4000) return result;
   try {
@@ -31,7 +33,8 @@ export function viewHash(doc: KageDoc, state: Record<string, Json>, hash: string
     values[key] = state[key];
     if (encodeURIComponent(JSON.stringify(values)).length > 4000) delete values[key];
   }
-  const chapter = hash.split(marker)[0];
+  const selected = slideLocation(doc, hash);
+  const chapter = doc.kind === "slides" ? selected ? slideHash(selected.chapter, selected.mode) : "#1" : hash.split(marker)[0];
   return chapter + (Object.keys(values).length ? (chapter ? '' : '#') + marker + encodeURIComponent(JSON.stringify(values)) : '');
 }
 

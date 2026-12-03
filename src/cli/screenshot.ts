@@ -15,6 +15,7 @@ import { join, resolve as resolvePath } from "node:path";
 import type { KageDoc } from "../engine/types.ts";
 
 export interface ShotOptions {
+  presentation?: { view?: "normal" | "present" | "presenter"; index?: number };
   /** Base URL of a running Kages app. Default: KAGES_URL, else probe local dev ports. */
   url?: string;
   widths: number[];
@@ -37,6 +38,10 @@ export interface PageMetrics {
   clippedText?: string[];
   /** Optional for immutable runtimes predating occlusion diagnostics. */
   occludedText?: string[];
+  /** Measured clipping inside a fixed slide, separate from sideways page scroll. */
+  slideOverflow?: string[];
+  /** Frame render receipt to its first measured visible stage, excluding host startup. */
+  firstSlideMs?: number;
 }
 
 /** Below this, text in a chart or diagram stops being legible on a phone. */
@@ -80,6 +85,7 @@ export function summarize(m: PageMetrics, consoleErrors: string[], truncated: bo
   if (truncated) issues.push(`the page is taller than ${maxHeight}px; the screenshot stops there`);
   for (const text of (m.clippedText || []).slice(0, 5)) issues.push(`text extends beyond its boundary card or canvas in ${text}`);
   for (const text of (m.occludedText || []).slice(0, 5)) issues.push(`boundary text is hidden by a later rectangle in ${text}`);
+  if (m.slideOverflow?.length) issues.push(`content exceeds the fixed slide in ${m.slideOverflow.join(", ")}; shorten it or split the slide`);
   if (m.tinyText.length) issues.push(`text is too small to read in ${m.tinyText.slice(0, 4).join(", ")} (under ${MIN_TEXT_PX}px after scaling to fit); the figure needs a larger minimum size or fewer labels`);
   if (m.blocks === 0) issues.push("no blocks were rendered (an empty page)");
   return issues;
@@ -155,6 +161,7 @@ const MEASURE = "window.__kages.metrics || {innerWidth:innerWidth,scrollWidth:in
 
 /** Render one document at each requested width. One browser, one page per width. */
 export async function screenshotDoc(doc: KageDoc, opts: ShotOptions): Promise<ShotResult[]> {
+  if (opts.presentation && (!["normal", "present", "presenter"].includes(opts.presentation.view ?? "normal") || !Number.isInteger(opts.presentation.index ?? 0) || (opts.presentation.index ?? 0) < 0 || (opts.presentation.index ?? 0) >= (doc.blocks[doc.root]?.slots?.children?.length ?? 0))) throw new Error("Choose a valid presentation view and one-based slide number");
   const chrome = opts.chrome ?? findChrome();
   if (!chrome) throw new Error("no Chrome or Chromium found — install one, or set KAGES_CHROME to its path");
   const base = await resolveBase(opts.url);
@@ -182,7 +189,7 @@ export async function screenshotDoc(doc: KageDoc, opts: ShotOptions): Promise<Sh
         if (Date.now() > until) throw new Error("the render page never became ready (is this a Kages app?)");
         await new Promise((r2) => setTimeout(r2, 100));
       }
-      const call = await cdp.send("Runtime.evaluate", { expression: `window.__kages.render(${JSON.stringify(doc)}, ${JSON.stringify({ system: opts.system, dark: opts.dark })})`, awaitPromise: true, returnByValue: true });
+      const call = await cdp.send("Runtime.evaluate", { expression: `window.__kages.render(${JSON.stringify(doc)}, ${JSON.stringify({ system: opts.system, dark: opts.dark, presentation: opts.presentation })})`, awaitPromise: true, returnByValue: true });
       if (call.exceptionDetails) throw new Error("rendering failed: " + String(call.exceptionDetails.exception?.description ?? call.exceptionDetails.text).split("\n")[0]);
       if (call.result.value && call.result.value.ok === false) errors.unshift(String(call.result.value.reason));
       // The dev server paints a floating indicator that is not part of the page.

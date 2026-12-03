@@ -5,7 +5,7 @@ import type { VersionRecord, Provenance } from './types.ts';
 
 export interface GallerySummary {
   uuid: string; title: string; description: string; system: string;
-  kinds: string[]; version: number; publishedAt: string;
+  docKind?: "page" | "slides"; slideCount?: number; kinds: string[]; version: number; publishedAt: string;
 }
 export interface GalleryRecord {
   uuid: string; name: string; listed: boolean; publishedAt: string;
@@ -26,14 +26,14 @@ export function projectGallery(record: GalleryRecord, head?: VersionRecord): Gal
     const doc = head.doc, blocks = Object.values(doc.blocks), root = doc.blocks[doc.root];
     const description = plain(root?.props?.description ?? blocks.find(b => b.props?.description)?.props?.description ?? blocks.find(b => b.type === 'text' || b.type === 'markdown')?.props?.text, 180);
     const structure = new Set(['page','canvas','section','stack','grid','split','card','text','button','divider','anchor','toc']);
-    card = { uuid: head.uuid, title: plain(doc.title || doc.id, 160), description, system: head.resolved.system, kinds: [...new Set(blocks.map(b => b.type).filter(t => !structure.has(t)))].slice(0, 4), version: head.v, publishedAt: record.publishedAt };
+    card = { uuid: head.uuid, title: plain(doc.title || doc.id, 160), description, system: head.resolved.system, docKind: doc.kind ?? "page", slideCount: doc.kind === "slides" ? doc.blocks[doc.root]?.slots?.children?.length ?? 0 : 0, kinds: [...new Set(blocks.map(b => b.type).filter(t => !structure.has(t)))].slice(0, 4), version: head.v, publishedAt: record.publishedAt };
   }
   return { ...record, votes: { ...record.votes }, card };
 }
 
 /** Only aggregate counts and the caller's own vote leave the server. */
 export function galleryCard(entry: GallerySnapshot, author: Provenance): GalleryCard | null {
-  return entry.listed && entry.card ? { ...entry.card, upvotes: Object.keys(entry.votes).length, myVote: canVoteGallery(author) && Object.hasOwn(entry.votes, voter(author)) } : null;
+  return entry.listed && entry.card ? { ...entry.card, docKind: entry.card.docKind ?? "page", slideCount: entry.card.slideCount ?? 0, upvotes: Object.keys(entry.votes).length, myVote: canVoteGallery(author) && Object.hasOwn(entry.votes, voter(author)) } : null;
 }
 
 /** Stable ranking keeps pagination deterministic when scores and dates tie. */

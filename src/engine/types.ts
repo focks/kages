@@ -153,6 +153,8 @@ export interface WorkspaceBrief {
 }
 
 export interface KageDoc {
+  /** Absent means page; stored page documents are never stamped during a write. */
+  kind?: "page" | "slides";
   kages: string;
   id: string;
   title: string;

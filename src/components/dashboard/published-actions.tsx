@@ -66,7 +66,7 @@ export function PublishedActions({ doc, uuid, readerState, onPresent }: { doc: K
         <Button variant="outline" size="sm" onClick={download}>Download Kage JSON</Button>
         <a className="rounded-md border border-input px-3 py-2 text-center text-sm" href={`/k/${encodeURIComponent(uuid)}?print=1`} target="_blank" rel="noopener noreferrer">Print / save PDF</a>
         <button className="rounded-md border border-input px-3 py-2 text-sm" onClick={() => void copyView()}>Copy link to this view</button>
-        {origins.length > 0 && <button className="rounded-md border border-input px-3 py-2 text-sm" onClick={() => { const code = `<iframe src="${location.origin}/embed/${encodeURIComponent(uuid)}" title="Kage artifact" width="100%" height="720" loading="lazy" referrerpolicy="no-referrer"></iframe>`; navigator.clipboard.writeText(code).then(() => setMessage("Embed code copied. Allowed websites: " + origins.join(", ")), () => setMessage("Clipboard access is unavailable.")); }}>Copy embed code</button>}
+        {origins.length > 0 && <button className="rounded-md border border-input px-3 py-2 text-sm" onClick={() => { const code = `<iframe src="${location.origin}/embed/${encodeURIComponent(uuid)}" title="Kage artifact" allow="fullscreen" width="100%" height="720" loading="lazy" referrerpolicy="no-referrer"></iframe>`; navigator.clipboard.writeText(code).then(() => setMessage("Embed code copied. Allowed websites: " + origins.join(", ")), () => setMessage("Clipboard access is unavailable.")); }}>Copy embed code</button>}
       </div>
       <p className="text-xs text-muted-foreground">Markdown copies text and data from the current view, including all table rows and expandable content.</p>
       <ShareFeedback uuid={uuid} doc={doc} inline />

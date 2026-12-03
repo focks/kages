@@ -4537,6 +4537,129 @@
     },
     "limits": {}
   },
+  "core/slides@1.0.0": {
+    "$contract": "kages.contract/1",
+    "id": "core/slides",
+    "version": "1.0.0",
+    "ref": "core/slides@1.0.0",
+    "system": "core",
+    "name": "slides",
+    "implements": [
+      "kages/slides@1"
+    ],
+    "role": "slides",
+    "summary": "Whole presentation root. Requires document kind:slides; ordered children are slide frames with normal blocks.",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": true
+      },
+      "index": {
+        "type": "number"
+      }
+    },
+    "slots": {
+      "children": {
+        "required": true,
+        "max": 60
+      }
+    },
+    "local": {
+      "index": {
+        "type": "number",
+        "default": 0
+      }
+    },
+    "events": {
+      "change": {
+        "handler": "onChange",
+        "payload": {
+          "index": "number"
+        }
+      }
+    },
+    "commands": {},
+    "defaults": {
+      "change": [
+        {
+          "do": "setLocal",
+          "key": "index",
+          "value": {
+            "$event": "index"
+          }
+        }
+      ]
+    },
+    "outputs": [
+      "index"
+    ],
+    "tokens": [],
+    "agent": {
+      "use": "A whole presentation, with kind:slides. Use root id slides (not root), ordered children of type slide. Notes appear only in presenter view. Use deck for legacy compact text-only embedded decks."
+    },
+    "limits": {}
+  },
+  "core/slide@1.0.0": {
+    "$contract": "kages.contract/1",
+    "id": "core/slide",
+    "version": "1.0.0",
+    "ref": "core/slide@1.0.0",
+    "system": "core",
+    "name": "slide",
+    "implements": [
+      "kages/slide@1"
+    ],
+    "role": "slide",
+    "summary": "A fixed 16:9 frame holding ordinary blocks; only directly under a slides root.",
+    "props": {
+      "title": {
+        "type": "string",
+        "required": true
+      },
+      "layout": {
+        "type": "string",
+        "enum": [
+          "title",
+          "section",
+          "content",
+          "two-column",
+          "media",
+          "quote",
+          "big-number"
+        ],
+        "default": "content"
+      },
+      "palette": {
+        "type": "string",
+        "enum": [
+          "inherit",
+          "ocean",
+          "mint",
+          "violet",
+          "amber",
+          "rose"
+        ],
+        "default": "inherit"
+      },
+      "notes": {
+        "type": "string"
+      }
+    },
+    "slots": {
+      "children": {},
+      "secondary": {}
+    },
+    "local": {},
+    "events": {},
+    "commands": {},
+    "defaults": {},
+    "outputs": [],
+    "tokens": [],
+    "agent": {
+      "use": "One idea per slide. title/section may have no body. two-column requires both slots; all other layouts use children only. Dense content must be split, not shrunk. Notes are authored data, not private secrets."
+    },
+    "limits": {}
+  },
   "core/combo-chart@1.0.0": {
     "$contract": "kages.contract/1",
     "id": "core/combo-chart",

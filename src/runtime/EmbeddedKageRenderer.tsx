@@ -42,6 +42,8 @@ class BlockErrorBoundary extends React.Component<
 
 export interface KageRendererProps {
   doc: KageDoc;
+  /** Validated host view, separate from signed document data. */
+  presentation?: { view?: "normal" | "present" | "presenter" | "print"; index?: number; single?: boolean };
   system?: string;
   dsBase?: string;
   assetIntegrity?: Record<string, string>;
@@ -53,6 +55,10 @@ export interface KageRendererProps {
   onLayout?: (rects: Array<{ id: string; left: number; top: number; width: number; height: number }>) => void;
   onMetrics?: (metrics: import("../cli/screenshot.ts").PageMetrics) => void;
   onReady?: () => void;
+  /** Frame/asset failures are visible to hosts that wait for readiness. */
+  onError?: (message: string) => void;
+  /** Validated active-slide geometry; comment hosts never inspect frame DOM. */
+  onPresentation?: (view: { id: string; index: number; mode: string; stage: { left: number; top: number; width: number; height: number } }) => void;
   /** Fill the container and scroll inside the frame instead of growing to the content's height. A page that
    *  scrolls inside its frame is the only way a sticky contents rail can follow the reader without lag. */
   fill?: boolean;
@@ -67,7 +73,7 @@ export interface KageRendererProps {
   bundleLoaded?: boolean;
 }
 
-export function EmbeddedKageRenderer({ doc, system, dsBase = "/ds", className, onState, host, bridge: remoteBridge, assetIntegrity, design: designOverride, bundleLoaded }: KageRendererProps) {
+export function EmbeddedKageRenderer({ doc, system, dsBase = "/ds", className, onState, host, bridge: remoteBridge, assetIntegrity, design: designOverride, bundleLoaded, presentation, fill }: KageRendererProps) {
   const { kages, error } = useDsBundle(dsBase, doc.resolved?.assets?.integrity ?? assetIntegrity, bundleLoaded);
   const sysId = systemOf(doc, system);
   // The pinned snapshot is stored data like the rest of the document, so it is rebuilt through the design checks
@@ -174,7 +180,7 @@ export function EmbeddedKageRenderer({ doc, system, dsBase = "/ds", className, o
     });
   }
 
-  function renderBlock(id: string, seen: Record<string, boolean>): React.ReactNode {
+  function renderBlock(id: string, seen: Record<string, boolean>, preview = false): React.ReactNode {
     if (seen[id]) return React.createElement(MissingBox, { key: id, id, msg: "slot cycle" });
     const b = doc.blocks[id];
     if (!b) return React.createElement(MissingBox, { key: id, id, msg: "no such block" });
@@ -201,11 +207,26 @@ export function EmbeddedKageRenderer({ doc, system, dsBase = "/ds", className, o
 
     const nseen = { ...seen, [id]: true };
     Object.keys(c.slots).forEach((sl) => {
-      const kids = ((b.slots || {})[sl] || []).map((cid) => renderBlock(cid, nseen));
+      const kids = ((b.slots || {})[sl] || []).map((cid) => renderBlock(cid, nseen, preview));
       if (sl === "children") props.children = kids;
       else props[sl] = kids;
     });
+    if (c.name === "slides") {
+      const ids = b.slots?.children ?? [];
+      props._frames = ids.map(id => {
+        const frame = doc.blocks[id]?.props ?? {};
+        // Unknown props are not metadata. In particular an authored id must
+        // never replace the stored block id used by comments and navigation.
+        return { id, title: frame.title, notes: frame.notes, layout: frame.layout };
+      });
+      props._presentation = presentation;
+      props._fill = fill;
+      // Preview builds a fresh event-free pass. Reusing the ordinary slot React
+      // elements would retain their dispatch closures despite an inert wrapper.
+      props._renderSlide = (index: number, readOnly: boolean) => renderBlock(ids[index], nseen, readOnly);
+    }
     Object.keys(c.events).forEach((ev) => {
+      if (preview) return;
       props[c.events[ev].handler] = (payload: Json) => dispatch(id, ev, payload);
     });
 
@@ -217,7 +238,7 @@ export function EmbeddedKageRenderer({ doc, system, dsBase = "/ds", className, o
     if (!Impl) return React.createElement(MissingBox, { key: id, id, msg: `no implementation ${ref}` });
     return React.createElement(
       "div",
-      { key: id, className: "kg-block", "data-block": id, "data-type": ref, style: { display: "contents" } },
+      { key: id, className: "kg-block", "data-block": preview ? undefined : id, "data-preview-block": preview ? id : undefined, "data-type": ref, style: { display: "contents" } },
       React.createElement(BlockErrorBoundary, { id, children: React.createElement(Impl, props) }),
     );
   }

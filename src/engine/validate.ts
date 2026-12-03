@@ -2,6 +2,7 @@
 // finding is {at: <JSON pointer>, code, msg}. Ported from the oracle; a document
 // that passes validate() never throws in any renderer. See oracle/validator.feature.
 
+import { slideFindings } from "./slides.js";
 import { advancedFindings } from "./advanced.js";
 import { materialize, initLocals, makeCtx } from "./runtime-core.ts";
 import { systems, interfaces } from "./data.ts";
@@ -72,7 +73,7 @@ function shapeFindings(doc: KageDoc): Finding[] {
 // a Kage nothing can fetch, patch or publish.
 const KAGE_ID = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/;
 const BLOCK_KEYS = new Set(["type", "props", "bind", "slots", "on", "watch", "visible", "repeat", "meta"]);
-const DOC_KEYS = new Set(["kages", "id", "title", "system", "root", "blocks", "state", "persist", "data", "sources", "compositions", "design", "resolved", "brief", "meta", "description"]);
+const DOC_KEYS = new Set(["kind", "kages", "id", "title", "system", "root", "blocks", "state", "persist", "data", "sources", "compositions", "design", "resolved", "brief", "meta", "description"]);
 
 function unknownOperators(x: Any, at: string, warn: (at: string, code: string, msg: string) => void): void {
   if (Array.isArray(x)) { x.forEach((v, i) => unknownOperators(v, at + "/" + i, warn)); return; }
@@ -310,7 +311,15 @@ export function validate(doc: KageDoc, override?: string): ValidateResult {
       }
       catch (e) { errors.push({ at: "/blocks", code: e instanceof EvalBudgetError ? "eval-budget" : "bad-expansion", msg: (e as Error).message }); }
     }
-    return { ...result, ok: result.ok && errors.length === 0, errors: [...result.errors, ...errors] };
+    const slides = slideFindings(doc, (type: string) => type ? resolve(result.system, type).contract : undefined);
+    // Count expanded contents too: a small repeat template can produce a slide
+    // which is hundreds of blocks even though its authored graph is sparse.
+    if (result.ok && !errors.length && !slides.errors.length && doc.kind === "slides") {
+      const expanded = materialize(doc, result.system, doc.state || {}, initLocals(doc, result.system));
+      const counts = slideFindings(expanded, (type: string) => type ? resolve(result.system, type).contract : undefined);
+      for (const finding of counts.errors) if (finding.code === "slide-block-limit" && !slides.errors.some((f: Finding) => f.at === finding.at && f.code === finding.code)) slides.errors.push(finding);
+    }
+    return { ...result, ok: result.ok && errors.length === 0 && slides.errors.length === 0, errors: [...result.errors, ...errors, ...slides.errors], warnings: [...result.warnings, ...slides.warnings] };
   });
 }
 

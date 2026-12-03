@@ -33,6 +33,7 @@ of rediscovering it. When you find a new reusable pattern, add it as a skill.
 | `discussion-comments` | Threaded comments, votes, pinned point comments and comment mode; `src/collab/comments.ts` and `src/components/dashboard/comments`. |
 | `public-gallery` | Public gallery discovery, explicit publication, cross-workspace votes and snapshot projections. |
 | `persistence-backends` | Changing how workspaces persist: Postgres/Supabase/in-memory, CAS writes, `db:setup`. |
+| `slide-decks` | Whole-Kage slides and the legacy deck block: static frames, fixed stage, presenter mode, authoring and export. |
 | `rich-artifacts` | Adding or changing a chart, disclosure, overlay or other rich block in `src/design-system/rich*.js`. |
 | `kages-cli` | Adding or changing a `kages` CLI command, or the file-backed workspace store. |
 | `testing-conventions` | Adding a test or a testable module (node --test, native TS, injected clocks). |

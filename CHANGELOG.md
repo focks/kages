@@ -5,6 +5,8 @@ All notable changes are recorded here, newest first. The format follows
 
 ## [Unreleased]
 
+- Add the `slides` Kage kind (Core 1.25.0, Ledger 2.22.0, Atelier 1.21.0): ordered normal-block slide frames, fixed 16:9 stage, keyboard/rail navigation, fullscreen and presenter notes/next/timer, Markdown slide-break conversion, and one-slide-per-page PDF printing. Page Kages and the compact `deck` block retain their behavior.
+
 - `boundary-diagram` 1.2.0 (Core 1.24.0, Ledger 2.21.0, Atelier 1.20.0): drawings use the page's own colours instead of a separate technical canvas, with rounded cards, 1px outlines, 1.5px teal edges, small arrowheads and calmer type (18px semibold titles, 14px mono). Cards take `header: true` to shade a title row, and lines take `align: "end"` for a right-aligned type or value column. Documents pinned to 1.0.0 or 1.1.0 render as before.
 - `table` 1.1.0 (Core 1.23.0, Ledger 2.20.0, Atelier 1.19.0): a column with `format: "code"` renders in mono for field names, identifiers and types, and cells wrap only between words, so a table wider than its column scrolls in its own frame instead of splitting words mid-letter on phones. Documents pinned to 1.0.0 render as before.
 - `kage-design` adds "Pair, don't stack": put a figure, table or code beside its explanation in a `split` on a `wide` page instead of stacking every block full width; `kage-diagramming` sizes a drawing for its half of the page.

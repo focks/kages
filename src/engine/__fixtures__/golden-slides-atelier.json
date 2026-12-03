@@ -1,0 +1,3211 @@
+[
+  {
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "system": "atelier",
+      "portable": true
+    },
+    "envelope": {
+      "title": "Present the evidence",
+      "root": "slides",
+      "state_json": "{}",
+      "data_json": null,
+      "blocks": [
+        {
+          "id": "slides",
+          "type": "slides",
+          "props": {
+            "label": "Present the evidence",
+            "index": null
+          },
+          "slots": {
+            "children": [
+              "opening",
+              "evidence",
+              "section",
+              "comparison",
+              "picture",
+              "quote",
+              "number"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "opening",
+          "type": "slide",
+          "props": {
+            "title": "Present the evidence",
+            "layout": "title",
+            "palette": null,
+            "notes": "SPEAKER NOTE: These are illustrative examples, not measured results."
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "evidence",
+          "type": "slide",
+          "props": {
+            "title": "A chart, a mechanism and a picture",
+            "layout": "two-column",
+            "palette": null,
+            "notes": "SPEAKER NOTE: Connect the chart to the mechanism."
+          },
+          "slots": {
+            "children": [
+              "trend"
+            ],
+            "secondary": [
+              "flow",
+              "picture-small"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "trend",
+          "type": "bar-chart",
+          "props": {
+            "label": "Illustrative deliveries",
+            "items": [
+              {
+                "label": "Before",
+                "value": 3,
+                "category": null
+              },
+              {
+                "label": "After",
+                "value": 7,
+                "category": null
+              }
+            ],
+            "format": null,
+            "empty": null,
+            "interactive": null,
+            "selected": null,
+            "compactValues": null,
+            "colorBy": null,
+            "colorDomain": null,
+            "takeaway": null,
+            "unit": null,
+            "source": null,
+            "updatedAt": null,
+            "status": null,
+            "statusMessage": null,
+            "treatment": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "flow",
+          "type": "diagram",
+          "props": {
+            "label": "Illustrative workflow",
+            "nodes_json": "[{\"id\":\"a\",\"label\":\"Observe\"},{\"id\":\"b\",\"label\":\"Decide\"}]",
+            "edges_json": "[{\"from\":\"a\",\"to\":\"b\",\"label\":\"evidence\"}]",
+            "interactive": null,
+            "caption": null,
+            "layout": null,
+            "selected": null,
+            "empty": null,
+            "explore": null,
+            "collapsedGroups": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture-small",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "section",
+          "type": "slide",
+          "props": {
+            "title": "Compare the options",
+            "layout": "section",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "comparison",
+          "type": "slide",
+          "props": {
+            "title": "Keep one idea per slide",
+            "layout": "content",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "paragraph"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "paragraph",
+          "type": "text",
+          "props": {
+            "text": "Use normal charts, diagrams, images and tables. Put speaking detail in notes. Split dense content before presenting.",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture",
+          "type": "slide",
+          "props": {
+            "title": "Images carry a point",
+            "layout": "media",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "image"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "image",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "quote",
+          "type": "slide",
+          "props": {
+            "title": "Make the argument visible",
+            "layout": "quote",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "words"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "words",
+          "type": "markdown",
+          "props": {
+            "text": "> One idea, supported by evidence.\n\n— Illustrative author guidance."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "number",
+          "type": "slide",
+          "props": {
+            "title": "One next step",
+            "layout": "big-number",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "metric"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "metric",
+          "type": "stat",
+          "props": {
+            "label": "Next action",
+            "value": "1",
+            "format": null,
+            "delta": null,
+            "caption": "Replace illustrative content with your evidence."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        }
+      ],
+      "kind": "slides",
+      "compositions_json": null
+    }
+  },
+  {
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "at": "/kind",
+          "code": "bad-kind",
+          "msg": "Document kind must be page or slides"
+        },
+        {
+          "at": "/kind",
+          "code": "slides-kind",
+          "msg": "Slide frames require kind:slides and a slides root"
+        }
+      ],
+      "warnings": [],
+      "system": "atelier",
+      "portable": true
+    },
+    "envelope": {
+      "title": "Present the evidence",
+      "root": "slides",
+      "state_json": "{}",
+      "data_json": null,
+      "blocks": [
+        {
+          "id": "slides",
+          "type": "slides",
+          "props": {
+            "label": "Present the evidence",
+            "index": null
+          },
+          "slots": {
+            "children": [
+              "opening",
+              "evidence",
+              "section",
+              "comparison",
+              "picture",
+              "quote",
+              "number"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "opening",
+          "type": "slide",
+          "props": {
+            "title": "Present the evidence",
+            "layout": "title",
+            "palette": null,
+            "notes": "SPEAKER NOTE: These are illustrative examples, not measured results."
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "evidence",
+          "type": "slide",
+          "props": {
+            "title": "A chart, a mechanism and a picture",
+            "layout": "two-column",
+            "palette": null,
+            "notes": "SPEAKER NOTE: Connect the chart to the mechanism."
+          },
+          "slots": {
+            "children": [
+              "trend"
+            ],
+            "secondary": [
+              "flow",
+              "picture-small"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "trend",
+          "type": "bar-chart",
+          "props": {
+            "label": "Illustrative deliveries",
+            "items": [
+              {
+                "label": "Before",
+                "value": 3,
+                "category": null
+              },
+              {
+                "label": "After",
+                "value": 7,
+                "category": null
+              }
+            ],
+            "format": null,
+            "empty": null,
+            "interactive": null,
+            "selected": null,
+            "compactValues": null,
+            "colorBy": null,
+            "colorDomain": null,
+            "takeaway": null,
+            "unit": null,
+            "source": null,
+            "updatedAt": null,
+            "status": null,
+            "statusMessage": null,
+            "treatment": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "flow",
+          "type": "diagram",
+          "props": {
+            "label": "Illustrative workflow",
+            "nodes_json": "[{\"id\":\"a\",\"label\":\"Observe\"},{\"id\":\"b\",\"label\":\"Decide\"}]",
+            "edges_json": "[{\"from\":\"a\",\"to\":\"b\",\"label\":\"evidence\"}]",
+            "interactive": null,
+            "caption": null,
+            "layout": null,
+            "selected": null,
+            "empty": null,
+            "explore": null,
+            "collapsedGroups": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture-small",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "section",
+          "type": "slide",
+          "props": {
+            "title": "Compare the options",
+            "layout": "section",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "comparison",
+          "type": "slide",
+          "props": {
+            "title": "Keep one idea per slide",
+            "layout": "content",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "paragraph"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "paragraph",
+          "type": "text",
+          "props": {
+            "text": "Use normal charts, diagrams, images and tables. Put speaking detail in notes. Split dense content before presenting.",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture",
+          "type": "slide",
+          "props": {
+            "title": "Images carry a point",
+            "layout": "media",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "image"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "image",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "quote",
+          "type": "slide",
+          "props": {
+            "title": "Make the argument visible",
+            "layout": "quote",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "words"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "words",
+          "type": "markdown",
+          "props": {
+            "text": "> One idea, supported by evidence.\n\n— Illustrative author guidance."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "number",
+          "type": "slide",
+          "props": {
+            "title": "One next step",
+            "layout": "big-number",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "metric"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "metric",
+          "type": "stat",
+          "props": {
+            "label": "Next action",
+            "value": "1",
+            "format": null,
+            "delta": null,
+            "caption": "Replace illustrative content with your evidence."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        }
+      ],
+      "kind": "unknown",
+      "compositions_json": null
+    }
+  },
+  {
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "at": "/root",
+          "code": "missing-root",
+          "msg": "root 'root' is not a block"
+        },
+        {
+          "at": "/root",
+          "code": "slides-root",
+          "msg": "A slides Kage needs exactly one slides root"
+        },
+        {
+          "at": "/blocks/root",
+          "code": "slide-count",
+          "msg": "A presentation has 1 to 60 slides"
+        },
+        {
+          "at": "/blocks/opening",
+          "code": "slide-placement",
+          "msg": "Slide frames belong directly in the presentation children slot"
+        },
+        {
+          "at": "/blocks/evidence",
+          "code": "slide-placement",
+          "msg": "Slide frames belong directly in the presentation children slot"
+        },
+        {
+          "at": "/blocks/section",
+          "code": "slide-placement",
+          "msg": "Slide frames belong directly in the presentation children slot"
+        },
+        {
+          "at": "/blocks/comparison",
+          "code": "slide-placement",
+          "msg": "Slide frames belong directly in the presentation children slot"
+        },
+        {
+          "at": "/blocks/picture",
+          "code": "slide-placement",
+          "msg": "Slide frames belong directly in the presentation children slot"
+        },
+        {
+          "at": "/blocks/quote",
+          "code": "slide-placement",
+          "msg": "Slide frames belong directly in the presentation children slot"
+        },
+        {
+          "at": "/blocks/number",
+          "code": "slide-placement",
+          "msg": "Slide frames belong directly in the presentation children slot"
+        }
+      ],
+      "warnings": [
+        {
+          "at": "/blocks/slides",
+          "code": "orphan",
+          "msg": "'slides' is never placed in a slot"
+        },
+        {
+          "at": "/root",
+          "code": "slide-root-claim",
+          "msg": "Use slides as the root block id to keep its claim separate from the structural root claim"
+        }
+      ],
+      "system": "atelier",
+      "portable": true
+    },
+    "envelope": {
+      "title": "Present the evidence",
+      "root": "root",
+      "state_json": "{}",
+      "data_json": null,
+      "blocks": [
+        {
+          "id": "slides",
+          "type": "slides",
+          "props": {
+            "label": "Present the evidence",
+            "index": null
+          },
+          "slots": {
+            "children": [
+              "opening",
+              "evidence",
+              "section",
+              "comparison",
+              "picture",
+              "quote",
+              "number"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "opening",
+          "type": "slide",
+          "props": {
+            "title": "Present the evidence",
+            "layout": "title",
+            "palette": null,
+            "notes": "SPEAKER NOTE: These are illustrative examples, not measured results."
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "evidence",
+          "type": "slide",
+          "props": {
+            "title": "A chart, a mechanism and a picture",
+            "layout": "two-column",
+            "palette": null,
+            "notes": "SPEAKER NOTE: Connect the chart to the mechanism."
+          },
+          "slots": {
+            "children": [
+              "trend"
+            ],
+            "secondary": [
+              "flow",
+              "picture-small"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "trend",
+          "type": "bar-chart",
+          "props": {
+            "label": "Illustrative deliveries",
+            "items": [
+              {
+                "label": "Before",
+                "value": 3,
+                "category": null
+              },
+              {
+                "label": "After",
+                "value": 7,
+                "category": null
+              }
+            ],
+            "format": null,
+            "empty": null,
+            "interactive": null,
+            "selected": null,
+            "compactValues": null,
+            "colorBy": null,
+            "colorDomain": null,
+            "takeaway": null,
+            "unit": null,
+            "source": null,
+            "updatedAt": null,
+            "status": null,
+            "statusMessage": null,
+            "treatment": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "flow",
+          "type": "diagram",
+          "props": {
+            "label": "Illustrative workflow",
+            "nodes_json": "[{\"id\":\"a\",\"label\":\"Observe\"},{\"id\":\"b\",\"label\":\"Decide\"}]",
+            "edges_json": "[{\"from\":\"a\",\"to\":\"b\",\"label\":\"evidence\"}]",
+            "interactive": null,
+            "caption": null,
+            "layout": null,
+            "selected": null,
+            "empty": null,
+            "explore": null,
+            "collapsedGroups": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture-small",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "section",
+          "type": "slide",
+          "props": {
+            "title": "Compare the options",
+            "layout": "section",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "comparison",
+          "type": "slide",
+          "props": {
+            "title": "Keep one idea per slide",
+            "layout": "content",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "paragraph"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "paragraph",
+          "type": "text",
+          "props": {
+            "text": "Use normal charts, diagrams, images and tables. Put speaking detail in notes. Split dense content before presenting.",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture",
+          "type": "slide",
+          "props": {
+            "title": "Images carry a point",
+            "layout": "media",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "image"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "image",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "quote",
+          "type": "slide",
+          "props": {
+            "title": "Make the argument visible",
+            "layout": "quote",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "words"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "words",
+          "type": "markdown",
+          "props": {
+            "text": "> One idea, supported by evidence.\n\n— Illustrative author guidance."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "number",
+          "type": "slide",
+          "props": {
+            "title": "One next step",
+            "layout": "big-number",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "metric"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "metric",
+          "type": "stat",
+          "props": {
+            "label": "Next action",
+            "value": "1",
+            "format": null,
+            "delta": null,
+            "caption": "Replace illustrative content with your evidence."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        }
+      ],
+      "kind": "slides",
+      "compositions_json": null
+    }
+  },
+  {
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "at": "/blocks/comparison",
+          "code": "slide-empty",
+          "msg": "This layout needs primary content"
+        }
+      ],
+      "warnings": [
+        {
+          "at": "/blocks/paragraph",
+          "code": "orphan",
+          "msg": "'paragraph' is never placed in a slot"
+        }
+      ],
+      "system": "atelier",
+      "portable": true
+    },
+    "envelope": {
+      "title": "Present the evidence",
+      "root": "slides",
+      "state_json": "{}",
+      "data_json": null,
+      "blocks": [
+        {
+          "id": "slides",
+          "type": "slides",
+          "props": {
+            "label": "Present the evidence",
+            "index": null
+          },
+          "slots": {
+            "children": [
+              "opening",
+              "evidence",
+              "section",
+              "comparison",
+              "picture",
+              "quote",
+              "number"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "opening",
+          "type": "slide",
+          "props": {
+            "title": "Present the evidence",
+            "layout": "title",
+            "palette": null,
+            "notes": "SPEAKER NOTE: These are illustrative examples, not measured results."
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "evidence",
+          "type": "slide",
+          "props": {
+            "title": "A chart, a mechanism and a picture",
+            "layout": "two-column",
+            "palette": null,
+            "notes": "SPEAKER NOTE: Connect the chart to the mechanism."
+          },
+          "slots": {
+            "children": [
+              "trend"
+            ],
+            "secondary": [
+              "flow",
+              "picture-small"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "trend",
+          "type": "bar-chart",
+          "props": {
+            "label": "Illustrative deliveries",
+            "items": [
+              {
+                "label": "Before",
+                "value": 3,
+                "category": null
+              },
+              {
+                "label": "After",
+                "value": 7,
+                "category": null
+              }
+            ],
+            "format": null,
+            "empty": null,
+            "interactive": null,
+            "selected": null,
+            "compactValues": null,
+            "colorBy": null,
+            "colorDomain": null,
+            "takeaway": null,
+            "unit": null,
+            "source": null,
+            "updatedAt": null,
+            "status": null,
+            "statusMessage": null,
+            "treatment": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "flow",
+          "type": "diagram",
+          "props": {
+            "label": "Illustrative workflow",
+            "nodes_json": "[{\"id\":\"a\",\"label\":\"Observe\"},{\"id\":\"b\",\"label\":\"Decide\"}]",
+            "edges_json": "[{\"from\":\"a\",\"to\":\"b\",\"label\":\"evidence\"}]",
+            "interactive": null,
+            "caption": null,
+            "layout": null,
+            "selected": null,
+            "empty": null,
+            "explore": null,
+            "collapsedGroups": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture-small",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "section",
+          "type": "slide",
+          "props": {
+            "title": "Compare the options",
+            "layout": "section",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "comparison",
+          "type": "slide",
+          "props": {
+            "title": "Keep one idea per slide",
+            "layout": "content",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "paragraph",
+          "type": "text",
+          "props": {
+            "text": "Use normal charts, diagrams, images and tables. Put speaking detail in notes. Split dense content before presenting.",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture",
+          "type": "slide",
+          "props": {
+            "title": "Images carry a point",
+            "layout": "media",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "image"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "image",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "quote",
+          "type": "slide",
+          "props": {
+            "title": "Make the argument visible",
+            "layout": "quote",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "words"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "words",
+          "type": "markdown",
+          "props": {
+            "text": "> One idea, supported by evidence.\n\n— Illustrative author guidance."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "number",
+          "type": "slide",
+          "props": {
+            "title": "One next step",
+            "layout": "big-number",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "metric"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "metric",
+          "type": "stat",
+          "props": {
+            "label": "Next action",
+            "value": "1",
+            "format": null,
+            "delta": null,
+            "caption": "Replace illustrative content with your evidence."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        }
+      ],
+      "kind": "slides",
+      "compositions_json": null
+    }
+  },
+  {
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [
+        {
+          "at": "/blocks/comparison",
+          "code": "slide-overflow",
+          "msg": "Content may not fit the fixed stage; shorten it or split the slide, then render to check"
+        }
+      ],
+      "system": "atelier",
+      "portable": true
+    },
+    "envelope": {
+      "title": "Present the evidence",
+      "root": "slides",
+      "state_json": "{}",
+      "data_json": null,
+      "blocks": [
+        {
+          "id": "slides",
+          "type": "slides",
+          "props": {
+            "label": "Present the evidence",
+            "index": null
+          },
+          "slots": {
+            "children": [
+              "opening",
+              "evidence",
+              "section",
+              "comparison",
+              "picture",
+              "quote",
+              "number"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "opening",
+          "type": "slide",
+          "props": {
+            "title": "Present the evidence",
+            "layout": "title",
+            "palette": null,
+            "notes": "SPEAKER NOTE: These are illustrative examples, not measured results."
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "evidence",
+          "type": "slide",
+          "props": {
+            "title": "A chart, a mechanism and a picture",
+            "layout": "two-column",
+            "palette": null,
+            "notes": "SPEAKER NOTE: Connect the chart to the mechanism."
+          },
+          "slots": {
+            "children": [
+              "trend"
+            ],
+            "secondary": [
+              "flow",
+              "picture-small"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "trend",
+          "type": "bar-chart",
+          "props": {
+            "label": "Illustrative deliveries",
+            "items": [
+              {
+                "label": "Before",
+                "value": 3,
+                "category": null
+              },
+              {
+                "label": "After",
+                "value": 7,
+                "category": null
+              }
+            ],
+            "format": null,
+            "empty": null,
+            "interactive": null,
+            "selected": null,
+            "compactValues": null,
+            "colorBy": null,
+            "colorDomain": null,
+            "takeaway": null,
+            "unit": null,
+            "source": null,
+            "updatedAt": null,
+            "status": null,
+            "statusMessage": null,
+            "treatment": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "flow",
+          "type": "diagram",
+          "props": {
+            "label": "Illustrative workflow",
+            "nodes_json": "[{\"id\":\"a\",\"label\":\"Observe\"},{\"id\":\"b\",\"label\":\"Decide\"}]",
+            "edges_json": "[{\"from\":\"a\",\"to\":\"b\",\"label\":\"evidence\"}]",
+            "interactive": null,
+            "caption": null,
+            "layout": null,
+            "selected": null,
+            "empty": null,
+            "explore": null,
+            "collapsedGroups": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture-small",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "section",
+          "type": "slide",
+          "props": {
+            "title": "Compare the options",
+            "layout": "section",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "comparison",
+          "type": "slide",
+          "props": {
+            "title": "Keep one idea per slide",
+            "layout": "content",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "paragraph"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "paragraph",
+          "type": "text",
+          "props": {
+            "text": "Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence Evidence ",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture",
+          "type": "slide",
+          "props": {
+            "title": "Images carry a point",
+            "layout": "media",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "image"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "image",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "quote",
+          "type": "slide",
+          "props": {
+            "title": "Make the argument visible",
+            "layout": "quote",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "words"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "words",
+          "type": "markdown",
+          "props": {
+            "text": "> One idea, supported by evidence.\n\n— Illustrative author guidance."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "number",
+          "type": "slide",
+          "props": {
+            "title": "One next step",
+            "layout": "big-number",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "metric"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "metric",
+          "type": "stat",
+          "props": {
+            "label": "Next action",
+            "value": "1",
+            "format": null,
+            "delta": null,
+            "caption": "Replace illustrative content with your evidence."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        }
+      ],
+      "kind": "slides",
+      "compositions_json": null
+    }
+  },
+  {
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "at": "/blocks/comparison",
+          "code": "slide-block-limit",
+          "msg": "Split this slide: at most 40 rendered content blocks"
+        }
+      ],
+      "warnings": [
+        {
+          "at": "/blocks/paragraph",
+          "code": "orphan",
+          "msg": "'paragraph' is never placed in a slot"
+        }
+      ],
+      "system": "atelier",
+      "portable": true
+    },
+    "envelope": {
+      "title": "Present the evidence",
+      "root": "slides",
+      "state_json": "{}",
+      "data_json": null,
+      "blocks": [
+        {
+          "id": "slides",
+          "type": "slides",
+          "props": {
+            "label": "Present the evidence",
+            "index": null
+          },
+          "slots": {
+            "children": [
+              "opening",
+              "evidence",
+              "section",
+              "comparison",
+              "picture",
+              "quote",
+              "number"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "opening",
+          "type": "slide",
+          "props": {
+            "title": "Present the evidence",
+            "layout": "title",
+            "palette": null,
+            "notes": "SPEAKER NOTE: These are illustrative examples, not measured results."
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "evidence",
+          "type": "slide",
+          "props": {
+            "title": "A chart, a mechanism and a picture",
+            "layout": "two-column",
+            "palette": null,
+            "notes": "SPEAKER NOTE: Connect the chart to the mechanism."
+          },
+          "slots": {
+            "children": [
+              "trend"
+            ],
+            "secondary": [
+              "flow",
+              "picture-small"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "trend",
+          "type": "bar-chart",
+          "props": {
+            "label": "Illustrative deliveries",
+            "items": [
+              {
+                "label": "Before",
+                "value": 3,
+                "category": null
+              },
+              {
+                "label": "After",
+                "value": 7,
+                "category": null
+              }
+            ],
+            "format": null,
+            "empty": null,
+            "interactive": null,
+            "selected": null,
+            "compactValues": null,
+            "colorBy": null,
+            "colorDomain": null,
+            "takeaway": null,
+            "unit": null,
+            "source": null,
+            "updatedAt": null,
+            "status": null,
+            "statusMessage": null,
+            "treatment": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "flow",
+          "type": "diagram",
+          "props": {
+            "label": "Illustrative workflow",
+            "nodes_json": "[{\"id\":\"a\",\"label\":\"Observe\"},{\"id\":\"b\",\"label\":\"Decide\"}]",
+            "edges_json": "[{\"from\":\"a\",\"to\":\"b\",\"label\":\"evidence\"}]",
+            "interactive": null,
+            "caption": null,
+            "layout": null,
+            "selected": null,
+            "empty": null,
+            "explore": null,
+            "collapsedGroups": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture-small",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "section",
+          "type": "slide",
+          "props": {
+            "title": "Compare the options",
+            "layout": "section",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "comparison",
+          "type": "slide",
+          "props": {
+            "title": "Keep one idea per slide",
+            "layout": "content",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "dense-0",
+              "dense-1",
+              "dense-2",
+              "dense-3",
+              "dense-4",
+              "dense-5",
+              "dense-6",
+              "dense-7",
+              "dense-8",
+              "dense-9",
+              "dense-10",
+              "dense-11",
+              "dense-12",
+              "dense-13",
+              "dense-14",
+              "dense-15",
+              "dense-16",
+              "dense-17",
+              "dense-18",
+              "dense-19",
+              "dense-20",
+              "dense-21",
+              "dense-22",
+              "dense-23",
+              "dense-24",
+              "dense-25",
+              "dense-26",
+              "dense-27",
+              "dense-28",
+              "dense-29",
+              "dense-30",
+              "dense-31",
+              "dense-32",
+              "dense-33",
+              "dense-34",
+              "dense-35",
+              "dense-36",
+              "dense-37",
+              "dense-38",
+              "dense-39",
+              "dense-40"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "paragraph",
+          "type": "text",
+          "props": {
+            "text": "Use normal charts, diagrams, images and tables. Put speaking detail in notes. Split dense content before presenting.",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture",
+          "type": "slide",
+          "props": {
+            "title": "Images carry a point",
+            "layout": "media",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "image"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "image",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "quote",
+          "type": "slide",
+          "props": {
+            "title": "Make the argument visible",
+            "layout": "quote",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "words"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "words",
+          "type": "markdown",
+          "props": {
+            "text": "> One idea, supported by evidence.\n\n— Illustrative author guidance."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "number",
+          "type": "slide",
+          "props": {
+            "title": "One next step",
+            "layout": "big-number",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "metric"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "metric",
+          "type": "stat",
+          "props": {
+            "label": "Next action",
+            "value": "1",
+            "format": null,
+            "delta": null,
+            "caption": "Replace illustrative content with your evidence."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-0",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-1",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-2",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-3",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-4",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-5",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-6",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-7",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-8",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-9",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-10",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-11",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-12",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-13",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-14",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-15",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-16",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-17",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-18",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-19",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-20",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-21",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-22",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-23",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-24",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-25",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-26",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-27",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-28",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-29",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-30",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-31",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-32",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-33",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-34",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-35",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-36",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-37",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-38",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-39",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "dense-40",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        }
+      ],
+      "kind": "slides",
+      "compositions_json": null
+    }
+  },
+  {
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "at": "/blocks/comparison",
+          "code": "slide-block-limit",
+          "msg": "Split this slide: at most 40 rendered content blocks"
+        }
+      ],
+      "warnings": [
+        {
+          "at": "/blocks/paragraph",
+          "code": "orphan",
+          "msg": "'paragraph' is never placed in a slot"
+        }
+      ],
+      "system": "atelier",
+      "portable": true
+    },
+    "envelope": {
+      "title": "Present the evidence",
+      "root": "slides",
+      "state_json": "{}",
+      "data_json": null,
+      "blocks": [
+        {
+          "id": "slides",
+          "type": "slides",
+          "props": {
+            "label": "Present the evidence",
+            "index": null
+          },
+          "slots": {
+            "children": [
+              "opening",
+              "evidence",
+              "section",
+              "comparison",
+              "picture",
+              "quote",
+              "number"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "opening",
+          "type": "slide",
+          "props": {
+            "title": "Present the evidence",
+            "layout": "title",
+            "palette": null,
+            "notes": "SPEAKER NOTE: These are illustrative examples, not measured results."
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "evidence",
+          "type": "slide",
+          "props": {
+            "title": "A chart, a mechanism and a picture",
+            "layout": "two-column",
+            "palette": null,
+            "notes": "SPEAKER NOTE: Connect the chart to the mechanism."
+          },
+          "slots": {
+            "children": [
+              "trend"
+            ],
+            "secondary": [
+              "flow",
+              "picture-small"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "trend",
+          "type": "bar-chart",
+          "props": {
+            "label": "Illustrative deliveries",
+            "items": [
+              {
+                "label": "Before",
+                "value": 3,
+                "category": null
+              },
+              {
+                "label": "After",
+                "value": 7,
+                "category": null
+              }
+            ],
+            "format": null,
+            "empty": null,
+            "interactive": null,
+            "selected": null,
+            "compactValues": null,
+            "colorBy": null,
+            "colorDomain": null,
+            "takeaway": null,
+            "unit": null,
+            "source": null,
+            "updatedAt": null,
+            "status": null,
+            "statusMessage": null,
+            "treatment": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "flow",
+          "type": "diagram",
+          "props": {
+            "label": "Illustrative workflow",
+            "nodes_json": "[{\"id\":\"a\",\"label\":\"Observe\"},{\"id\":\"b\",\"label\":\"Decide\"}]",
+            "edges_json": "[{\"from\":\"a\",\"to\":\"b\",\"label\":\"evidence\"}]",
+            "interactive": null,
+            "caption": null,
+            "layout": null,
+            "selected": null,
+            "empty": null,
+            "explore": null,
+            "collapsedGroups": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture-small",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "section",
+          "type": "slide",
+          "props": {
+            "title": "Compare the options",
+            "layout": "section",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "comparison",
+          "type": "slide",
+          "props": {
+            "title": "Keep one idea per slide",
+            "layout": "content",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "repeated"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "paragraph",
+          "type": "text",
+          "props": {
+            "text": "Use normal charts, diagrams, images and tables. Put speaking detail in notes. Split dense content before presenting.",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture",
+          "type": "slide",
+          "props": {
+            "title": "Images carry a point",
+            "layout": "media",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "image"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "image",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "quote",
+          "type": "slide",
+          "props": {
+            "title": "Make the argument visible",
+            "layout": "quote",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "words"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "words",
+          "type": "markdown",
+          "props": {
+            "text": "> One idea, supported by evidence.\n\n— Illustrative author guidance."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "number",
+          "type": "slide",
+          "props": {
+            "title": "One next step",
+            "layout": "big-number",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "metric"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "metric",
+          "type": "stat",
+          "props": {
+            "label": "Next action",
+            "value": "1",
+            "format": null,
+            "delta": null,
+            "caption": "Replace illustrative content with your evidence."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "repeated",
+          "type": "text",
+          "props": {
+            "text": "Row",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": "{\"each\":{\"$literal\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]}}"
+        }
+      ],
+      "kind": "slides",
+      "compositions_json": null
+    }
+  },
+  {
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [
+        {
+          "at": "/blocks/quote",
+          "code": "slide-attribution",
+          "msg": "Add visible attribution to this quotation"
+        }
+      ],
+      "system": "atelier",
+      "portable": true
+    },
+    "envelope": {
+      "title": "Present the evidence",
+      "root": "slides",
+      "state_json": "{}",
+      "data_json": null,
+      "blocks": [
+        {
+          "id": "slides",
+          "type": "slides",
+          "props": {
+            "label": "Present the evidence",
+            "index": null
+          },
+          "slots": {
+            "children": [
+              "opening",
+              "evidence",
+              "section",
+              "comparison",
+              "picture",
+              "quote",
+              "number"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "opening",
+          "type": "slide",
+          "props": {
+            "title": "Present the evidence",
+            "layout": "title",
+            "palette": null,
+            "notes": "SPEAKER NOTE: These are illustrative examples, not measured results."
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "evidence",
+          "type": "slide",
+          "props": {
+            "title": "A chart, a mechanism and a picture",
+            "layout": "two-column",
+            "palette": null,
+            "notes": "SPEAKER NOTE: Connect the chart to the mechanism."
+          },
+          "slots": {
+            "children": [
+              "trend"
+            ],
+            "secondary": [
+              "flow",
+              "picture-small"
+            ]
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "trend",
+          "type": "bar-chart",
+          "props": {
+            "label": "Illustrative deliveries",
+            "items": [
+              {
+                "label": "Before",
+                "value": 3,
+                "category": null
+              },
+              {
+                "label": "After",
+                "value": 7,
+                "category": null
+              }
+            ],
+            "format": null,
+            "empty": null,
+            "interactive": null,
+            "selected": null,
+            "compactValues": null,
+            "colorBy": null,
+            "colorDomain": null,
+            "takeaway": null,
+            "unit": null,
+            "source": null,
+            "updatedAt": null,
+            "status": null,
+            "statusMessage": null,
+            "treatment": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "flow",
+          "type": "diagram",
+          "props": {
+            "label": "Illustrative workflow",
+            "nodes_json": "[{\"id\":\"a\",\"label\":\"Observe\"},{\"id\":\"b\",\"label\":\"Decide\"}]",
+            "edges_json": "[{\"from\":\"a\",\"to\":\"b\",\"label\":\"evidence\"}]",
+            "interactive": null,
+            "caption": null,
+            "layout": null,
+            "selected": null,
+            "empty": null,
+            "explore": null,
+            "collapsedGroups": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture-small",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "section",
+          "type": "slide",
+          "props": {
+            "title": "Compare the options",
+            "layout": "section",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "comparison",
+          "type": "slide",
+          "props": {
+            "title": "Keep one idea per slide",
+            "layout": "content",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "paragraph"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "paragraph",
+          "type": "text",
+          "props": {
+            "text": "Use normal charts, diagrams, images and tables. Put speaking detail in notes. Split dense content before presenting.",
+            "variant": null
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "picture",
+          "type": "slide",
+          "props": {
+            "title": "Images carry a point",
+            "layout": "media",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "image"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "image",
+          "type": "image",
+          "props": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAADiElEQVR4nO3TsW1VYRCEUXdBSD8k9EFEKRRAVWSkBERkboACEML+3+K5c/dIp4CVdr6n5x/fgFJP8QuAYwKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKGYgKmxs8vH18ufu3bEDAFXpXuqowFzHUdd7unZAFzUYP13rhhAXM54+neOGMBcy3/td77NSxgLuQN6r1ZwwLmKt6s3js1LGAu4Y3rvU3DAiYvUu89GhYwYcF6b9CwgAkT8CMETFK83vaGBUxMvNsbNCxgYuLRChjOxaMVMByKF3uPhgVMRjxXAcOheKu3aVjABMRDFTCci4cqYDgXD1XAcC4eqoDhXDxUAcO5eKgChnPxUAUM5+KhChjOxUMVMJyLhypgOBcPVcBwLh6qgOFcPFQBw7l4qAKGh8RbvUG9zwImJZ6rgOEh8WLb630WMEHxaAUM5+LRChgeEu+2ut5nAROn3kcImDABP0LA5Kn3mIC5BPWeETBXod4DAuZC1PtaAuZa1PsqAuZy1PtyAuaipPsSAua61PtPAqaAbv9GwNSQ7p8EDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMUEDMWevv/6BZQSMBQTMBQbDvj9p8/sFJ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe8kYGbEp7yTgJkRn/JOAmZGfMo7CZgZ8SnvJGBmxKe8k4CZEZ/yTgJmRnzKOwmYGfEp7yRgZsSnvJOAmRGf8k4CZkZ8yjsJmBnxKe90z4C/fngHQQIWMMUELGCKCVjAFBOwgCkmYAFTTMACplhrwBcR/x/LCVjAFBOwgCkmYAFTTMACppiABUwxAQuYYgIWMMUELGCKCVjAFBOwgCkmYAFTTMACppiABUwxAQP/JmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAoJmAo9hvRANsizeg6DQAAAABJRU5ErkJggg==",
+            "alt": "Illustrative geometric landscape",
+            "caption": null,
+            "ratio": null,
+            "fit": "contain"
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "quote",
+          "type": "slide",
+          "props": {
+            "title": "Make the argument visible",
+            "layout": "quote",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "words"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "words",
+          "type": "markdown",
+          "props": {
+            "text": "> A quotation."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "number",
+          "type": "slide",
+          "props": {
+            "title": "One next step",
+            "layout": "big-number",
+            "palette": null,
+            "notes": null
+          },
+          "slots": {
+            "children": [
+              "metric"
+            ],
+            "secondary": []
+          },
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        },
+        {
+          "id": "metric",
+          "type": "stat",
+          "props": {
+            "label": "Next action",
+            "value": "1",
+            "format": null,
+            "delta": null,
+            "caption": "Replace illustrative content with your evidence."
+          },
+          "slots": {},
+          "bind": [],
+          "on": [],
+          "visible_json": null,
+          "repeat_json": null
+        }
+      ],
+      "kind": "slides",
+      "compositions_json": null
+    }
+  }
+]

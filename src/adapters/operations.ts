@@ -41,6 +41,7 @@ import { clone } from "../engine/expr.ts";
 import type { KageBrief, KageDoc } from "../engine/types.ts";
 import type { Store } from "../store/store.ts";
 import type { Provenance } from "../store/types.ts";
+import { kageMarkdown } from "../export/markdown.ts";
 import { artifactHtml } from "../export/artifact.ts";
 import { loadArtifactAssets } from "../export/artifact-assets.ts";
 
@@ -228,6 +229,7 @@ export const OPERATIONS: OpSpec[] = [
   { name: "list_kages", summary: "Head version of every Kage, as cards for a dashboard", params: [], run: (c) =>
     ok(c.store.list().filter((v) => c.store.canAccess(v, c.author)).map((v) => ({
       name: v.name, ref: v.ref, uuid: v.uuid, repo: c.store.repoOf(v.ref), title: v.doc.title, system: v.resolved.system,
+      docKind: v.doc.kind ?? "page", slideCount: v.doc.kind === "slides" ? v.doc.blocks[v.doc.root]?.slots?.children?.length ?? 0 : 0,
       blocks: Object.keys(v.doc.blocks).length, version: v.v, state: v.state,
       visibility: v.visibility, lastAuthor: v.author.principal, createdAt: v.createdAt,
       validation: v.validation, description: describeCard(v.doc), kinds: kindsOf(v.doc), mode: v.doc.brief?.mode ?? null,
@@ -493,11 +495,11 @@ export const OPERATIONS: OpSpec[] = [
   { name: "list_lint_rules", summary: "Every lint rule: id, category, severity, tier, modes, summary and rationale", params: [], run: () =>
     ok(RULES.map(({ check: _check, ...meta }) => meta)) },
 
-  { name: "outline_to_kage", summary: "Turn markdown prose into a valid Kage: headings become sections, callouts alerts, tables, code tabs, FAQ accordions and a contents sidebar. Returns the document, notes on the choices, and validation with advice (does not store it; pass the doc to create_kage)", params: ["markdown", "title?", "id?", "system?", "toc?", "brief?", "mode?"], run: (_c, p) => {
+  { name: "outline_to_kage", summary: "Turn markdown prose into a valid Kage: headings become sections, callouts alerts, tables, code tabs, FAQ accordions and a contents sidebar. Returns the document, notes on the choices, and validation with advice (does not store it; pass the doc to create_kage)", params: ["markdown", "title?", "id?", "system?", "toc?", "brief?", "mode?", "docKind?"], run: (_c, p) => {
     const b = briefParam(p);
     if (b.error) return b.error;
     let built;
-    try { built = outlineToKage(String(p.markdown ?? ""), { title: p.title, id: p.id, system: p.system, toc: p.toc }); }
+    try { built = outlineToKage(String(p.markdown ?? ""), { title: p.title, id: p.id, system: p.system, toc: p.toc, docKind: p.docKind }); }
     catch (e) { return fail("invalid_input", (e as Error).message); }
     // Only a declared mode is recorded; guessing one would be fake certainty.
     if (b.brief) built = { ...built, doc: { ...built.doc, brief: b.brief } };
@@ -569,12 +571,16 @@ export const OPERATIONS: OpSpec[] = [
     return r.ok ? ok({ deleted: p.name, uuid: r.version!.uuid }) : fail(r.error!.code, r.error!.msg);
   } },
 
-  { name: "export_kage", summary: "Export JSON (doc+lockfile), Markdown (describe), card, or artifact (a single self-contained HTML page for Claude's Artifact tool)", params: ["name", "format?"], run: (c, p) => {
+  { name: "export_kage", summary: "Export JSON (doc+lockfile), Markdown (ordered slides or describe), card, or artifact (a single self-contained HTML page for Claude's Artifact tool)", params: ["name", "format?"], run: (c, p) => {
     const r = c.store.authorizeRead(p.name, c.author);
     if (!r.ok) return fail(r.code, r.msg);
     switch (p.format ?? "json") {
       case "json": return ok(JSON.stringify(r.record.doc, null, 2));
-      case "markdown": return ok(describe(r.record.doc));
+      case "markdown": {
+        if (r.record.doc.kind !== "slides") return ok(describe(r.record.doc));
+        try { const exported = kageMarkdown(r.record.doc); return ok(exported.markdown + exported.notes.map(note => "> " + note + "\n").join("")); }
+        catch (e) { return fail("invalid_content", (e as Error).message); }
+      }
       case "card": return ok(c.store.card(p.name));
       case "artifact": try { return ok(artifactHtml(r.record.doc, loadArtifactAssets(undefined, r.record.doc.resolved?.assets))); } catch (e) { return fail("unavailable", (e as Error).message); }
       default: return fail("invalid_content", `unknown format '${p.format}'`);

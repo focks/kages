@@ -68,12 +68,14 @@ body { background: var(--page-bg); }
   const design = readSnapshot(doc.resolved?.design);
   const sheets = [assets.tokensCss, assets.bundleCss].map(hoistFontImports);
   const links = [...new Set([...sheets.flatMap((x) => x.links), ...(design ? hoistFontImports(designCss(design)).links : [])])].map((u) => `<link rel="stylesheet" href="${escapeHtml(u).replace(/"/g, "&quot;")}">`).join("\n");
+  const slidesPrint = doc.kind === "slides" ? '@page{size:16in 9in;margin:0}@media print{body{margin:0}#kage{padding:0}.kg-kage .kg-slides__print-page{width:16in;height:9in;overflow:hidden}}' : '';
   const html = `<title>${title}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 ${links}
 <style>
 ${sheets.map((x) => inertStyle(x.css)).join("\n")}
 ${page}
+${slidesPrint}
 </style>
 <div id="kage"></div>
 <script>${inertScript(assets.runtimeJs)}</script>

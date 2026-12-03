@@ -2,6 +2,7 @@
 
 For the recommended defaults, return to [Recommended examples](examples.md). These additional examples demonstrate capabilities; inclusion does not make every layout a recommended default.
 
+- [Present the evidence](examples/block-presentation.kage.json) — experience
 - [Field notes — a reading page](examples/field-notes.kage.json) — read
 - [Open studio — a landing page](examples/open-studio.kage.json) — persuade
 - [Idea lab — an interactive split tool](examples/idea-lab.kage.json) — operate

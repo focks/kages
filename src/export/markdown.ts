@@ -111,8 +111,10 @@ export function kageMarkdown(doc: KageDoc, state?: Record<string, Json>): { mark
     if (role === 'modal' && !p.open) return;
     const title = p.title ?? p.label;
     const heading = () => { if (title && title !== doc.title) add('#'.repeat(Math.min(6, Math.max(2, depth + 1))) + ' ' + text(title)); };
-    const containers = ['shell', 'page', 'canvas', 'section', 'stack', 'grid', 'split', 'card', 'guide', 'disclosure', 'composition', 'form', 'modal', 'tab-panel'];
-    if (containers.includes(role)) { heading(); if (p.description || p.subtitle) add(text(p.description ?? p.subtitle)); }
+    const containers = ['slides', 'slide', 'shell', 'page', 'canvas', 'section', 'stack', 'grid', 'split', 'card', 'guide', 'disclosure', 'composition', 'form', 'modal', 'tab-panel'];
+    if (role === 'slides') add('_Slides: ' + (b.slots?.children?.length ?? 0) + '_');
+    else if (role === 'slide') { const n = (expanded.blocks[expanded.root].slots?.children ?? []).indexOf(id); add('## ' + (n + 1) + '. ' + text(p.title)); add('_Layout: ' + text(p.layout || 'content') + '_'); }
+    else if (containers.includes(role)) { heading(); if (p.description || p.subtitle) add(text(p.description ?? p.subtitle)); }
     else if (role === 'text') add((['display', 'title', 'heading'].includes(p.variant) ? '#'.repeat(Math.min(6, depth + 1)) + ' ' : '') + text(p.text));
     else if (role === 'markdown') add(value(p.text));
     else if (role === 'rich-text') add(rich(p.nodes));
