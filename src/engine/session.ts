@@ -9,6 +9,15 @@
 import { resolve } from "./resolve.ts";
 import { evaluate, clone, merge } from "./expr.ts";
 import { initLocals, makeCtx, materialize, runActions, runWatchers, systemOf, type LogEntry, type RuntimeCtx, type Draft } from "./runtime-core.ts";
+import { htmlLiteralFindings, HTML_REFUSAL } from "./html.js";
+
+/** Thrown before any evaluation when an html block's markup is not a literal
+ * string. The message is fixed text: it never carries document values. */
+export class HtmlMarkupError extends Error {
+  readonly code = "html_markup_not_literal";
+  readonly findings: { at: string; code: string; msg: string }[];
+  constructor(findings: { at: string; code: string; msg: string }[]) { super(HTML_REFUSAL); this.findings = findings; }
+}
 import type { KageDoc, Json } from "./types.ts";
 
 export class KageSession {
@@ -24,6 +33,11 @@ export class KageSession {
   private context?: RuntimeCtx;
 
   constructor(doc: KageDoc, system?: string) {
+    // Every session operation, get_state, the CLI preview and the Markdown
+    // export evaluate through a session, so the html literal gate lives here,
+    // before anything is expanded or evaluated.
+    const literal = htmlLiteralFindings(doc);
+    if (literal.length) throw new HtmlMarkupError(literal);
     this.doc = doc;
     this.sysId = systemOf(doc, system);
     this.state = clone(doc.state || {});

@@ -64,6 +64,17 @@ w("golden-boundary", ["core", "ledger", "atelier"].map(system => ({ validation: 
 const boundaryComposition = { kages: "1.0", id: "composed-boundary", title: "Composed boundary", system: "core", root: "instance", blocks: { instance: { type: "composition", props: { name: "drawing" } } }, compositions: { drawing: { inputs: {}, root: boundary.root, blocks: boundary.blocks } } };
 w("golden-boundary-composition", ["core", "ledger", "atelier"].map(system => ({ validation: K.validate(boundaryComposition, system), envelope: K.toGenerated(boundaryComposition, system) })));
 
+// The html block's three goldens: clean markup (no findings), hostile markup
+// (errors, refused) and benign clean-ups (warnings, valid), each with the tree
+// the bundle's sanitizer builds, so Node and the oracle cannot drift apart.
+for (const name of ["accepted", "rejected", "warned"]) {
+  const doc = JSON.parse(fs.readFileSync(`src/engine/__fixtures__/html-${name}.kage.json`, "utf8"));
+  // describe() runs the same html block top level and inside a composition, in every system.
+  const composed = { ...doc, id: doc.id + "-composed", root: "instance", blocks: { instance: { type: "composition", props: { name: "notes" } } }, compositions: { notes: { inputs: {}, root: doc.root, blocks: doc.blocks } } };
+  const systems = ["core", "ledger", "atelier"];
+  w("golden-html-" + name, { validation: systems.map(system => K.validate(doc, system)), tree: K.sanitizeHtml(doc.blocks.body.props.markup), describe: systems.map(system => K.describe(doc, system)), describeComposed: systems.map(system => K.describe(composed, system)) });
+}
+
 // Capture slides against the additive oracle before wiring the pure validator.
 const slidesDoc = slidesExample();
 fs.writeFileSync("public/ds/block-presentation.kage.json", JSON.stringify(slidesDoc, null, 2) + "\n");

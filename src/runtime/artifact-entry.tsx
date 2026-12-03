@@ -10,6 +10,7 @@ import { createRoot } from "react-dom/client";
 import { EmbeddedKageRenderer } from "./EmbeddedKageRenderer.tsx";
 import type { HostBridge } from "../host/bridge.ts";
 import type { KageDoc } from "../engine/types.ts";
+import { htmlLiteralFindings, HTML_REFUSAL } from "../engine/html.js";
 
 const denied = async () => ({ ok: false, error: { code: "denied", msg: "Host capabilities are not available in an exported artifact." } });
 const bridge = { ask: denied, invokeAgent: denied, load: denied, emit: () => {} } as unknown as Pick<HostBridge, "ask" | "invokeAgent" | "load" | "emit">;
@@ -20,6 +21,9 @@ const bridge = { ask: denied, invokeAgent: denied, load: denied, emit: () => {} 
 
 (window as unknown as { __kagesArtifact: unknown }).__kagesArtifact = {
   mount(el: HTMLElement, doc: KageDoc) {
+    // The renderer checks too; refusing here as well means a refused page never
+    // even constructs it. Export refuses such a Kage, but a page is static data.
+    if (htmlLiteralFindings(doc).length) { createRoot(el).render(React.createElement("div", { className: "kg-missing", role: "alert" }, HTML_REFUSAL)); return; }
     createRoot(el).render(React.createElement(EmbeddedKageRenderer, { doc, bridge, bundleLoaded: true }));
   },
 };

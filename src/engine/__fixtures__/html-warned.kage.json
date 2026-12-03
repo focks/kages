@@ -1,0 +1,35 @@
+{
+  "kages": "1.0",
+  "id": "html-warned",
+  "title": "Messy paste",
+  "system": "core",
+  "root": "page",
+  "blocks": {
+    "page": {
+      "type": "page",
+      "props": {
+        "width": "reading"
+      },
+      "slots": {
+        "children": [
+          "intro",
+          "body"
+        ]
+      }
+    },
+    "intro": {
+      "type": "section",
+      "props": {
+        "level": 1,
+        "title": "Messy paste"
+      }
+    },
+    "body": {
+      "type": "html",
+      "props": {
+        "label": "Pasted notes",
+        "markup": "<h1>Title</h1><font color=\"red\">Old markup</font><p class=\"MsoNormal lead\" role=\"note\" data-id=\"7\">Body <o:p></o:p></p><!-- word comment --><center>centred</center>"
+      }
+    }
+  }
+}

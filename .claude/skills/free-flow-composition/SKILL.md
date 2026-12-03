@@ -68,3 +68,21 @@ Mind contrast: a diagram node with `tone: accent` fills with the accent colour a
 A stack's `columns` is an oracle-owned inline `repeat(N, …)`; `free-flow.css` refits it below 60rem of container width (the container includes any sidebar), so a four-up KPI row stacks on a phone. Stat cards wrap their label, value and sparkline and clip anything that still overflows. Prefer `grid` for new collections; check every new block at 320 and 390px.
 
 A `toc` with `sticky` follows the reader only where the frame scrolls itself (`fill`, see `artifact-sandbox`). Keep `overflow: clip`, never `hidden`, on `.kg-kage`, or sticky stops working for every descendant.
+
+## The html block, and when not to use it
+
+`html` (`core/html@1.0.0`, inherited by Ledger and Atelier) is the one place
+markup enters a Kage. It is not an authoring shortcut: rebuild content from
+real blocks, and use html only for pasted rich text or a vendor snippet no
+block can hold. One pure module, `src/engine/html.js`, tokenizes and sanitizes
+it for both validators and, spliced into the bundle, for the renderer, which
+builds React elements from the allowlisted tree and never uses innerHTML.
+Validation errors on hostile content and warns on benign clean-ups; the
+renderer re-sanitizes on every render. `markup` must be a literal string:
+`htmlLiteralFindings` refuses a document with computed markup before anything
+evaluates it, at every validator, session and render entry. https images are
+an accepted, documented exposure: the image host learns that someone viewed
+the page, when, and their IP; images go out with `crossOrigin="anonymous"` and
+no referrer, so no cookies follow, and they need CORS. A sanitizer flaw found
+later is listed in `src/runtime/html-security.ts`: affected pins are refused
+on every surface and upgraded with `migrate_kage {apply:true}`.

@@ -7,10 +7,13 @@ import { resolve } from "./resolve.ts";
 import { evaluate, clone, merge, walkExpr } from "./expr.ts";
 import { initLocals, makeCtx, systemOf, materialize } from "./runtime-core.ts";
 import type { KageDoc, Block, Json } from "./types.ts";
+import { htmlLiteralFindings, htmlRefusalLine, htmlDescribeFacts } from "./html.js";
 
 type Any = any;
 
 export function describe(doc: KageDoc, override?: string, stateOverride?: Record<string, Json>): string {
+  // Before materialize/makeCtx: markup computed from state is never evaluated.
+  if (htmlLiteralFindings(doc).length) return htmlRefusalLine(doc);
   const sysId = systemOf(doc, override);
   const templateCount = Object.keys(doc.blocks || {}).length;
   doc = materialize(doc, sysId, stateOverride || doc.state || {}, initLocals(doc, sysId));
@@ -59,6 +62,8 @@ export function describe(doc: KageDoc, override?: string, stateOverride?: Record
     const facts = keys.map((k) => (k === "rows" ? "rows=" + out.rows.length : k + "=" + short(out[k])));
     if (out.items) facts.push("items=" + out.items.map((i: Any) => i.id).join("|"));
     if (out.options) facts.push("options=" + out.options.map((o: Any) => o.value).join("|"));
+    // An html block shows its sanitized text, never its markup.
+    if (r.contract?.implements.includes("kages/html@1")) facts.push(...htmlDescribeFacts(out.markup));
     lines.push(head + (facts.length ? " " + facts.join(" ") : ""));
     const wr = wiring(b);
     if (wr) lines.push(pad + "    ↳ " + wr);

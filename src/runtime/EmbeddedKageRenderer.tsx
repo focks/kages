@@ -13,6 +13,7 @@ import { useDsBundle } from "./useDsBundle.ts";
 import { designCss, readSnapshot, type DesignSnapshot } from "../engine/design.ts";
 import { fetchState, fetchTracker } from "./fetch-state.ts";
 import type { CapResult } from "../host/bridge.ts";
+import { htmlLiteralFindings, HTML_REFUSAL } from "../engine/html.js";
 
 type Impl = React.ComponentType<Record<string, unknown>>;
 type Bundle = { implementation?: (ref: string) => Impl | undefined; resolve: (system: string, ref: string) => { impl?: Impl } };
@@ -96,6 +97,11 @@ export function EmbeddedKageRenderer({ doc, system, dsBase = "/ds", className, o
 
   const bridge = remoteBridge ?? localBridge;
 
+  // materialize and makeCtx below evaluate props and expand compositions, so
+  // html markup computed from state must be refused on the raw document first,
+  // whole: after expansion a block's identity is no longer the author's id.
+  // No block mounts, so no image can make a request.
+  if (htmlLiteralFindings(doc).length) return React.createElement("div", { className: "kg-missing", role: "alert" }, HTML_REFUSAL);
   if (error) return React.createElement(MissingBox, { id: "bundle", msg: error });
   if (!kages) return React.createElement("div", { className: "kg-loading" }, "Loading design system…");
 

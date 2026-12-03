@@ -2,8 +2,9 @@
 // port to an opaque artifact frame and grants no ambient host capabilities.
 import { createHash } from "node:crypto";
 import { sandboxHtml } from "../runtime/sandbox.ts";
-import { embedCsp } from "../store/embed-policy.ts";
+import { embedCsp, embedOrigins } from "../store/embed-policy.ts";
 import type { KageDoc } from "../engine/types.ts";
+import { htmlAffected, HTML_AFFECTED_MESSAGE } from "../runtime/html-security.ts";
 import assetsNow from "../../public/ds/assets.json" with { type: "json" };
 import runtimeNow from "../../public/runtime/frame.json" with { type: "json" };
 
@@ -31,6 +32,8 @@ frame.srcdoc=model.frameHTML;
  * assets remain integrity-pinned; only the static bootstrap gets script authority. */
 export function embedHtml(doc: KageDoc, uuid: string, origin: string, origins: string[], instance: string) {
   const base = new URL(origin).origin;
+  // A pin to a build with a known html flaw is refused: no frame, no pinned bundle, no script.
+  if (htmlAffected(doc)) return { csp: "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'" + embedOrigins(origins).map((o) => " " + o).join(""), html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kage</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font:14px system-ui;padding:12px;color:#222;background:#fafafa}</style></head><body><p role="alert">${HTML_AFFECTED_MESSAGE.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p></body></html>` };
   const assets = doc.resolved?.assets ?? assetsNow;
   const model = { doc, base: new URL(assets.base, base).href, integrity: assets.integrity, frameHTML: sandboxHtml(base, assets.runtime ?? runtimeNow, assets.integrity, instance, assets.base, false) };
   const payload = JSON.stringify(model).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");

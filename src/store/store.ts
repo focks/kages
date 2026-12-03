@@ -21,6 +21,8 @@ import { ClaimRegistry } from "../collab/claims.ts";
 import { CommentThread, type Comment } from "../collab/comments.ts";
 import { Collection, isCollectionError } from "./collection.ts";
 import assets from "../../public/ds/assets.json" with { type: "json" };
+import { htmlAffected } from "../runtime/html-security.ts";
+import { htmlBlocks } from "../engine/html.js";
 import { mergeBrief, validateBrief, type WorkspaceBriefRecord } from "./brief.ts";
 import { resolveDesign, validateDesign, readSnapshot, type DesignSnapshot } from "../engine/design.ts";
 import { MAX_DESIGNS, type DesignRecord } from "./designs.ts";
@@ -687,7 +689,7 @@ export class Store {
 
     if (!this.allowed(author, repo, "write")) return err("forbidden", `${author.principal} lacks write on ${repo}`);
 
-    const { blockIds, structural } = touchedBy(ops, head.doc);
+    const { blockIds, structural } = this.claimSet(head, ops);
     const blocked = this.claimBlock(name, blockIds, structural, author);
     if (blocked) return err("claimed", blocked.msg);
 
@@ -695,6 +697,20 @@ export class Store {
     if (!planned.ok) return err(planned.code, planned.msg);
 
     return this.writeVersion(repo, planned.doc, author, head.ref, { summary: opts.summary ?? "patch", ops: ops.length, blocksTouched: blockIds, ...(opts.kind ? { kind: opts.kind } : {}) });
+  }
+
+  /** The claims a patch needs. Every patch re-pins the current design-system
+   *  assets, so on a head pinned to a build with a known html flaw
+   *  (html-security.ts) the new version changes what every html block runs,
+   *  whatever the ops touch: it needs root and every html block, top level and in
+   *  composition definitions. On any other head this is exactly touchedBy. Shared
+   *  by patch and checkPatch so the dry run reports the real write's verdict. */
+  private claimSet(head: VersionRecord, ops: PatchOp[]): { blockIds: string[]; structural: boolean } {
+    const touched = touchedBy(ops, head.doc);
+    if (!htmlAffected(head.doc)) return touched;
+    const ids = new Set(touched.blockIds);
+    for (const [, , id] of htmlBlocks(head.doc)) ids.add(id);
+    return { blockIds: [...ids], structural: true };
   }
 
   /** The first claim that stops this author from touching these blocks, if any. A
@@ -744,7 +760,7 @@ export class Store {
 
     const head = this.kages.get(name)!.versions.at(-1)!;
     const repo = Store.repoOfRef(head.ref);
-    const { blockIds, structural } = touchedBy(ops, head.doc);
+    const { blockIds, structural } = this.claimSet(head, ops);
     let error: { code: string; msg: string; opIndex?: number; conflicts?: string[] } | undefined;
     const canWrite = this.allowed(author, repo, "write");
     if (!canWrite) error = { code: "forbidden", msg: `${author.principal} lacks write on ${repo}` };

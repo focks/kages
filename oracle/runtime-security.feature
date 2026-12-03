@@ -18,9 +18,9 @@ Feature: Runtime sandbox and host bridge
   Scenario: Trust tiers
     Then the Kage document is untrusted data, validated and never executed
     And design-system bundles are reviewed, signed, versioned and immutable
-    And the planned core/html@1 escape hatch renders in a nested sandboxed iframe
-      without same-origin, talks only through a typed message port,
-      is marked in the editor and makes the Kage non-portable
+    And the core/html@1 escape hatch is sanitized to an allowlisted tree and
+      rendered as plain elements, never parsed as HTML by the browser, and
+      markup computed from state is refused before evaluation (see html.feature)
 
   Scenario: Storage capability
     When a block writes a state key with persist "personal" or "shared"

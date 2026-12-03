@@ -41,11 +41,8 @@
   // An agent can supply a picture, never an executable document or arbitrary
   // URL scheme. In particular SVG data URLs and javascript: are not images we
   // accept; relative paths cannot turn into protocol-relative external URLs.
-  function imageSource(value) {
-    if (typeof value !== "string" || /[\s\\<>]/.test(value)) return undefined;
-    if (/^https:\/\/[^/]+\//i.test(value) || /^\/(?!\/)/.test(value) || /^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(value)) return value;
-    return undefined;
-  }
+  // One predicate (mediaUrl, src/engine/html.js) serves image, deck and html.
+  function imageSource(value) { return mediaUrl(value); }
 
   function CoreImage(p) {
     var src = imageSource(p.src);

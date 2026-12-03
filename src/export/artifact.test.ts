@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -95,4 +95,40 @@ test("a pinned contract the runtime no longer knows is refused with the block na
   assert.doesNotThrow(() => assertPinsAvailable(pinned("core/deck@1.0.0")));
   assert.doesNotThrow(() => assertPinsAvailable(pinned("core/section@1.0.0")), "older refs the registry keeps still export");
   assert.throws(() => artifactHtml(pinned("core/removed-block@9.9.9"), assets), /block 'talk' pins core\/removed-block@9\.9\.9, which this build's runtime no longer includes/);
+});
+
+// The export runs under Claude's CSP, not our frame's, so a stored version whose
+// html would not pass today's rules is refused, not re-published. Production
+// goes through exportArtifact; the page assembler alone is for test harnesses.
+test("refuses hostile html: export_kage names the findings and returns no page", async () => {
+  const { Store } = await import("../store/store.ts");
+  const { dispatch } = await import("../adapters/operations.ts");
+  const { exportArtifact } = await import("./artifact.ts");
+  const corpus = JSON.parse(readFileSync("src/engine/__fixtures__/html-hostile-corpus.json", "utf8")) as { id: string; markup: string }[];
+  const page = (markup: unknown, extra: Record<string, unknown> = {}) => ({ kages: "1.0", id: "x", title: "X", system: "core", root: "p", blocks: { p: { type: "page", props: {}, slots: { children: ["h"] } }, h: { type: "html", props: { markup }, ...extra } } });
+  const cases: [string, unknown][] = [
+    ["hostile corpus", page(corpus.map((c) => c.markup).join("\n"))],
+    ["expression markup", page({ $tpl: "<img src='https://t.test/?{{state.e}}'>" })],
+    ["adversarial css", page('<p style="grid-template-columns: repeat(100000000, 1px); width: 1e308px">x</p>')],
+  ];
+  for (const [name, doc] of cases) {
+    // Stored unchecked, the way an older rule set or a hand-edited store could leave it.
+    const s = new Store(); s.grant("agent:t", "kages", ["read", "write", "admin"]);
+    s.create("kages", { ...(doc as object), blocks: { p: { type: "page", props: {}, slots: { children: [] } } } } as never, { principal: "agent:t" });
+    const snap = s.snapshot(); snap.kages[0].versions[0].doc = { ...snap.kages[0].versions[0].doc, blocks: (doc as { blocks: never }).blocks };
+    const r = dispatch({ store: Store.restore(snap), author: { principal: "agent:t" } }, "export_kage", { name: "x", format: "artifact" }) as { ok: boolean; error?: { code: string; msg: string; details?: { findings: unknown[] } } };
+    assert.equal(r.ok, false, name);
+    assert.equal(r.error!.code, "invalid_content", name);
+    assert.ok(r.error!.details!.findings.length > 0, name);
+    assert.throws(() => exportArtifact(doc as never, assets), name);
+  }
+  const clean = exportArtifact(page("<p>Fine <strong>text</strong></p>") as never, assets);
+  assert.match(clean, /<meta name="kages-bundle" content="sha384-[A-Za-z0-9+/=]+">/);
+});
+
+test("no production code assembles an artifact page without the precheck", () => {
+  const hits: string[] = [];
+  const walk = (dir: string) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(ts|tsx)$/.test(f) && !/\.test\./.test(f) && /\bartifactHtml\b/.test(readFileSync(p, "utf8"))) hits.push(p); } };
+  for (const dir of ["src/adapters", "src/server", "src/cli", "src/app"]) walk(dir);
+  assert.deepEqual(hits, []);
 });

@@ -13,6 +13,7 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve as resolvePath } from "node:path";
 import type { KageDoc } from "../engine/types.ts";
+import { htmlAffected, HTML_AFFECTED_MESSAGE } from "../runtime/html-security.ts";
 
 export interface ShotOptions {
   presentation?: { view?: "normal" | "present" | "presenter"; index?: number };
@@ -161,6 +162,7 @@ const MEASURE = "window.__kages.metrics || {innerWidth:innerWidth,scrollWidth:in
 
 /** Render one document at each requested width. One browser, one page per width. */
 export async function screenshotDoc(doc: KageDoc, opts: ShotOptions): Promise<ShotResult[]> {
+  if (htmlAffected(doc)) throw new Error(HTML_AFFECTED_MESSAGE);
   if (opts.presentation && (!["normal", "present", "presenter"].includes(opts.presentation.view ?? "normal") || !Number.isInteger(opts.presentation.index ?? 0) || (opts.presentation.index ?? 0) < 0 || (opts.presentation.index ?? 0) >= (doc.blocks[doc.root]?.slots?.children?.length ?? 0))) throw new Error("Choose a valid presentation view and one-based slide number");
   const chrome = opts.chrome ?? findChrome();
   if (!chrome) throw new Error("no Chrome or Chromium found — install one, or set KAGES_CHROME to its path");

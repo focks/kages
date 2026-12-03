@@ -26,6 +26,20 @@ hands you markdown, a document or a web page, use the conversion skill
 `kages-data-to-kage`). Rebuild the page from real blocks and keep its
 substance. Do not paste it into one `markdown` block.
 
+**html is an escape hatch, not a format**: the `html` block holds a literal
+string of plain markup for pasted rich text or a vendor snippet that no block
+can carry. Real blocks come first: `text`, `markdown`, `table`, `list`,
+`image`. It renders an allowlisted subset only: no script, style sheet, form,
+SVG, iframe or embed; links are https, `mailto:`, `#fragment` or `/local`;
+`class` takes only cols-2, cols-3, row, stack, center, muted, lead, small and
+note; inline style takes listed properties with bounded values, so colour with
+`var(--kg-*)` to keep dark mode. Hostile content fails validation and benign
+clean-ups warn. `markup` is never an expression, `bind` or composition input.
+An https image in html is fetched by the reader's browser, so its host learns
+that someone viewed the page, when, and their IP: never use a tracking URL. It
+is fetched without cookies or referrer and needs a CORS-enabled host; otherwise
+use the `image` block.
+
 **Skeleton**: the renderer supplies the page frame, tokens, fonts, both themes
 and the reset. Do not rebuild them out of `card` and `section` blocks. The
 root is a `page` (reading width or wide) or a `canvas` (an analytical

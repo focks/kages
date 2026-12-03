@@ -1,0 +1,238 @@
+{
+  "validation": [
+    {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "system": "core",
+      "portable": true
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "system": "ledger",
+      "portable": true
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "system": "atelier",
+      "portable": true
+    }
+  ],
+  "tree": {
+    "nodes": [
+      [
+        "h2",
+        {
+          "id": "summary"
+        },
+        "Summary"
+      ],
+      [
+        "p",
+        {
+          "class": "lead"
+        },
+        "Version 2 ships ",
+        [
+          "strong",
+          {},
+          "faster sync"
+        ],
+        " and ",
+        [
+          "a",
+          {
+            "href": "#changes"
+          },
+          "three fixes"
+        ],
+        ". Details at ",
+        [
+          "a",
+          {
+            "href": "https://example.test/notes"
+          },
+          "the notes page"
+        ],
+        " or ",
+        [
+          "a",
+          {
+            "href": "mailto:team@example.test"
+          },
+          "mail the team"
+        ],
+        "."
+      ],
+      [
+        "div",
+        {
+          "class": "cols-2"
+        },
+        [
+          "section",
+          {},
+          [
+            "h3",
+            {
+              "id": "changes"
+            },
+            "Changes"
+          ],
+          [
+            "ul",
+            {},
+            [
+              "li",
+              {},
+              "Sync is 2× faster"
+            ],
+            [
+              "li",
+              {},
+              "Offline edits merge"
+            ],
+            [
+              "li",
+              {},
+              "Exports keep links"
+            ]
+          ]
+        ],
+        [
+          "aside",
+          {
+            "class": "note",
+            "style": {
+              "color": "var(--kg-ink-muted)",
+              "padding": "8px 12px"
+            }
+          },
+          "Upgrade from 1.x keeps your data."
+        ]
+      ],
+      [
+        "table",
+        {},
+        [
+          "caption",
+          {},
+          "Timings"
+        ],
+        [
+          "thead",
+          {},
+          [
+            "tr",
+            {},
+            [
+              "th",
+              {
+                "scope": "col"
+              },
+              "Step"
+            ],
+            [
+              "th",
+              {
+                "scope": "col"
+              },
+              "Before"
+            ],
+            [
+              "th",
+              {
+                "scope": "col"
+              },
+              "After"
+            ]
+          ]
+        ],
+        [
+          "tbody",
+          {},
+          [
+            "tr",
+            {},
+            [
+              "td",
+              {},
+              "Sync"
+            ],
+            [
+              "td",
+              {},
+              "4.1 s"
+            ],
+            [
+              "td",
+              {},
+              "1.9 s"
+            ]
+          ],
+          [
+            "tr",
+            {},
+            [
+              "td",
+              {
+                "colspan": "3",
+                "style": {
+                  "text-align": "center"
+                }
+              },
+              "Measured on the test fleet"
+            ]
+          ]
+        ]
+      ],
+      [
+        "figure",
+        {},
+        [
+          "img",
+          {
+            "src": "/ds/sample.png",
+            "alt": "Sync timeline",
+            "width": "320",
+            "height": "180"
+          }
+        ],
+        [
+          "figcaption",
+          {},
+          "Sync timeline"
+        ]
+      ],
+      [
+        "details",
+        {},
+        [
+          "summary",
+          {},
+          "Known issues"
+        ],
+        [
+          "p",
+          {},
+          "None reported."
+        ]
+      ]
+    ],
+    "removed": []
+  },
+  "describe": [
+    "Kage \"Pasted release notes\" · system core@1.26.0 · 3 blocks\nstate {}\n- page [core/page@1.0.0]\n  children:\n    - intro [core/section@1.1.0] title=\"Pasted release notes\"\n    - body [core/html@1.0.0] label=\"Pasted notes\" text=\"Summary Version 2 ships faster sync and three fixes. Details at the notes page or mail the team. Changes Sync is 2× faster Offline edits merge Exports keep links Upgrade from 1.x keeps your data. Timi\"",
+    "Kage \"Pasted release notes\" · system ledger@2.23.0 · 3 blocks\nstate {}\n- page [core/page@1.0.0]\n  children:\n    - intro [core/section@1.1.0] title=\"Pasted release notes\"\n    - body [core/html@1.0.0] label=\"Pasted notes\" text=\"Ledger shows the short form.\"",
+    "Kage \"Pasted release notes\" · system atelier@1.22.0 · 3 blocks\nstate {}\n- page [core/page@1.0.0]\n  children:\n    - intro [core/section@1.1.0] title=\"Pasted release notes\"\n    - body [core/html@1.0.0] label=\"Pasted notes\" text=\"Summary Version 2 ships faster sync and three fixes. Details at the notes page or mail the team. Changes Sync is 2× faster Offline edits merge Exports keep links Upgrade from 1.x keeps your data. Timi\""
+  ],
+  "describeComposed": [
+    "Kage \"Pasted release notes\" · system core@1.26.0 · 1 blocks · 4 instances\nstate {}\n- instance [core/composition@1.0.0]\n  - page~/instance%3Anotes [core/page@1.0.0]\n    children:\n      - intro~/instance%3Anotes [core/section@1.1.0] title=\"Pasted release notes\"\n      - body~/instance%3Anotes [core/html@1.0.0] label=\"Pasted notes\" text=\"Summary Version 2 ships faster sync and three fixes. Details at the notes page or mail the team. Changes Sync is 2× faster Offline edits merge Exports keep links Upgrade from 1.x keeps your data. Timi\"",
+    "Kage \"Pasted release notes\" · system ledger@2.23.0 · 1 blocks · 4 instances\nstate {}\n- instance [core/composition@1.0.0]\n  - page~/instance%3Anotes [core/page@1.0.0]\n    children:\n      - intro~/instance%3Anotes [core/section@1.1.0] title=\"Pasted release notes\"\n      - body~/instance%3Anotes [core/html@1.0.0] label=\"Pasted notes\" text=\"Ledger shows the short form.\"",
+    "Kage \"Pasted release notes\" · system atelier@1.22.0 · 1 blocks · 4 instances\nstate {}\n- instance [core/composition@1.0.0]\n  - page~/instance%3Anotes [core/page@1.0.0]\n    children:\n      - intro~/instance%3Anotes [core/section@1.1.0] title=\"Pasted release notes\"\n      - body~/instance%3Anotes [core/html@1.0.0] label=\"Pasted notes\" text=\"Summary Version 2 ships faster sync and three fixes. Details at the notes page or mail the team. Changes Sync is 2× faster Offline edits merge Exports keep links Upgrade from 1.x keeps your data. Timi\""
+  ]
+}

@@ -7,6 +7,7 @@ import { HostBridge } from "../host/bridge.ts";
 import { slideLocation, slideHash } from "./slide-navigation.ts";
 import { guideRoutes, chapterFromHash } from "./guide-navigation.ts";
 import { docWithSharedView } from "./shared-view.ts";
+import { htmlAffected, HTML_AFFECTED_MESSAGE } from "./html-security.ts";
 import { sandboxHtml } from "./sandbox.ts";
 import currentAssets from "../../public/ds/assets.json";
 import frameRuntime from "../../public/runtime/frame.json";
@@ -23,6 +24,8 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
   const assets = doc.resolved?.assets ?? currentAssets;
   // Each document edit restarts execution and clears failed block boundaries.
   const frameDoc = React.useMemo(() => {
+    // Refuse, never substitute: the pinned bundle is not loaded at all.
+    if (htmlAffected(doc)) return { html: "", error: HTML_AFFECTED_MESSAGE };
     try { return { html: origin ? sandboxHtml(origin, assets.runtime ?? frameRuntime, assets.integrity, crypto.randomUUID(), assets.base, fill) : "", error: "" }; }
     catch (e) { return { html: "", error: `Artifact assets unavailable: ${(e as Error).message}` }; }
   }, [origin, doc, assets.integrity, fill]);

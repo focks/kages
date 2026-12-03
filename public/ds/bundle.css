@@ -1447,3 +1447,34 @@ button.kg-analytical-bars__row:focus-visible { outline: 2px solid var(--kg-focus
 .kg-kage .kg-boundary--refined .kg-boundary__edge-label.kg-palette-ocean { fill: var(--kg-wire); }
 .kg-kage .kg-boundary--refined .kg-boundary__zone-label { fill: var(--kg-ink-muted); }
 .kg-kage .kg-boundary--refined figcaption { font-size: 14px; max-width: 60ch; }
+
+/* The html block is a containment boundary: even a style that slipped past the
+ * sanitizer could not paint outside the block (contain: paint clips) or stack
+ * above its neighbours (isolation). The utilities are the only classes markup
+ * can name; the sanitizer rewrites them to kg-html__<name>. */
+.kg-html { contain: layout paint; overflow: auto; position: relative; isolation: isolate; max-width: 100%; color: var(--kg-ink); font-family: var(--kg-font-body); line-height: 1.6; overflow-wrap: anywhere; }
+.kg-html > :first-child { margin-top: 0; }
+.kg-html > :last-child { margin-bottom: 0; }
+.kg-html h2, .kg-html h3, .kg-html h4, .kg-html h5, .kg-html h6 { font-family: var(--kg-font-display); line-height: 1.25; margin: 1.2em 0 .5em; }
+.kg-html p, .kg-html ul, .kg-html ol, .kg-html dl, .kg-html blockquote, .kg-html pre, .kg-html table, .kg-html figure, .kg-html details { margin: 0 0 .9em; }
+.kg-html a { color: var(--kg-accent); text-underline-offset: 2px; }
+.kg-html a:focus-visible, .kg-html summary:focus-visible { outline: 2px solid var(--kg-focus); outline-offset: 2px; }
+.kg-html img { max-width: 100%; height: auto; }
+.kg-html blockquote { border-left: 3px solid var(--kg-line); padding-left: var(--kg-space-3); color: var(--kg-ink-muted); }
+.kg-html code, .kg-html kbd, .kg-html samp, .kg-html pre { font-family: var(--kg-font-mono); font-size: .92em; }
+.kg-html pre { overflow: auto; padding: var(--kg-space-3); background: var(--kg-sunken); border-radius: var(--kg-r-md); }
+.kg-html table { border-collapse: collapse; max-width: 100%; }
+.kg-html th, .kg-html td { border: 1px solid var(--kg-line); padding: var(--kg-space-1) var(--kg-space-2); text-align: start; vertical-align: top; }
+.kg-html th { background: var(--kg-sunken); }
+.kg-html hr { border: 0; border-top: 1px solid var(--kg-line); margin: 1.2em 0; }
+.kg-html__notice { margin: 0 0 var(--kg-space-2); }
+.kg-html__cols-2, .kg-html__cols-3 { display: grid; gap: var(--kg-space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kg-html__cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) { .kg-html__cols-2, .kg-html__cols-3 { grid-template-columns: minmax(0, 1fr); } }
+.kg-html__row { display: flex; flex-wrap: wrap; gap: var(--kg-space-3); align-items: baseline; }
+.kg-html__stack { display: flex; flex-direction: column; gap: var(--kg-space-3); }
+.kg-html__center { text-align: center; }
+.kg-html__muted { color: var(--kg-ink-muted); }
+.kg-html__lead { font-size: 1.125em; }
+.kg-html__small { font-size: .875em; }
+.kg-html__note { border-left: 3px solid var(--kg-accent); padding: var(--kg-space-2) var(--kg-space-3); background: var(--kg-sunken); border-radius: 0 var(--kg-r-sm) var(--kg-r-sm) 0; }
