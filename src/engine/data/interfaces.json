@@ -6301,5 +6301,22 @@
     "slots": {},
     "events": {},
     "outputs": []
+  },
+  "kages/html@1": {
+    "role": "html",
+    "summary": "Author markup for pasted rich text, with no script, style sheet, form, SVG or embed: an allowlisted subset of HTML rendered as plain elements.",
+    "props": {
+      "markup": {
+        "type": "string",
+        "required": true
+      },
+      "label": {
+        "type": "string"
+      }
+    },
+    "slots": {},
+    "local": {},
+    "events": {},
+    "outputs": []
   }
 }

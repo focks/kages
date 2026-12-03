@@ -1,0 +1,224 @@
+{
+  "validation": [
+    {
+      "ok": true,
+      "errors": [],
+      "warnings": [
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "element h1: h1 rewritten to h2: the page's section owns the h1"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "element font: element not allowed; its text is kept"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "class MsoNormal: class not allowed; use cols-2, cols-3, row, stack, center, muted, lead, small or note (in p)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "attribute role: attribute not allowed on p (in p)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "attribute data-id: attribute not allowed on p (in p)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "element o:p: element not allowed; its text is kept (in p)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "comment comment: comments, doctypes and CDATA are dropped"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "element center: element not allowed; its text is kept"
+        }
+      ],
+      "system": "core",
+      "portable": true
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "warnings": [
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "element h1: h1 rewritten to h2: the page's section owns the h1"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "element font: element not allowed; its text is kept"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "class MsoNormal: class not allowed; use cols-2, cols-3, row, stack, center, muted, lead, small or note (in p)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "attribute role: attribute not allowed on p (in p)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "attribute data-id: attribute not allowed on p (in p)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "element o:p: element not allowed; its text is kept (in p)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "comment comment: comments, doctypes and CDATA are dropped"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "element center: element not allowed; its text is kept"
+        }
+      ],
+      "system": "ledger",
+      "portable": true
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "warnings": [
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "element h1: h1 rewritten to h2: the page's section owns the h1"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "element font: element not allowed; its text is kept"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "class MsoNormal: class not allowed; use cols-2, cols-3, row, stack, center, muted, lead, small or note (in p)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "attribute role: attribute not allowed on p (in p)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "attribute data-id: attribute not allowed on p (in p)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "element o:p: element not allowed; its text is kept (in p)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "comment comment: comments, doctypes and CDATA are dropped"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-cleaned",
+          "msg": "element center: element not allowed; its text is kept"
+        }
+      ],
+      "system": "atelier",
+      "portable": true
+    }
+  ],
+  "tree": {
+    "nodes": [
+      [
+        "h2",
+        {},
+        "Title"
+      ],
+      "Old markup",
+      [
+        "p",
+        {
+          "class": "lead"
+        },
+        "Body "
+      ],
+      "centred"
+    ],
+    "removed": [
+      {
+        "severity": "warning",
+        "kind": "element",
+        "name": "h1",
+        "reason": "h1 rewritten to h2: the page's section owns the h1",
+        "path": ""
+      },
+      {
+        "severity": "warning",
+        "kind": "element",
+        "name": "font",
+        "reason": "element not allowed; its text is kept",
+        "path": ""
+      },
+      {
+        "severity": "warning",
+        "kind": "class",
+        "name": "MsoNormal",
+        "reason": "class not allowed; use cols-2, cols-3, row, stack, center, muted, lead, small or note",
+        "path": "p"
+      },
+      {
+        "severity": "warning",
+        "kind": "attribute",
+        "name": "role",
+        "reason": "attribute not allowed on p",
+        "path": "p"
+      },
+      {
+        "severity": "warning",
+        "kind": "attribute",
+        "name": "data-id",
+        "reason": "attribute not allowed on p",
+        "path": "p"
+      },
+      {
+        "severity": "warning",
+        "kind": "element",
+        "name": "o:p",
+        "reason": "element not allowed; its text is kept",
+        "path": "p"
+      },
+      {
+        "severity": "warning",
+        "kind": "comment",
+        "name": "comment",
+        "reason": "comments, doctypes and CDATA are dropped",
+        "path": ""
+      },
+      {
+        "severity": "warning",
+        "kind": "element",
+        "name": "center",
+        "reason": "element not allowed; its text is kept",
+        "path": ""
+      }
+    ]
+  }
+}

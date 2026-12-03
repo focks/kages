@@ -6,7 +6,7 @@
     "system": "core",
     "portable": true
   },
-  "description": "Kage \"Platform review deck\" · system core@1.24.0 · 2 blocks\nstate {}\n- root [core/page@1.0.0]\n  children:\n    - talk [core/deck@1.0.0] label=\"Platform review\"",
+  "description": "Kage \"Platform review deck\" · system core@1.25.0 · 2 blocks\nstate {}\n- root [core/page@1.0.0]\n  children:\n    - talk [core/deck@1.0.0] label=\"Platform review\"",
   "envelope": {
     "title": "Platform review deck",
     "root": "root",

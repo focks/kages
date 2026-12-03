@@ -3,6 +3,7 @@
 // that passes validate() never throws in any renderer. See oracle/validator.feature.
 
 import { advancedFindings } from "./advanced.js";
+import { htmlFindings, htmlLiteralFindings } from "./html.js";
 import { materialize, initLocals, makeCtx } from "./runtime-core.ts";
 import { systems, interfaces } from "./data.ts";
 import { resolve, systemOf } from "./resolve.ts";
@@ -299,9 +300,15 @@ function validateBase(doc: KageDoc, override?: string): ValidateResult {
 export function validate(doc: KageDoc, override?: string): ValidateResult {
   const shape = shapeFindings(doc);
   if (shape.length) return { ok: false, errors: shape, warnings: [], system: isObj(doc) ? systemOf(doc, override) : override ?? "core" };
+  // The html literal gate comes before anything expands or evaluates: markup
+  // computed from state must never be evaluated, even to report on it.
+  // validateBase evaluates nothing; it supplies the system and portability.
+  const literal = htmlLiteralFindings(doc);
+  if (literal.length) { const base = validateBase(doc, override); return { ok: false, errors: literal, warnings: [], system: base.system, portable: base.portable }; }
   return withEvalBudget(MAX_DOCUMENT_EVAL_STEPS, () => {
     const result = validateBase(doc, override);
-    const errors = advancedFindings(doc, (d: KageDoc) => validateBase(d, override), isExpr, walkExpr, (type: string) => resolve(result.system, type).contract);
+    const html = htmlFindings(doc);
+    const errors = [...advancedFindings(doc, (d: KageDoc) => validateBase(d, override), isExpr, walkExpr, (type: string) => resolve(result.system, type).contract), ...html.errors];
     if (result.ok && errors.length === 0) {
       try {
         const expanded = materialize(doc, result.system, doc.state || {}, initLocals(doc, result.system));
@@ -310,7 +317,7 @@ export function validate(doc: KageDoc, override?: string): ValidateResult {
       }
       catch (e) { errors.push({ at: "/blocks", code: e instanceof EvalBudgetError ? "eval-budget" : "bad-expansion", msg: (e as Error).message }); }
     }
-    return { ...result, ok: result.ok && errors.length === 0, errors: [...result.errors, ...errors] };
+    return { ...result, ok: result.ok && errors.length === 0, errors: [...result.errors, ...errors], warnings: [...result.warnings, ...html.warnings] };
   });
 }
 

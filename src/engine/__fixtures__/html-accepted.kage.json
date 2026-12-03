@@ -1,0 +1,40 @@
+{
+  "kages": "1.0",
+  "id": "html-accepted",
+  "title": "Pasted release notes",
+  "system": "core",
+  "root": "page",
+  "blocks": {
+    "page": {
+      "type": "page",
+      "props": {
+        "width": "reading"
+      },
+      "slots": {
+        "children": [
+          "intro",
+          "body"
+        ]
+      }
+    },
+    "intro": {
+      "type": "section",
+      "props": {
+        "level": 1,
+        "title": "Pasted release notes"
+      }
+    },
+    "body": {
+      "type": "html",
+      "props": {
+        "label": "Pasted notes",
+        "markup": "<h2 id=\"summary\">Summary</h2><p class=\"lead\">Version 2 ships <strong>faster sync</strong> and <a href=\"#changes\">three fixes</a>. Details at <a href=\"https://example.test/notes\">the notes page</a> or <a href=\"mailto:team@example.test\">mail the team</a>.</p><div class=\"cols-2\"><section><h3 id=\"changes\">Changes</h3><ul><li>Sync is 2&times; faster</li><li>Offline edits merge</li><li>Exports keep links</li></ul></section><aside class=\"note\" style=\"color: var(--kg-ink-muted); padding: 8px 12px\">Upgrade from 1.x keeps your data.</aside></div><table><caption>Timings</caption><thead><tr><th scope=\"col\">Step</th><th scope=\"col\">Before</th><th scope=\"col\">After</th></tr></thead><tbody><tr><td>Sync</td><td>4.1 s</td><td>1.9 s</td></tr><tr><td colspan=\"3\" style=\"text-align: center\">Measured on the test fleet</td></tr></tbody></table><figure><img src=\"/ds/sample.png\" alt=\"Sync timeline\" width=\"320\" height=\"180\"><figcaption>Sync timeline</figcaption></figure><details><summary>Known issues</summary><p>None reported.</p></details>",
+        "x": {
+          "ledger": {
+            "markup": "<p class=\"muted\">Ledger shows the short form.</p>"
+          }
+        }
+      }
+    }
+  }
+}

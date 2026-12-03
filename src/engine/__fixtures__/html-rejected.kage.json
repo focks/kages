@@ -1,0 +1,35 @@
+{
+  "kages": "1.0",
+  "id": "html-rejected",
+  "title": "Hostile paste",
+  "system": "core",
+  "root": "page",
+  "blocks": {
+    "page": {
+      "type": "page",
+      "props": {
+        "width": "reading"
+      },
+      "slots": {
+        "children": [
+          "intro",
+          "body"
+        ]
+      }
+    },
+    "intro": {
+      "type": "section",
+      "props": {
+        "level": 1,
+        "title": "Hostile paste"
+      }
+    },
+    "body": {
+      "type": "html",
+      "props": {
+        "label": "Pasted notes",
+        "markup": "<p onclick=\"steal()\">Hi</p><script>steal()</script><a href=\"javascript:steal()\">x</a><img src=\"http://tracker.test/p.gif\" alt=\"t\"><iframe src=\"https://evil.test/\"></iframe><div style=\"position: fixed; top: 0; z-index: 9; background-image: url(https://evil.test/p.gif)\">overlay</div><svg onload=\"steal()\"></svg><form action=\"/x\"><input name=\"q\"></form>"
+      }
+    }
+  }
+}

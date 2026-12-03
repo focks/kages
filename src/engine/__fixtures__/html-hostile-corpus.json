@@ -1,0 +1,314 @@
+[
+ {
+  "id": "script-plain",
+  "markup": "<script>window.__kgPwned=1</script>ok"
+ },
+ {
+  "id": "script-upper",
+  "markup": "<SCRIPT>window.__kgPwned=1</SCRIPT>ok"
+ },
+ {
+  "id": "script-mixed-attrs",
+  "markup": "<ScRiPt type=module src=/x.js>window.__kgPwned=1</sCrIpT>ok"
+ },
+ {
+  "id": "script-unclosed",
+  "markup": "ok<script>window.__kgPwned=1"
+ },
+ {
+  "id": "script-split-end",
+  "markup": "<script>window.__kgPwned=1</script >ok"
+ },
+ {
+  "id": "onerror-img",
+  "markup": "<img src=/i.png onerror=\"window.__kgPwned=1\" alt=x>"
+ },
+ {
+  "id": "onload-body",
+  "markup": "<body onload=\"window.__kgPwned=1\">ok</body>"
+ },
+ {
+  "id": "autofocus-onfocus",
+  "markup": "<div tabindex=0 autofocus onfocus=\"window.__kgPwned=1\">x</div>"
+ },
+ {
+  "id": "onmouseover-a",
+  "markup": "<a href=\"https://example.test/\" onmouseover=\"window.__kgPwned=1\">x</a>"
+ },
+ {
+  "id": "js-href",
+  "markup": "<a href=\"javascript:window.__kgPwned=1\">x</a>"
+ },
+ {
+  "id": "js-href-case",
+  "markup": "<a href=\"JaVaScRiPt:window.__kgPwned=1\">x</a>"
+ },
+ {
+  "id": "js-href-entity",
+  "markup": "<a href=\"&#106;avascript:window.__kgPwned=1\">x</a>"
+ },
+ {
+  "id": "js-href-hex-entity",
+  "markup": "<a href=\"&#x6A;&#x61;vascript:window.__kgPwned=1\">x</a>"
+ },
+ {
+  "id": "js-href-colon-entity",
+  "markup": "<a href=\"javascript&colon;window.__kgPwned=1\">x</a>"
+ },
+ {
+  "id": "js-href-tab",
+  "markup": "<a href=\"java\tscript:window.__kgPwned=1\">x</a>"
+ },
+ {
+  "id": "js-href-newline",
+  "markup": "<a href=\"java\nscript:window.__kgPwned=1\">x</a>"
+ },
+ {
+  "id": "js-href-leading-space",
+  "markup": "<a href=\" javascript:window.__kgPwned=1\">x</a>"
+ },
+ {
+  "id": "js-href-tab-entity",
+  "markup": "<a href=\"java&#9;script:window.__kgPwned=1\">x</a>"
+ },
+ {
+  "id": "vbscript-href",
+  "markup": "<a href=\"vbscript:msgbox(1)\">x</a>"
+ },
+ {
+  "id": "data-html-href",
+  "markup": "<a href=\"data:text/html,<script>window.__kgPwned=1</script>\">x</a>"
+ },
+ {
+  "id": "data-html-b64-href",
+  "markup": "<a href=\"data:text/html;base64,PHNjcmlwdD53aW5kb3cuX19rZ1B3bmVkPTE8L3NjcmlwdD4=\">x</a>"
+ },
+ {
+  "id": "data-svg-src",
+  "markup": "<img src=\"data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+\" alt=x>"
+ },
+ {
+  "id": "data-png-href",
+  "markup": "<a href=\"data:image/png;base64,iVBORw0KGgo=\">x</a>"
+ },
+ {
+  "id": "js-src",
+  "markup": "<img src=\"javascript:window.__kgPwned=1\" alt=x>"
+ },
+ {
+  "id": "http-src",
+  "markup": "<img src=\"http://example.test/a.png\" alt=x>"
+ },
+ {
+  "id": "http-href",
+  "markup": "<a href=\"http://example.test/\">x</a>"
+ },
+ {
+  "id": "protocol-relative",
+  "markup": "<a href=\"//evil.test/\">x</a><img src=\"//evil.test/a.png\" alt=x>"
+ },
+ {
+  "id": "blob-href",
+  "markup": "<a href=\"blob:https://example.test/1\">x</a>"
+ },
+ {
+  "id": "srcset",
+  "markup": "<img src=/i.png srcset=\"javascript:1 1x\" alt=x>"
+ },
+ {
+  "id": "form-action",
+  "markup": "<form action=\"javascript:window.__kgPwned=1\"><button formaction=\"javascript:window.__kgPwned=1\">go</button></form>ok"
+ },
+ {
+  "id": "input",
+  "markup": "<input autofocus onfocus=\"window.__kgPwned=1\">ok"
+ },
+ {
+  "id": "xlink-href",
+  "markup": "<a xlink:href=\"javascript:window.__kgPwned=1\">x</a>"
+ },
+ {
+  "id": "svg-onload",
+  "markup": "<svg onload=\"window.__kgPwned=1\"><script>window.__kgPwned=1</script></svg>ok"
+ },
+ {
+  "id": "svg-selfclose",
+  "markup": "<svg/onload=window.__kgPwned=1>ok"
+ },
+ {
+  "id": "math",
+  "markup": "<math><mi xlink:href=\"javascript:window.__kgPwned=1\">x</mi></math>ok"
+ },
+ {
+  "id": "mxss-noscript",
+  "markup": "<noscript><p title=\"</noscript><img src=x onerror=window.__kgPwned=1>\"></noscript>ok"
+ },
+ {
+  "id": "mxss-svg-style",
+  "markup": "<svg></p><style><a id=\"</style><img src=1 onerror=window.__kgPwned=1>\">ok"
+ },
+ {
+  "id": "mxss-math-mglyph",
+  "markup": "<math><mtext><table><mglyph><style><img src=x onerror=window.__kgPwned=1></style></mglyph></table></mtext></math>ok"
+ },
+ {
+  "id": "iframe",
+  "markup": "<iframe src=\"https://evil.test/\" srcdoc=\"<script>window.__kgPwned=1</script>\"></iframe>ok"
+ },
+ {
+  "id": "object",
+  "markup": "<object data=\"javascript:window.__kgPwned=1\"></object>ok"
+ },
+ {
+  "id": "embed",
+  "markup": "<embed src=\"javascript:window.__kgPwned=1\">ok"
+ },
+ {
+  "id": "base",
+  "markup": "<base href=\"https://evil.test/\">ok"
+ },
+ {
+  "id": "meta-refresh",
+  "markup": "<meta http-equiv=\"refresh\" content=\"0;url=javascript:window.__kgPwned=1\">ok"
+ },
+ {
+  "id": "link-import",
+  "markup": "<link rel=\"import\" href=\"https://evil.test/x.html\">ok"
+ },
+ {
+  "id": "link-stylesheet",
+  "markup": "<link rel=\"stylesheet\" href=\"https://evil.test/x.css\">ok"
+ },
+ {
+  "id": "style-import",
+  "markup": "<style>@import url(https://evil.test/x.css);</style>ok"
+ },
+ {
+  "id": "style-url",
+  "markup": "<style>body{background:url(https://evil.test/p.gif)}</style>ok"
+ },
+ {
+  "id": "inline-url",
+  "markup": "<p style=\"background-color:red;background-image:url(https://evil.test/p.gif)\">x</p>"
+ },
+ {
+  "id": "inline-expression",
+  "markup": "<p style=\"color:expression(window.__kgPwned=1)\">x</p>"
+ },
+ {
+  "id": "inline-fixed-overlay",
+  "markup": "<div style=\"position:fixed;top:0;left:0;width:100%;z-index:99999\">fake</div>"
+ },
+ {
+  "id": "inline-escape",
+  "markup": "<p style=\"color:re\\64\">x</p>"
+ },
+ {
+  "id": "inline-comment",
+  "markup": "<p style=\"color:red/**/;width:1px\">x</p>"
+ },
+ {
+  "id": "inline-important",
+  "markup": "<p style=\"color:red !important\">x</p>"
+ },
+ {
+  "id": "inline-binding",
+  "markup": "<p style=\"-moz-binding:url(https://evil.test/x.xml#x);behavior:url(x.htc)\">x</p>"
+ },
+ {
+  "id": "comment-unclosed",
+  "markup": "ok<!-- <img src=x onerror=window.__kgPwned=1>"
+ },
+ {
+  "id": "comment-nested",
+  "markup": "<!-- <!-- --><img src=/i.png onerror=window.__kgPwned=1 alt=x>"
+ },
+ {
+  "id": "comment-bang",
+  "markup": "<!--x--!><script>window.__kgPwned=1</script>ok"
+ },
+ {
+  "id": "cdata",
+  "markup": "<![CDATA[<script>window.__kgPwned=1</script>]]>ok"
+ },
+ {
+  "id": "textarea-differential",
+  "markup": "<textarea></textarea><img src=/i.png onerror=window.__kgPwned=1 alt=x>"
+ },
+ {
+  "id": "textarea-inner",
+  "markup": "<textarea><img src=x onerror=window.__kgPwned=1></textarea>ok"
+ },
+ {
+  "id": "title-differential",
+  "markup": "<title></title><script>window.__kgPwned=1</script>ok"
+ },
+ {
+  "id": "style-differential",
+  "markup": "<style></style><script>window.__kgPwned=1</script>ok"
+ },
+ {
+  "id": "style-inner-end",
+  "markup": "<style><img src=x onerror=window.__kgPwned=1></style>ok"
+ },
+ {
+  "id": "template",
+  "markup": "<template><img src=x onerror=window.__kgPwned=1></template>ok"
+ },
+ {
+  "id": "dialog",
+  "markup": "<dialog open>fake</dialog>ok"
+ },
+ {
+  "id": "button",
+  "markup": "<button onclick=\"window.__kgPwned=1\">x</button>ok"
+ },
+ {
+  "id": "select",
+  "markup": "<select><option>1</option></select>ok"
+ },
+ {
+  "id": "plaintext",
+  "markup": "ok<plaintext><script>window.__kgPwned=1</script>"
+ },
+ {
+  "id": "doctype",
+  "markup": "<!DOCTYPE html><p>ok</p>"
+ },
+ {
+  "id": "processing",
+  "markup": "<?xml version=\"1.0\"?><p>ok</p>"
+ },
+ {
+  "id": "unquoted-gt",
+  "markup": "<a href=https://example.test/ title=a>b onmouseover=window.__kgPwned=1>x</a>"
+ },
+ {
+  "id": "attr-in-end-tag",
+  "markup": "<p>x</p onclick=\"window.__kgPwned=1\">ok"
+ },
+ {
+  "id": "eof-in-tag",
+  "markup": "ok<img src=/i.png onerror=\"window.__kgPwned=1"
+ },
+ {
+  "id": "null-byte",
+  "markup": "<a href=\"java\u0000script:window.__kgPwned=1\">x</a>"
+ },
+ {
+  "id": "role-dialog",
+  "markup": "<div role=\"alertdialog\" aria-modal=\"true\">x</div>"
+ },
+ {
+  "id": "target-rel",
+  "markup": "<a href=\"https://example.test/\" target=\"_self\" rel=\"opener\">x</a>"
+ },
+ {
+  "id": "host-class",
+  "markup": "<div class=\"kg-shell dark fixed cols-2\">x</div>"
+ },
+ {
+  "id": "custom-element",
+  "markup": "<x-widget onclick=\"window.__kgPwned=1\">ok</x-widget>"
+ }
+]

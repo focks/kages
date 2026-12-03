@@ -16882,6 +16882,47 @@
     },
     "limits": {}
   },
+  "core/html@1.0.0": {
+    "$contract": "kages.contract/1",
+    "id": "core/html",
+    "version": "1.0.0",
+    "ref": "core/html@1.0.0",
+    "system": "core",
+    "name": "html",
+    "implements": [
+      "kages/html@1"
+    ],
+    "role": "html",
+    "summary": "Author markup for pasted rich text, with no script, style sheet, form, SVG or embed: an allowlisted subset of HTML rendered as plain elements.",
+    "props": {
+      "markup": {
+        "type": "string",
+        "required": true
+      },
+      "label": {
+        "type": "string"
+      }
+    },
+    "slots": {},
+    "local": {},
+    "events": {},
+    "commands": {},
+    "defaults": {},
+    "outputs": [],
+    "tokens": [
+      "ink",
+      "ink-muted",
+      "line",
+      "accent",
+      "sunken",
+      "focus"
+    ],
+    "agent": {
+      "use": "Escape hatch for pasted rich text or vendor-formatted snippets when no block fits; prefer text, markdown, table, list and image. markup is a literal string (no expressions, bind or composition inputs) up to 100,000 characters. No scripts, style sheets, forms, SVG, iframes or embeds; links are https, mailto:, #fragment or /local. class takes only cols-2, cols-3, row, stack, center, muted, lead, small, note; inline style takes listed properties with bounded values; use var(--kg-*) colours so dark mode works. https images are fetched by the reader's browser: the image host learns the reader viewed the page, when, and their IP, so never use tracking URLs; html images need a CORS-enabled host, otherwise use the image block. Hostile content fails validation; h1 becomes h2 and unknown tags are unwrapped with a warning.",
+      "avoid": "Layouts, charts, controls or anything a block already does; markup computed from state."
+    },
+    "limits": {}
+  },
   "ledger/sidebar@2.0.0": {
     "$contract": "kages.contract/1",
     "id": "ledger/sidebar",

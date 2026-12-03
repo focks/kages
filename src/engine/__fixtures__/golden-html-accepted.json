@@ -1,0 +1,228 @@
+{
+  "validation": [
+    {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "system": "core",
+      "portable": true
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "system": "ledger",
+      "portable": true
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "system": "atelier",
+      "portable": true
+    }
+  ],
+  "tree": {
+    "nodes": [
+      [
+        "h2",
+        {
+          "id": "summary"
+        },
+        "Summary"
+      ],
+      [
+        "p",
+        {
+          "class": "lead"
+        },
+        "Version 2 ships ",
+        [
+          "strong",
+          {},
+          "faster sync"
+        ],
+        " and ",
+        [
+          "a",
+          {
+            "href": "#changes"
+          },
+          "three fixes"
+        ],
+        ". Details at ",
+        [
+          "a",
+          {
+            "href": "https://example.test/notes"
+          },
+          "the notes page"
+        ],
+        " or ",
+        [
+          "a",
+          {
+            "href": "mailto:team@example.test"
+          },
+          "mail the team"
+        ],
+        "."
+      ],
+      [
+        "div",
+        {
+          "class": "cols-2"
+        },
+        [
+          "section",
+          {},
+          [
+            "h3",
+            {
+              "id": "changes"
+            },
+            "Changes"
+          ],
+          [
+            "ul",
+            {},
+            [
+              "li",
+              {},
+              "Sync is 2× faster"
+            ],
+            [
+              "li",
+              {},
+              "Offline edits merge"
+            ],
+            [
+              "li",
+              {},
+              "Exports keep links"
+            ]
+          ]
+        ],
+        [
+          "aside",
+          {
+            "class": "note",
+            "style": {
+              "color": "var(--kg-ink-muted)",
+              "padding": "8px 12px"
+            }
+          },
+          "Upgrade from 1.x keeps your data."
+        ]
+      ],
+      [
+        "table",
+        {},
+        [
+          "caption",
+          {},
+          "Timings"
+        ],
+        [
+          "thead",
+          {},
+          [
+            "tr",
+            {},
+            [
+              "th",
+              {
+                "scope": "col"
+              },
+              "Step"
+            ],
+            [
+              "th",
+              {
+                "scope": "col"
+              },
+              "Before"
+            ],
+            [
+              "th",
+              {
+                "scope": "col"
+              },
+              "After"
+            ]
+          ]
+        ],
+        [
+          "tbody",
+          {},
+          [
+            "tr",
+            {},
+            [
+              "td",
+              {},
+              "Sync"
+            ],
+            [
+              "td",
+              {},
+              "4.1 s"
+            ],
+            [
+              "td",
+              {},
+              "1.9 s"
+            ]
+          ],
+          [
+            "tr",
+            {},
+            [
+              "td",
+              {
+                "colspan": "3",
+                "style": {
+                  "text-align": "center"
+                }
+              },
+              "Measured on the test fleet"
+            ]
+          ]
+        ]
+      ],
+      [
+        "figure",
+        {},
+        [
+          "img",
+          {
+            "src": "/ds/sample.png",
+            "alt": "Sync timeline",
+            "width": "320",
+            "height": "180"
+          }
+        ],
+        [
+          "figcaption",
+          {},
+          "Sync timeline"
+        ]
+      ],
+      [
+        "details",
+        {},
+        [
+          "summary",
+          {},
+          "Known issues"
+        ],
+        [
+          "p",
+          {},
+          "None reported."
+        ]
+      ]
+    ],
+    "removed": []
+  }
+}

@@ -1,0 +1,291 @@
+{
+  "validation": [
+    {
+      "ok": false,
+      "errors": [
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "attribute onclick: attribute not allowed on p (in p)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "element script: element not allowed; removed with its content"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "url href: link must be https, a local path, mailto: or #fragment (in a)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "url src: image source must be https, a local path or raster image data (in img)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "element iframe: element not allowed; removed with its content"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "style position: property not allowed (in div)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "style top: property not allowed (in div)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "style z-index: property not allowed (in div)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "style background-image: property not allowed (in div)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "element svg: element not allowed; removed with its content"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "element form: element not allowed; removed with its content"
+        }
+      ],
+      "warnings": [],
+      "system": "core",
+      "portable": true
+    },
+    {
+      "ok": false,
+      "errors": [
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "attribute onclick: attribute not allowed on p (in p)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "element script: element not allowed; removed with its content"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "url href: link must be https, a local path, mailto: or #fragment (in a)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "url src: image source must be https, a local path or raster image data (in img)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "element iframe: element not allowed; removed with its content"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "style position: property not allowed (in div)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "style top: property not allowed (in div)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "style z-index: property not allowed (in div)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "style background-image: property not allowed (in div)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "element svg: element not allowed; removed with its content"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "element form: element not allowed; removed with its content"
+        }
+      ],
+      "warnings": [],
+      "system": "ledger",
+      "portable": true
+    },
+    {
+      "ok": false,
+      "errors": [
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "attribute onclick: attribute not allowed on p (in p)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "element script: element not allowed; removed with its content"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "url href: link must be https, a local path, mailto: or #fragment (in a)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "url src: image source must be https, a local path or raster image data (in img)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "element iframe: element not allowed; removed with its content"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "style position: property not allowed (in div)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "style top: property not allowed (in div)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "style z-index: property not allowed (in div)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "style background-image: property not allowed (in div)"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "element svg: element not allowed; removed with its content"
+        },
+        {
+          "at": "/blocks/body/props/markup",
+          "code": "html-removed",
+          "msg": "element form: element not allowed; removed with its content"
+        }
+      ],
+      "warnings": [],
+      "system": "atelier",
+      "portable": true
+    }
+  ],
+  "tree": {
+    "nodes": [
+      [
+        "p",
+        {},
+        "Hi"
+      ],
+      [
+        "a",
+        {},
+        "x"
+      ],
+      [
+        "div",
+        {},
+        "overlay"
+      ]
+    ],
+    "removed": [
+      {
+        "severity": "error",
+        "kind": "attribute",
+        "name": "onclick",
+        "reason": "attribute not allowed on p",
+        "path": "p"
+      },
+      {
+        "severity": "error",
+        "kind": "element",
+        "name": "script",
+        "reason": "element not allowed; removed with its content",
+        "path": ""
+      },
+      {
+        "severity": "error",
+        "kind": "url",
+        "name": "href",
+        "reason": "link must be https, a local path, mailto: or #fragment",
+        "path": "a"
+      },
+      {
+        "severity": "error",
+        "kind": "url",
+        "name": "src",
+        "reason": "image source must be https, a local path or raster image data",
+        "path": "img"
+      },
+      {
+        "severity": "error",
+        "kind": "element",
+        "name": "iframe",
+        "reason": "element not allowed; removed with its content",
+        "path": ""
+      },
+      {
+        "severity": "error",
+        "kind": "style",
+        "name": "position",
+        "reason": "property not allowed",
+        "path": "div"
+      },
+      {
+        "severity": "error",
+        "kind": "style",
+        "name": "top",
+        "reason": "property not allowed",
+        "path": "div"
+      },
+      {
+        "severity": "error",
+        "kind": "style",
+        "name": "z-index",
+        "reason": "property not allowed",
+        "path": "div"
+      },
+      {
+        "severity": "error",
+        "kind": "style",
+        "name": "background-image",
+        "reason": "property not allowed",
+        "path": "div"
+      },
+      {
+        "severity": "error",
+        "kind": "element",
+        "name": "svg",
+        "reason": "element not allowed; removed with its content",
+        "path": ""
+      },
+      {
+        "severity": "error",
+        "kind": "element",
+        "name": "form",
+        "reason": "element not allowed; removed with its content",
+        "path": ""
+      }
+    ]
+  }
+}
