@@ -215,3 +215,21 @@ test('review findings: pinned html inside compositions, prototype-named attribut
   assert.equal(linkUrl('https://user:pass@example.test/'), undefined);
   assert.equal(linkUrl('https://example.test/@handle'), 'https://example.test/@handle');
 });
+
+test('describe parity: the engine prints the bundle\'s html text and removed count, top level and composed, in every system', async () => {
+  const { describe } = await import('./describe.ts');
+  const systems = ['core', 'ledger', 'atelier'];
+  for (const name of ['accepted', 'rejected', 'warned']) {
+    const doc = JSON.parse(readFileSync(`src/engine/__fixtures__/html-${name}.kage.json`, 'utf8'));
+    const golden = JSON.parse(readFileSync(`src/engine/__fixtures__/golden-html-${name}.json`, 'utf8'));
+    const composed = { ...doc, id: doc.id + '-composed', root: 'instance', blocks: { instance: { type: 'composition', props: { name: 'notes' } } }, compositions: { notes: { inputs: {}, root: doc.root, blocks: doc.blocks } } };
+    assert.deepEqual(systems.map((s) => describe(doc, s)), golden.describe, name);
+    assert.deepEqual(systems.map((s) => describe(composed, s)), golden.describeComposed, name + ' composed');
+    for (const text of [...golden.describe, ...golden.describeComposed]) assert.match(text, /\[core\/html@1\.0\.0\] label="Pasted notes" text="/, name);
+  }
+  const g = (n: string) => JSON.parse(readFileSync(`src/engine/__fixtures__/golden-html-${n}.json`, 'utf8'));
+  assert.match(g('accepted').describe[1], /text="Ledger shows the short form\."$/m, 'the ledger override is described');
+  assert.match(g('accepted').describe[0], /text="Summary Version 2 ships/);
+  assert.match(g('rejected').describe[0], /removed=\d+/);
+  assert.doesNotMatch(g('warned').describe[0], /removed=/);
+});

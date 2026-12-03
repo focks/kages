@@ -68,5 +68,8 @@ w("golden-boundary-composition", ["core", "ledger", "atelier"].map(system => ({ 
 // the bundle's sanitizer builds, so Node and the oracle cannot drift apart.
 for (const name of ["accepted", "rejected", "warned"]) {
   const doc = JSON.parse(fs.readFileSync(`src/engine/__fixtures__/html-${name}.kage.json`, "utf8"));
-  w("golden-html-" + name, { validation: ["core", "ledger", "atelier"].map(system => K.validate(doc, system)), tree: K.sanitizeHtml(doc.blocks.body.props.markup) });
+  // describe() runs the same html block top level and inside a composition, in every system.
+  const composed = { ...doc, id: doc.id + "-composed", root: "instance", blocks: { instance: { type: "composition", props: { name: "notes" } } }, compositions: { notes: { inputs: {}, root: doc.root, blocks: doc.blocks } } };
+  const systems = ["core", "ledger", "atelier"];
+  w("golden-html-" + name, { validation: systems.map(system => K.validate(doc, system)), tree: K.sanitizeHtml(doc.blocks.body.props.markup), describe: systems.map(system => K.describe(doc, system)), describeComposed: systems.map(system => K.describe(composed, system)) });
 }

@@ -287,5 +287,15 @@
         "path": ""
       }
     ]
-  }
+  },
+  "describe": [
+    "Kage \"Hostile paste\" · system core@1.25.0 · 3 blocks\nstate {}\n- page [core/page@1.0.0]\n  children:\n    - intro [core/section@1.1.0] title=\"Hostile paste\"\n    - body [core/html@1.0.0] label=\"Pasted notes\" text=\"Hi x overlay\" removed=11",
+    "Kage \"Hostile paste\" · system ledger@2.22.0 · 3 blocks\nstate {}\n- page [core/page@1.0.0]\n  children:\n    - intro [core/section@1.1.0] title=\"Hostile paste\"\n    - body [core/html@1.0.0] label=\"Pasted notes\" text=\"Hi x overlay\" removed=11",
+    "Kage \"Hostile paste\" · system atelier@1.21.0 · 3 blocks\nstate {}\n- page [core/page@1.0.0]\n  children:\n    - intro [core/section@1.1.0] title=\"Hostile paste\"\n    - body [core/html@1.0.0] label=\"Pasted notes\" text=\"Hi x overlay\" removed=11"
+  ],
+  "describeComposed": [
+    "Kage \"Hostile paste\" · system core@1.25.0 · 1 blocks · 4 instances\nstate {}\n- instance [core/composition@1.0.0]\n  - page~/instance%3Anotes [core/page@1.0.0]\n    children:\n      - intro~/instance%3Anotes [core/section@1.1.0] title=\"Hostile paste\"\n      - body~/instance%3Anotes [core/html@1.0.0] label=\"Pasted notes\" text=\"Hi x overlay\" removed=11",
+    "Kage \"Hostile paste\" · system ledger@2.22.0 · 1 blocks · 4 instances\nstate {}\n- instance [core/composition@1.0.0]\n  - page~/instance%3Anotes [core/page@1.0.0]\n    children:\n      - intro~/instance%3Anotes [core/section@1.1.0] title=\"Hostile paste\"\n      - body~/instance%3Anotes [core/html@1.0.0] label=\"Pasted notes\" text=\"Hi x overlay\" removed=11",
+    "Kage \"Hostile paste\" · system atelier@1.21.0 · 1 blocks · 4 instances\nstate {}\n- instance [core/composition@1.0.0]\n  - page~/instance%3Anotes [core/page@1.0.0]\n    children:\n      - intro~/instance%3Anotes [core/section@1.1.0] title=\"Hostile paste\"\n      - body~/instance%3Anotes [core/html@1.0.0] label=\"Pasted notes\" text=\"Hi x overlay\" removed=11"
+  ]
 }

@@ -4580,6 +4580,17 @@ function htmlText(nodes) {
   walk(nodes, 0);
   return parts.join("").replace(/\s+/g, " ").trim();
 }
+/** describe()'s facts for an html block: its sanitized text (first 200
+ * characters) and how many hostile items were removed. Shared so the engine
+ * and the bundle's describe() print exactly the same line. */
+function htmlDescribeFacts(markup) {
+  if (typeof markup !== "string") return [];
+  const clean = sanitizeHtml(markup);
+  const facts = ["text=" + JSON.stringify(htmlText(clean.nodes).slice(0, 200))];
+  const removed = clean.removed.filter((r) => r.severity === "error").length;
+  if (removed) facts.push("removed=" + removed);
+  return facts;
+}
 const HTML_INLINE_TEXT = htmlSet("a strong b em i u s del ins mark small sub sup code kbd samp var abbr cite q dfn time span wbr");
 
 // ---------------------------------------------------------------------------
@@ -4642,6 +4653,16 @@ function htmlFindings(doc) {
     var sys = systemOf(doc, override), count = Object.keys(doc.blocks || {}).length;
     var expanded = expandDocument(doc, makeCtx(doc, sys, state || doc.state || {}, initLocals(doc, sys)), evaluate, getPath, function (d) { return makeCtx(d, sys, state || doc.state || {}, initLocals(d, sys)); });
     var text = baseDescribe(expanded, override, state);
+    // The reference describe knows no html role; append the same facts the
+    // engine prints. Markup is literal (gated above), so it is props.markup,
+    // overridden by props.x[<system>].markup, exactly what makeCtx evaluates.
+    text = text.split("\n").map(function (line) {
+      var m = /^\s*- (.+?) \[([^\]]+)\]/.exec(line);
+      if (!m || !isHtmlRef(m[2]) || !Object.prototype.hasOwnProperty.call(expanded.blocks, m[1])) return line;
+      var p = expanded.blocks[m[1]].props || {}, x = p.x && p.x[sys];
+      var facts = htmlDescribeFacts(x && Object.prototype.hasOwnProperty.call(x, "markup") ? x.markup : p.markup);
+      return facts.length ? line + " " + facts.join(" ") : line;
+    }).join("\n");
     var instances = Object.keys(expanded.blocks).length;
     return text.replace(" · " + instances + " blocks\n", " · " + count + " blocks" + (instances !== count ? " · " + instances + " instances" : "") + "\n");
   };

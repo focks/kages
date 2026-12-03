@@ -666,6 +666,17 @@ export function htmlText(nodes) {
   walk(nodes, 0);
   return parts.join("").replace(/\s+/g, " ").trim();
 }
+/** describe()'s facts for an html block: its sanitized text (first 200
+ * characters) and how many hostile items were removed. Shared so the engine
+ * and the bundle's describe() print exactly the same line. */
+export function htmlDescribeFacts(markup) {
+  if (typeof markup !== "string") return [];
+  const clean = sanitizeHtml(markup);
+  const facts = ["text=" + JSON.stringify(htmlText(clean.nodes).slice(0, 200))];
+  const removed = clean.removed.filter((r) => r.severity === "error").length;
+  if (removed) facts.push("removed=" + removed);
+  return facts;
+}
 const HTML_INLINE_TEXT = htmlSet("a strong b em i u s del ins mark small sub sup code kbd samp var abbr cite q dfn time span wbr");
 
 // ---------------------------------------------------------------------------

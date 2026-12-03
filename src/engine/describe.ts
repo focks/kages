@@ -7,7 +7,7 @@ import { resolve } from "./resolve.ts";
 import { evaluate, clone, merge, walkExpr } from "./expr.ts";
 import { initLocals, makeCtx, systemOf, materialize } from "./runtime-core.ts";
 import type { KageDoc, Block, Json } from "./types.ts";
-import { htmlLiteralFindings, htmlRefusalLine, sanitizeHtml, htmlText } from "./html.js";
+import { htmlLiteralFindings, htmlRefusalLine, htmlDescribeFacts } from "./html.js";
 
 type Any = any;
 
@@ -62,12 +62,7 @@ export function describe(doc: KageDoc, override?: string, stateOverride?: Record
     if (out.items) facts.push("items=" + out.items.map((i: Any) => i.id).join("|"));
     if (out.options) facts.push("options=" + out.options.map((o: Any) => o.value).join("|"));
     // An html block shows its sanitized text, never its markup.
-    if (r.contract?.implements.includes("kages/html@1") && typeof out.markup === "string") {
-      const clean = sanitizeHtml(out.markup);
-      facts.push("text=" + JSON.stringify(htmlText(clean.nodes).slice(0, 200)));
-      const removed = clean.removed.filter((x: Any) => x.severity === "error").length;
-      if (removed) facts.push("removed=" + removed);
-    }
+    if (r.contract?.implements.includes("kages/html@1")) facts.push(...htmlDescribeFacts(out.markup));
     lines.push(head + (facts.length ? " " + facts.join(" ") : ""));
     const wr = wiring(b);
     if (wr) lines.push(pad + "    ↳ " + wr);
