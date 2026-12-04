@@ -1,8 +1,8 @@
 # Kages for Codex
 
-Version 0.2.0. The Kages MCP server (`https://getkages.com/api/mcp`) and skills: one authoring guide per design system (`kages-core`, `kages-ledger`, `kages-atelier`), `kages-decision-guide` and `kages-login`.
+Version 0.2.0. The Kages MCP server (`https://getkages.com/api/mcp`). Skills: `kages` (start here: sign-in, systems, authoring rules, catalog and examples), `kages-design`, `kages-visuals`, `kages-page-forms` (report, answer page, research brief, decision guide, field guide, slide deck), `kages-convert` (Markdown, data, documents, webpages) and `kages-review`.
 
-Conversion skills: kages-markdown-to-kage, kages-data-to-kage (CSV/TSV/JSON/spreadsheets), kages-document-to-kage (PDF/DOCX/text) and kages-web-to-kage. Retrieve any recipe through get_authoring_guide with its name.
+Without local files, retrieve any skill through get_authoring_guide with its name (and a path for one of its references).
 
 ## Install
 

@@ -173,23 +173,23 @@ kages mcp                                   # run the stdio server
 kages setup skills --harness claude --harness codex
 ```
 
-`setup skills` installs the same skill packs where each harness loads them
-(`~/.claude/skills/kages-<system>/SKILL.md`, `~/.agents/skills/kages-<system>/SKILL.md`)
+`setup skills` installs the same six skills where each harness loads them
+(`~/.claude/skills/<skill>/`, `~/.agents/skills/<skill>/`)
 and prints the one-liner to register the server (`claude mcp add kages -- kages mcp`).
 Start with `/onboarding`: sign in, then run `kages auth login --url https://getkages.com` (or your own instance's URL) and `kages remote get_setup`. Workspace provisioning is automatic. From the connected agent call `get_setup`, then `get_context`; the latter includes the authoring skill and `get_authoring_guide` retrieves references without relying on prompts.
 
 Signed in (`kages auth login`) the server acts on your cloud workspace; without login cloud creation is blocked. For intentional offline work use `kages mcp --local`. Local publishing has no hosted URL.
 
-Source-conversion skills are installed with the authoring guides:
+Six skills are installed (`kages install`, or the plugins): `kages` (start here: sign-in, design systems, authoring rules, catalog and examples), `kages-design`, `kages-visuals`, `kages-page-forms`, `kages-convert` and `kages-review`. Source conversion is one skill with a reference per source:
 
-| Source | Skill |
+| Source | `kages-convert` reference |
 | --- | --- |
-| Markdown / README | `kages-markdown-to-kage` |
-| CSV / TSV / JSON / spreadsheet | `kages-data-to-kage` |
-| PDF / DOCX / plain-text document | `kages-document-to-kage` |
-| Webpage / HTML export | `kages-web-to-kage` |
+| Markdown / README | `reference/markdown.md` |
+| CSV / TSV / JSON / spreadsheet | `reference/data.md` |
+| PDF / DOCX / plain-text document | `reference/document.md` |
+| Webpage / HTML export | `reference/web.md` |
 
-Retrieve a recipe with `get_authoring_guide` and its `name`. Binary formats need
+Without local files, call `get_authoring_guide` with `name: "kages-convert"` and the reference's `path`. Binary formats need
 an available extraction tool; these workflows preserve source meaning and require
 content reconciliation and visual review before delivery.
 

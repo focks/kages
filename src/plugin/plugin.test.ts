@@ -107,5 +107,5 @@ test("the Codex target follows the portable layout, carries no Claude-only synta
     assert.doesNotMatch(c, /^! kages|CLAUDE_PLUGIN_ROOT|\.claude-plugin/m, p);
     assert.doesNotMatch(p, /hooks|bin\//, "hooks are not portable, so the target ships none");
   }
-  assert.match(files["plugins/kages/skills/kages-login/SKILL.md"], /^! kages auth login$/m, "the Claude copy keeps its shell escape");
+  assert.match(files["plugins/kages/skills/kages/reference/login.md"], /^! kages auth login$/m, "the Claude copy keeps its shell escape");
 });

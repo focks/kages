@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dirname, join, normalize } from "node:path";
 import { readFileSync } from "node:fs";
-import { skillFiles, skillMd } from "./packs.ts";
+import { kagesSkillFiles, skillFiles, skillMd } from "./packs.ts";
 import { filesFor } from "../install/files.ts";
 import { generatePlugins } from "../plugin/generate.ts";
 import { handleMcpMessage } from "../adapters/mcp.ts";
@@ -27,13 +27,13 @@ test("entry skills have a bounded size and all their local links resolve to gene
 });
 
 test("every plugin and local installer includes the references its entry skill links to", () => {
-  for (const target of generatePlugins().targets) for (const system of ["core", "ledger", "atelier"]) {
-    for (const [file, content] of Object.entries(skillFiles(system))) assert.equal(target.files[`skills/kages-${system}/${file}`], content);
+  for (const target of generatePlugins().targets) {
+    for (const [file, content] of Object.entries(kagesSkillFiles({ shellEscape: target.id !== "codex" }))) assert.equal(target.files[`skills/kages/${file}`], content, `${target.id}: ${file}`);
   }
   for (const provider of ["claude", "codex"] as const) {
     const planned = filesFor(provider, "global", { project: "/project", home: "/home/example" }).files;
     const byPath = Object.fromEntries(planned.map(file => [file.path, file.content]));
-    for (const file of planned.filter(file => file.kind === "skill" && /name: kages-(core|ledger|atelier)\n/.test(file.content))) {
+    for (const file of planned.filter(file => file.kind === "skill" && /name: kages\n/.test(file.content))) {
       for (const link of file.content.matchAll(/\]\(([^)]+)\)/g)) assert.ok(Object.hasOwn(byPath, normalize(join(dirname(file.path), link[1]))), `${provider}: ${link[1]}`);
     }
   }

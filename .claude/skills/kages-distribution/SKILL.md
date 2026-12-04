@@ -41,7 +41,7 @@ its current official plugin format is read from its docs** and a validator exist
 
 ## Packs
 - `src/packs/decision-guide.ts` + `decision-guide-examples.ts` + `decision-skill.ts`: the Technical Decision Pack, shipped as
-  the `kages-decision-guide` skill and the `decision_guide_to_kage` operation (no bespoke CLI verb). The intake is the
+  `kages-page-forms/reference/decision-guide.md` and the `decision_guide_to_kage` operation (no bespoke CLI verb). The intake is the
   contract; add a subject as an intake, never as a hand-built page, and add it to `EXAMPLES` so the tests exercise it. The
   skill text feeds both `kages install` and the generated plugins.
 

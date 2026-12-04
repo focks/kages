@@ -12,7 +12,7 @@ import { gitRepo } from "../test-support/git.ts";
 import { fakeHome } from "../test-support/harness.ts";
 import { runCli } from "../test-support/cli.ts";
 import { tmpDir } from "../test-support/tmp.ts";
-import { skillMd } from "../packs/packs.ts";
+import { shippedSkills } from "../packs/shipped-skills.ts";
 
 const hasGit = gitRepo() !== null;
 const ids = (r: { findings: { id: string }[] }) => r.findings.map((f) => f.id).sort();
@@ -138,11 +138,18 @@ test("old node and a stale harness verification date are reported", async () => 
 
 test("an installed skill that matches this version is fine; one that does not is stale", async () => {
   const root = tmpDir(), home = fakeHome().home;
-  mkdirSync(join(home, ".claude/skills/kages-core"), { recursive: true });
-  writeFileSync(join(home, ".claude/skills/kages-core/SKILL.md"), skillMd("core"));
+  const current = shippedSkills()[0].files["SKILL.md"];
+  mkdirSync(join(home, ".claude/skills/kages"), { recursive: true });
+  writeFileSync(join(home, ".claude/skills/kages/SKILL.md"), current);
   assert.deepEqual((await runDoctor({ ...ctxFor(root, null), home })).findings, []);
-  writeFileSync(join(home, ".claude/skills/kages-core/SKILL.md"), skillMd("core") + "\nold");
+  writeFileSync(join(home, ".claude/skills/kages/SKILL.md"), current + "\nold");
   assert.deepEqual(ids(await runDoctor({ ...ctxFor(root, null), home })), ["skills-stale"]);
+  writeFileSync(join(home, ".claude/skills/kages/SKILL.md"), current);
+  mkdirSync(join(home, ".claude/skills/kages-core"), { recursive: true });
+  writeFileSync(join(home, ".claude/skills/kages-core/SKILL.md"), "a skill from before the merge");
+  const merged = (await runDoctor({ ...ctxFor(root, null), home })).findings;
+  assert.deepEqual(merged.map((f) => f.id), ["skills-stale"]);
+  assert.match(merged[0].message, /kages-core skill was merged into kages/);
 });
 
 test("doctorLite is cheap and leaves out the slow and the merely informational", { skip: !hasGit }, async () => {

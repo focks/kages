@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "kages",
   "version": "0.2.0",
-  "description": "Author interactive Kages from an agent: the operation set as MCP tools and an authoring guide per design system.",
+  "description": "Author interactive Kages from an agent: the operation set as MCP tools and the authoring skills.",
   "author": {
     "name": "Kages"
   },
@@ -21,7 +21,7 @@
       "interface": {
         "displayName": "Kages",
         "shortDescription": "Build shareable Kages",
-        "longDescription": "Create versioned, interactive pages by assembling blocks from a design system, validate and preview them, and share a link. Includes an authoring guide for each design system, a decision-guide playbook and a sign-in guide.",
+        "longDescription": "Create versioned, interactive pages by assembling blocks from a design system, validate and preview them, and share a link. Includes six skills: start here, design, visuals, page forms, conversion and visual review.",
         "developerName": "Kages",
         "category": "Productivity",
         "capabilities": [

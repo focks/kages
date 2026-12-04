@@ -22,8 +22,7 @@ guidance after this section builds on them.
 HTML, CSS or script. Use only the blocks and props that `get_catalog` and
 `get_contract` declare. An unknown prop is an error, not a hint. When the user
 hands you markdown, a document or a web page, use the conversion skill
-(`kages-markdown-to-kage`, `kages-document-to-kage`, `kages-web-to-kage`,
-`kages-data-to-kage`). Rebuild the page from real blocks and keep its
+(`kages-convert`, one reference per source type). Rebuild the page from real blocks and keep its
 substance. Do not paste it into one `markdown` block.
 
 **html is an escape hatch, not a format**: the `html` block holds a literal
