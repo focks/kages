@@ -1,19 +1,23 @@
 import { test } from "node:test";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { readSharedDoc } from "./shared-doc.ts";
-import { getStore } from "./store-instance.ts";
+import { mutateStore } from "./store-instance.ts";
+import { dispatch } from "../adapters/operations.ts";
 import { sampleKage } from "../test-support/fixtures.ts";
 import type { Provenance } from "../store/types.ts";
 
-// In-memory stores (no DATABASE_URL/SUPABASE_*), so readSharedDoc takes its local path and the owner's
-// workspace is the cached store the test writes into.
+// The Kage is written through mutateStore, the commit path every real write takes, so this runs against
+// whichever backend the environment selects: in memory locally, Postgres in CI's browser job. Writing into a
+// getStore() instance directly is not enough there: with persistence each call is a fresh, uncommitted load.
 const viewer = (id: string) => ({ author: { principal: `user:${id}`, runtime: { framework: "next", adapter: "rest" } } as Provenance, workspace: `ws-${id}` });
 
 async function privateKage(ownerId: string, id: string) {
-  const owner = viewer(ownerId);
-  const store = await getStore(owner.workspace);
-  assert.ok(store.create("getting-started", sampleKage({ id, title: "Secret draft" }), owner.author).ok);
-  return { owner, uuid: (store.head(id) as { uuid: string }).uuid };
+  // A fresh workspace per run: a persistent database keeps the previous run's Kage under the same id.
+  const owner = viewer(`${ownerId}-${randomUUID()}`);
+  const r = await mutateStore(owner.workspace, store => ({ result: dispatch({ store, author: owner.author }, "create_kage", { repo: "getting-started", doc: sampleKage({ id, title: "Secret draft" }) }) }));
+  assert.ok(r.ok, JSON.stringify(r));
+  return { owner, uuid: (r.data as { version: { uuid: string } }).version.uuid };
 }
 
 test("the owner reads their own private Kage through the share path, as /preview did", async () => {
