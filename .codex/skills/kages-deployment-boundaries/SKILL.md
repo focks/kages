@@ -71,7 +71,7 @@ when the task calls for them.
 Official hosted endpoints may remain defaults. When changing installation,
 onboarding, or plugins, trace `src/distribution.ts`, `src/cli/auth.ts`,
 `src/install/files.ts`, and `src/plugin/generate.ts` for assumptions about
-`app.getkages.com`. Verify existing overrides and document an independent path.
+`getkages.com`. Verify existing overrides and document an independent path.
 Generated plugin files must come from their generator; follow
 [kages-distribution](../../../.claude/skills/kages-distribution/SKILL.md).
 

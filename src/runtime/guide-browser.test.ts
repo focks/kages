@@ -16,7 +16,7 @@ test("field guide supports deep links, history, mobile navigation, rich disclosu
   try {
     let child: string | undefined;
     cdp.on((method, params) => { if (method === "Target.attachedToTarget" && params.targetInfo.type === "iframe") child = params.sessionId; });
-    for (const path of ["/preview/guide-test", "/k/guide-test"]) {
+    for (const path of ["/k/guide-test"]) {
       child = undefined;
       const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
       const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });

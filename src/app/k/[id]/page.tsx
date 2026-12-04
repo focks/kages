@@ -1,10 +1,11 @@
 "use client";
 
-// The shareable published-Kage link: /k/<uuid>. The path is the Kage's opaque
-// uuid (not its name slug), so the link doesn't reveal the identity and isn't
-// guessable. Access is the store's call: get_shared_kage returns the document
-// only if the caller may read it (published link/public, or a repo grant), so a
-// private Kage's link 404s for an outsider. The Kage renders in its OWN design
+// A Kage's one link: /k/<uuid>. The path is the Kage's opaque uuid (not its
+// name slug), so the link doesn't reveal the identity and isn't guessable.
+// Access is the store's call (server/shared-doc): a signed-in owner gets the
+// current draft from their own workspace, as the old /preview did; everyone
+// else gets the published link/public head, so a private Kage's link 404s for
+// an outsider. The Kage renders in its OWN design
 // system — the system is fixed at creation and not swappable here.
 
 import { use, useEffect, useState, useRef } from "react";

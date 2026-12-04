@@ -58,7 +58,7 @@ function StepCard({ step, n, done, onToggle }: { step: Step; n: number; done: bo
 }
 
 export default function OnboardingPage() {
-  const [origin, setOrigin] = useState("https://app.getkages.com");
+  const [origin, setOrigin] = useState("https://getkages.com");
   const [connection, setConnection] = useState<{ready: boolean; mode: string; workspace: string | null} | null>(null);
   const [connectionError, setConnectionError] = useState("");
   async function checkConnection() {

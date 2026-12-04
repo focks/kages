@@ -11,7 +11,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
 import { readConfig, writeConfig, clearSession, type CliConfig, type Session } from "./config.ts";
 
-const DEFAULT_API = process.env.KAGES_API ?? "https://app.getkages.com";
+const DEFAULT_API = process.env.KAGES_API ?? "https://getkages.com";
 const CALLBACK_PORT = 52525;
 const CALLBACK = `http://localhost:${CALLBACK_PORT}`;
 

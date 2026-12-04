@@ -20,7 +20,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "--package=https://app.getkages.com/downloads/ifocksh-kages-0.2.0.tgz",
+        "--package=https://getkages.com/downloads/ifocksh-kages-0.2.0.tgz",
         "kages",
         "mcp"
       ]

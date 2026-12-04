@@ -16,7 +16,8 @@ test("preview chains wheel input; published frames and comment overlays scroll w
   try {
     let child: string | undefined;
     cdp.on((method, params) => { if (method === "Target.attachedToTarget" && params.targetInfo.type === "iframe") child = params.sessionId; });
-    for (const path of ["/preview/scroll-test", "/k/scroll-test"]) {
+    // /preview/<id> now redirects here, so the share page is the one full-page view.
+    for (const path of ["/k/scroll-test"]) {
       child = undefined;
       const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
       const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
@@ -45,11 +46,7 @@ test("preview chains wheel input; published frames and comment overlays scroll w
         await delay(400);
       };
       await wheel();
-      if (path.startsWith("/preview/")) {
-        assert.ok(await evaluate("scrollY") > 100, "wheel over preview must scroll host");
-        assert.equal(await evaluate("scrollY", child), 0, "auto-height frame does not own scrolling");
-        assert.equal(await evaluate("getComputedStyle(document.documentElement).overscrollBehavior", child), "auto");
-      } else {
+      {
         const before = await evaluate("scrollY", child);
         assert.ok(before > 100, "published frame must scroll with wheel");
         assert.equal(await evaluate("scrollY"), 0);

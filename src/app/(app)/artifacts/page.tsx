@@ -158,9 +158,9 @@ function LibraryInner() {
       if (r?.version?.name) open(r.version.name);
     } catch (e) { toast.error(String((e as Error).message)); }
   }
-  // Preview opens the Kage as a full page in a new browser tab (the authored
-  // /preview/<uuid> route, which renders drafts too), not an in-app overlay.
-  function previewCard(card: KageCard) { window.open(`/preview/${card.uuid}`, "_blank", "noopener"); }
+  // Preview opens the Kage's one link, /k/<uuid>, in a new tab: the owner sees the current draft there too,
+  // so the tab they open is the link they would share.
+  function previewCard(card: KageCard) { window.open(`/k/${card.uuid}`, "_blank", "noopener"); }
 
   // --- keyboard --------------------------------------------------------------
   // "/" jumps to search (the convention in every list-heavy tool); arrows move
@@ -298,7 +298,7 @@ function LibraryInner() {
       </main>
 
       <DetailSheet card={current} doc={doc} versions={versions} describe={describe} comments={comments} workspace={workspace}
-        onClose={() => open(null)} onFullscreen={() => current && window.open(`/preview/${current.uuid}`, "_blank", "noopener")}
+        onClose={() => open(null)} onFullscreen={() => current && window.open(`/k/${current.uuid}`, "_blank", "noopener")}
         onClone={cloneKage} onExport={exportJson}
         onChanged={async () => { await refresh(); }} onDeleted={async () => { open(null); await refresh(); }} />
 

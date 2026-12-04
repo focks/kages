@@ -14,7 +14,7 @@ import { loginSkillMd, LOGIN_SKILL_NAME } from "../packs/login-skill.ts";
 import { VERSION } from "../version.ts";
 import { CLI_PACKAGE } from "../distribution.ts";
 
-export const DEFAULT_MCP_URL = "https://app.getkages.com/api/mcp";
+export const DEFAULT_MCP_URL = "https://getkages.com/api/mcp";
 export interface PluginOptions { version?: string; mcpUrl?: string }
 export type Files = Record<string, string>;
 export interface Target { id: string; /** root directory of the target, relative to the repo */ dir: string; files: Files }
@@ -63,7 +63,7 @@ Conversion skills: kages-markdown-to-kage, kages-data-to-kage (CSV/TSV/JSON/spre
 
 ## Install
 
-Complete https://app.getkages.com/onboarding, then run \`kages auth login\`; the plugin's stdio server reuses that session. Verify get_setup from the agent, then get_context and get_authoring_guide.
+Complete https://getkages.com/onboarding, then run \`kages auth login\`; the plugin's stdio server reuses that session. Verify get_setup from the agent, then get_context and get_authoring_guide.
 
 \`\`\`
 /plugin marketplace add focks/kages
@@ -74,7 +74,7 @@ The first time, Claude Code asks you to approve the hook; review it with \`/hook
 
 ## First-time setup
 
-Open https://app.getkages.com/onboarding. Run \`kages auth login\` once; the plugin's stdio server uses that session and refreshes its token. Until then it is anonymous. From the agent call \`get_setup\` to verify its actual workspace, then \`get_context\` for the authoring skill. \`get_authoring_guide\` retrieves references as a tool; MCP prompts need not be supported.
+Open https://getkages.com/onboarding. Run \`kages auth login\` once; the plugin's stdio server uses that session and refreshes its token. Until then it is anonymous. From the agent call \`get_setup\` to verify its actual workspace, then \`get_context\` for the authoring skill. \`get_authoring_guide\` retrieves references as a tool; MCP prompts need not be supported.
 
 ## Access level
 
@@ -100,7 +100,7 @@ function cursorTarget(o: Required<PluginOptions>): Target {
   } });
   files["README.md"] = `# Kages for Cursor
 
-Open https://app.getkages.com/onboarding first: sign in, verify your workspace and authenticate the MCP connection. CLI login does not authenticate the plugin’s HTTP connection. Call get_setup, then get_context and get_authoring_guide.
+Open https://getkages.com/onboarding first: sign in, verify your workspace and authenticate the MCP connection. CLI login does not authenticate the plugin’s HTTP connection. Call get_setup, then get_context and get_authoring_guide.
 
 Version ${o.version}. Skills (one per design system), the Kages MCP server (\`${o.mcpUrl}\`) and the edit hook (needs the \`kages\` CLI on your PATH; silent without it).
 
@@ -138,7 +138,7 @@ Conversion skills: kages-markdown-to-kage, kages-data-to-kage (CSV/TSV/JSON/spre
 
 ## Install
 
-Complete https://app.getkages.com/onboarding. Browser/CLI login does not authenticate this HTTP MCP endpoint; configure its Bearer credential or use signed-in stdio. Verify get_setup from the agent, then get_context and get_authoring_guide.
+Complete https://getkages.com/onboarding. Browser/CLI login does not authenticate this HTTP MCP endpoint; configure its Bearer credential or use signed-in stdio. Verify get_setup from the agent, then get_context and get_authoring_guide.
 
 \`\`\`
 codex plugin marketplace add focks/kages
@@ -148,7 +148,7 @@ Then install **Kages** from the plugin directory in Codex. The repository's \`.a
 
 ## First-time setup
 
-Open https://app.getkages.com/onboarding. Browser login, CLI login and an HTTP MCP credential are separate. The plugin’s HTTP connection is anonymous until its Bearer credential is configured. For managed token refresh use signed-in stdio instead. From the agent call \`get_setup\` to verify its actual workspace, then \`get_context\` for the authoring skill. \`get_authoring_guide\` retrieves references as a tool; MCP prompts need not be supported.
+Open https://getkages.com/onboarding. Browser login, CLI login and an HTTP MCP credential are separate. The plugin’s HTTP connection is anonymous until its Bearer credential is configured. For managed token refresh use signed-in stdio instead. From the agent call \`get_setup\` to verify its actual workspace, then \`get_context\` for the authoring skill. \`get_authoring_guide\` retrieves references as a tool; MCP prompts need not be supported.
 
 ## Access level
 

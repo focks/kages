@@ -31,7 +31,7 @@ including on phones. It opens the updated instructions and links to onboarding;
 it is no longer nested inside “Use this Kage”.
 
 Version 0.1.2 ships its tested CLI tarball at
-https://app.getkages.com/downloads/ifocksh-kages-0.1.2.tgz. The versioned asset and
+https://getkages.com/downloads/ifocksh-kages-0.1.2.tgz. The versioned asset and
 onboarding instructions deploy together. GitHub release assets are not suitable
 for anonymous onboarding while the repository is private; the failed anonymous
 download check caught this before the instructions went live. The npm registry

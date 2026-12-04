@@ -18,7 +18,7 @@ test("embed policy accepts exact origins and rejects CSP or URL ambiguity", () =
 
 test("embed HTML keeps hostile document content inert and grants no host capability", () => {
   const doc = polishExamples()[0]; doc.title = '</script><script>alert("escape")</script>';
-  const result = embedHtml(doc, "example", "https://app.getkages.com", ["https://example.com"], "instance");
+  const result = embedHtml(doc, "example", "https://getkages.com", ["https://example.com"], "instance");
   assert.doesNotMatch(result.html, /<script>alert/);
   assert.match(result.html, /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/);
   assert.match(result.html, /allow="fullscreen"/);

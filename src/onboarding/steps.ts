@@ -6,7 +6,7 @@ export const NPX = CLI_RUN;
 export interface Step { id: string; title: string; optional?: boolean; blurb: string; code?: string; note?: string; href?: string; linkLabel?: string }
 export interface Track { id: string; label: string; steps: Step[] }
 export function onboardingTracks(origin: string): Track[] {
-  const host = cleanOrigin(origin) || 'https://app.getkages.com';
+  const host = cleanOrigin(origin) || 'https://getkages.com';
   return ['cli', 'mcp'].map(track => { const run = track === 'cli' ? 'kages' : NPX; return ({ id: track, label: track === 'cli' ? 'Installed CLI' : 'MCP without install', steps: [
     { id: track+'-account-v2', title: 'Sign in and open your workspace', blurb: 'Sign in to Kages with the account you want your agent to use. Your personal workspace is created automatically; a project is a folder inside it.', href: '/login?next=%2Fonboarding', linkLabel: 'Sign in to Kages', note: 'Browser sign-in and agent sign-in are separate. You do not need to run kages init to create a cloud workspace.' },
     ...(track === 'cli' ? [{ id: 'cli-install-v2', title: 'Install the CLI', blurb: 'Install on the machine running your agent. Authoring skills are installed separately in the next steps.', code: CLI_INSTALL, note: 'Node 18 or newer. Verify with kages --version.' }] : []),

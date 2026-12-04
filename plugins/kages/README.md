@@ -10,7 +10,7 @@ Conversion skills: kages-markdown-to-kage, kages-data-to-kage (CSV/TSV/JSON/spre
 
 ## Install
 
-Complete https://app.getkages.com/onboarding, then run `kages auth login`; the plugin's stdio server reuses that session. Verify get_setup from the agent, then get_context and get_authoring_guide.
+Complete https://getkages.com/onboarding, then run `kages auth login`; the plugin's stdio server reuses that session. Verify get_setup from the agent, then get_context and get_authoring_guide.
 
 ```
 /plugin marketplace add focks/kages
@@ -21,7 +21,7 @@ The first time, Claude Code asks you to approve the hook; review it with `/hooks
 
 ## First-time setup
 
-Open https://app.getkages.com/onboarding. Run `kages auth login` once; the plugin's stdio server uses that session and refreshes its token. Until then it is anonymous. From the agent call `get_setup` to verify its actual workspace, then `get_context` for the authoring skill. `get_authoring_guide` retrieves references as a tool; MCP prompts need not be supported.
+Open https://getkages.com/onboarding. Run `kages auth login` once; the plugin's stdio server uses that session and refreshes its token. Until then it is anonymous. From the agent call `get_setup` to verify its actual workspace, then `get_context` for the authoring skill. `get_authoring_guide` retrieves references as a tool; MCP prompts need not be supported.
 
 ## Access level
 

@@ -38,7 +38,7 @@ kages --version`}</Code></div>
 
         <h2 className="mt-10 font-display text-[22px] font-[650] tracking-[-0.01em]">Sign in and verify your workspace</h2>
         <p className="mt-3 text-muted-foreground">Follow the <Link href="/onboarding" className="text-wire underline">setup guide</Link>. Sign in to the same account in your browser and the agent’s terminal. Your cloud workspace is provisioned automatically; kages init is for local setup.</p>
-        <div className="mt-5"><Code>{`kages auth login --url https://app.getkages.com
+        <div className="mt-5"><Code>{`kages auth login --url https://getkages.com
 kages remote get_setup`}</Code></div>
         <h2 className="mt-10 font-display text-[22px] font-[650] tracking-[-0.01em]">Connect your agent</h2>
         <p className="mt-3 text-muted-foreground">

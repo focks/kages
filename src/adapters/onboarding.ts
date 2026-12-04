@@ -23,7 +23,7 @@ export function setupInfo(c: OpContext) {
       'Choose a project (repo). create_project organizes it; create_kage creates the artifact. Workspace provisioning is automatic after cloud authentication.',
       'Read relevant references with get_authoring_guide, validate, create, inspect, then publish only if requested.',
     ] : [
-      'On the machine running your agent: ' + CLI_RUN + ' auth login --url ' + (c.connection?.origin ?? 'https://app.getkages.com'),
+      'On the machine running your agent: ' + CLI_RUN + ' auth login --url ' + (c.connection?.origin ?? 'https://getkages.com'),
       'Complete sign-in in the browser. Your personal cloud workspace is provisioned on first authenticated access; do not create a local workspace as a substitute.',
       'Use the signed-in stdio connection: ' + CLI_RUN + ' mcp. HTTP MCP requires its own Bearer credential; browser cookies and CLI login do not attach that header.',
       'Call get_setup again and verify mode:cloud, ready:true and the expected workspace. For intentional offline work, start kages mcp --local.',
