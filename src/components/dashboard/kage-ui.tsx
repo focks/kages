@@ -1,4 +1,4 @@
-import { Archive, CircleCheck, CircleDashed, CircleX, Eye, ShieldCheck, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Archive, CircleCheck, CircleDashed, CircleX, Eye, Globe, Link2, Lock, ShieldCheck, TriangleAlert, Users, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,28 @@ export function StateBadge({ state }: { state: string }) {
     <Badge variant="secondary" className={cn("pl-1.5 capitalize", s.cls)}>
       <s.icon aria-hidden />
       {state}
+    </Badge>
+  );
+}
+
+// Who can open a Kage, in the Share control's words. This is what the Library
+// shows instead of the lifecycle: archived is the one state worth a badge of its
+// own, since an archived Kage is away rather than private.
+const ACCESS: Record<string, { label: string; cls: string; icon: LucideIcon }> = {
+  private: { label: "Private", cls: "border-dashed border-input bg-transparent text-muted-foreground", icon: Lock },
+  workspace: { label: "Workspace", cls: "border-transparent bg-wire-soft text-wire", icon: Users },
+  link: { label: "Link", cls: "border-transparent bg-success-soft text-success", icon: Link2 },
+  public: { label: "Public", cls: "border-transparent bg-success-soft text-success", icon: Globe },
+  archived: { label: "Archived", cls: "border-transparent bg-muted text-muted-foreground", icon: Archive },
+};
+
+export function AccessBadge({ state, visibility }: { state: string; visibility: string }) {
+  const key = state === "archived" ? "archived" : state === "published" ? visibility : "private";
+  const a = ACCESS[key] ?? ACCESS.private;
+  return (
+    <Badge variant="secondary" className={cn("pl-1.5", a.cls)}>
+      <a.icon aria-hidden />
+      {a.label}
     </Badge>
   );
 }

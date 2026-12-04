@@ -11,11 +11,11 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Folder, LayoutGrid, List, Plus, Search, Share2, SlidersHorizontal, Upload, X } from "lucide-react";
+import { Folder, LayoutGrid, List, Plus, Search, SlidersHorizontal, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { KageRow, KageTile } from "@/components/dashboard/library/kage-tile";
 import { FacetRail } from "@/components/dashboard/library/facet-rail";
-import { ProjectShareSheet } from "@/components/dashboard/library/project-share-sheet";
+import { ShareSheet } from "@/components/dashboard/share-menu";
 import { NewKageSheet } from "@/components/dashboard/library/new-kage-sheet";
 import { DetailSheet, type VersionMeta } from "@/components/dashboard/library/detail-sheet";
 import { useComments } from "@/components/dashboard/comments/use-comments";
@@ -52,7 +52,8 @@ function LibraryInner() {
   const [describe, setDescribe] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
-  const [shareOpen, setShareOpen] = useState(false);
+  // Which Kage the Share control is open for; the tile and the detail sheet both set it.
+  const [shareName, setShareName] = useState<string | null>(null);
   const comments = useComments(openName);
   const [text, setText] = useState(query.q);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -120,12 +121,11 @@ function LibraryInner() {
   const all = cards ?? [];
   const resolvedScope = resolveScope(query.scope, all);
   const visible = useMemo(() => sortCards(filterCards(all, query, pins, openName ?? undefined), query.sort), [all, query, pins, openName]);
-  const totalInProject = useMemo(() => all.filter((c) => c.repo === query.repo && c.state !== "archived").length, [all, query.repo]);
-  const listedInProject = useMemo(() => all.filter((c) => c.repo === query.repo && c.state === "published" && (c.visibility === "link" || c.visibility === "public")).length, [all, query.repo]);
   const groups = useMemo(() => groupCards(visible, query.group), [visible, query.group]);
   const facets = useMemo(() => facetCounts(all, query, pins, openName ?? undefined), [all, query, pins, openName]);
   const chips = activeChips(query);
   const current = all.find((c) => c.name === openName) ?? null;
+  const shareCard = all.find((c) => c.name === shareName) ?? null;
 
   // --- actions ---------------------------------------------------------------
   // Creating a project persists it (via create_project) so it stays in the sidebar even empty,
@@ -151,10 +151,10 @@ function LibraryInner() {
     try { await op("create_kage", { doc: JSON.parse(await file.text()), repo }); toast.success(`Imported ${file.name} into ${repo}`); await refresh(); }
     catch (e) { toast.error(`Import failed: ${(e as Error).message}`); }
   }
-  async function cloneKage(name: string) {
+  async function duplicateKage(name: string) {
     try {
       const r = await op<{ version?: { name: string } }>("clone_kage", { name });
-      toast.success("Cloned"); await refresh();
+      toast.success("Duplicated as a private copy"); await refresh();
       if (r?.version?.name) open(r.version.name);
     } catch (e) { toast.error(String((e as Error).message)); }
   }
@@ -189,7 +189,7 @@ function LibraryInner() {
   const empty = cards !== null && cards.length === 0;
 
   const renderCard = (c: KageCard) => {
-    const p = { card: c, selected: c.name === openName, pinned: pins.has(c.name), onOpen: open, onPin: togglePin, onPreview: previewCard };
+    const p = { card: c, selected: c.name === openName, pinned: pins.has(c.name), onOpen: open, onPin: togglePin, onPreview: previewCard, onShare: (card: KageCard) => setShareName(card.name) };
     return query.view === "list" ? <KageRow key={c.name} {...p} /> : <KageTile key={c.name} {...p} />;
   };
 
@@ -232,7 +232,6 @@ function LibraryInner() {
             <SelectTrigger className="w-44" aria-label="Grouping"><SelectValue>{GROUP_LABEL[query.group]}</SelectValue></SelectTrigger>
             <SelectContent>{(Object.keys(GROUP_LABEL) as Group[]).map((g) => <SelectItem key={g} value={g}>{GROUP_LABEL[g]}</SelectItem>)}</SelectContent>
           </Select>
-          {query.repo && <Button variant="outline" onClick={() => setShareOpen(true)}><Share2 />Share project</Button>}
           <div role="group" aria-label="View" className="flex rounded-md border border-input">
             <Button size="icon" variant={query.view === "grid" ? "secondary" : "ghost"} aria-pressed={query.view === "grid"} aria-label="Grid view" className="rounded-r-none" onClick={() => setQuery({ view: "grid" })}><LayoutGrid /></Button>
             <Button size="icon" variant={query.view === "list" ? "secondary" : "ghost"} aria-pressed={query.view === "list"} aria-label="List view" className="rounded-l-none" onClick={() => setQuery({ view: "list" })}><List /></Button>
@@ -299,10 +298,10 @@ function LibraryInner() {
 
       <DetailSheet card={current} doc={doc} versions={versions} describe={describe} comments={comments} workspace={workspace}
         onClose={() => open(null)} onFullscreen={() => current && window.open(`/k/${current.uuid}`, "_blank", "noopener")}
-        onClone={cloneKage} onExport={exportJson}
+        onShare={() => current && setShareName(current.name)} onDuplicate={duplicateKage} onExport={exportJson}
         onChanged={async () => { await refresh(); }} onDeleted={async () => { open(null); await refresh(); }} />
 
-      {query.repo && <ProjectShareSheet open={shareOpen} onOpenChange={setShareOpen} repo={query.repo} listed={listedInProject} total={totalInProject} onChanged={() => void refresh()} />}
+      <ShareSheet card={shareCard} open={!!shareCard} onOpenChange={(o) => { if (!o) setShareName(null); }} onChanged={refresh} />
       <NewKageSheet open={newOpen} onOpenChange={setNewOpen} repo={query.repo || "kages"} onCreated={async (name) => { await refresh(); const next = serializeQuery(query); next.set("id", name); go(next, true); }} />
 
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>

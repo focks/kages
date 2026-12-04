@@ -1,11 +1,13 @@
 "use client";
-// Public viewing stays anonymous. Saving a copy uses the ordinary create API,
-// so destination workspace permissions and quotas remain authoritative.
+// Public viewing stays anonymous. Duplicate is the page's one copy verb (it used
+// to be split between "Use this Kage" and "Make a copy"); it uses the ordinary
+// create API, so destination workspace permissions and quotas remain
+// authoritative. Embed code is not offered here: it lives in the owner's Share
+// control, next to the policy that decides where it may run.
 import { kageMarkdown } from "@/export/markdown";
 import { useState } from "react";
 import type { KageDoc, Json } from "@/engine/types";
 import { Button } from "@/components/ui/button";
-import { publishedEmbedOrigins } from "@/store/embed-policy";
 import { docWithSharedView, shareKeys, viewHash } from "@/runtime/shared-view";
 import { ShareFeedback } from "./share-feedback";
 import { DataSessionNotice } from "./data-session-notice";
@@ -15,7 +17,7 @@ export function PublishedActions({ doc, uuid, readerState, onPresent }: { doc: K
   const [markdownFallback, setMarkdownFallback] = useState<string | null>(null);
   const [copyingMarkdown, setCopyingMarkdown] = useState(false);
   const [login, setLogin] = useState(false);
-  const origins = publishedEmbedOrigins(doc.meta);
+  const [dupMessage, setDupMessage] = useState("");
   async function copyView() {
     const url = new URL(location.href);
     url.hash = viewHash(doc, readerState?.() ?? docWithSharedView(doc, url.hash).state ?? {}, url.hash);
@@ -38,7 +40,7 @@ export function PublishedActions({ doc, uuid, readerState, onPresent }: { doc: K
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function copy() {
-    setBusy(true); setMessage(""); setLogin(false);
+    setBusy(true); setDupMessage(""); setLogin(false);
     // Source workspace design IDs are not portable permissions. The copy uses
     // the destination's default design; the download retains the original pin.
     const { resolved: _resolved, design: _design, ...content } = doc;
@@ -50,23 +52,23 @@ export function PublishedActions({ doc, uuid, readerState, onPresent }: { doc: K
     try {
       const response = await fetch("/api/create_kage", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ doc: { ...content, id, title: (doc.title || "Kage") + " copy" } }) });
       const result = await response.json();
-      if (response.status === 401) { setLogin(true); setMessage("Sign in to save a copy to your workspace. Viewing and downloading do not require sign-in."); return; }
+      if (response.status === 401) { setLogin(true); setDupMessage("Sign in to save a copy to your workspace. Viewing and downloading do not require sign-in."); return; }
       if (!response.ok) throw new Error(result?.error?.msg || "Could not create a copy.");
       location.assign("/artifacts?id=" + encodeURIComponent(id));
-    } catch (e) { setMessage((e as Error).message); } finally { setBusy(false); }
+    } catch (e) { setDupMessage((e as Error).message); } finally { setBusy(false); }
   }
-  return <details className="relative shrink-0">
-    <summary className="cursor-pointer rounded-md border border-input px-2 py-1 text-xs">Use this Kage</summary>
+  return <div className="relative flex shrink-0 items-start gap-2">
+    <button className="rounded-md border border-input px-2 py-1 text-xs" disabled={busy} onClick={() => void copy()}>{busy ? "Duplicating…" : "Duplicate"}</button>
+    <details className="relative">
+    <summary className="cursor-pointer rounded-md border border-input px-2 py-1 text-xs">More</summary>
     <div className="absolute right-0 top-full z-30 mt-2 max-h-[80svh] w-72 space-y-3 overflow-auto rounded-xl border bg-popover p-4 text-popover-foreground shadow-md">
-      <p className="text-xs text-muted-foreground">Explore freely. A copy is an independent draft in your workspace and uses your workspace’s design.</p>
+      <p className="text-xs text-muted-foreground">Explore freely. Duplicate saves a private copy to your workspace, using your workspace’s design.</p>
       <div className="flex flex-col items-stretch gap-2">
         {onPresent && <Button variant="outline" size="sm" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); onPresent(); }}>Presentation mode</Button>}
-        <Button variant="outline" size="sm" disabled={busy} onClick={() => void copy()}>Make a copy</Button>
         <Button variant="outline" size="sm" disabled={copyingMarkdown} onClick={() => void copyMarkdown()}>{copyingMarkdown ? "Copying Markdown…" : "Copy as Markdown"}</Button>
         <Button variant="outline" size="sm" onClick={download}>Download Kage JSON</Button>
         <a className="rounded-md border border-input px-3 py-2 text-center text-sm" href={`/k/${encodeURIComponent(uuid)}?print=1`} target="_blank" rel="noopener noreferrer">Print / save PDF</a>
         <button className="rounded-md border border-input px-3 py-2 text-sm" onClick={() => void copyView()}>Copy link to this view</button>
-        {origins.length > 0 && <button className="rounded-md border border-input px-3 py-2 text-sm" onClick={() => { const code = `<iframe src="${location.origin}/embed/${encodeURIComponent(uuid)}" title="Kage artifact" allow="fullscreen" width="100%" height="720" loading="lazy" referrerpolicy="no-referrer"></iframe>`; navigator.clipboard.writeText(code).then(() => setMessage("Embed code copied. Allowed websites: " + origins.join(", ")), () => setMessage("Clipboard access is unavailable.")); }}>Copy embed code</button>}
       </div>
       <p className="text-xs text-muted-foreground">Markdown copies text and data from the current view, including all table rows and expandable content.</p>
       <ShareFeedback uuid={uuid} doc={doc} inline />
@@ -74,7 +76,11 @@ export function PublishedActions({ doc, uuid, readerState, onPresent }: { doc: K
       <a href="/" className="block text-xs text-muted-foreground">Made with Kages</a>
       {markdownFallback !== null && <label className="block text-xs">Markdown to copy<textarea readOnly value={markdownFallback} onFocus={event => event.currentTarget.select()} className="mt-2 h-40 w-full rounded-md border border-input p-2 font-mono text-xs" /></label>}
       {message && <p role="status" className="text-xs">{message}</p>}
-      {login && <a className="text-sm text-wire underline" href={`/login?next=${encodeURIComponent(`/k/${uuid}`)}`}>Sign in</a>}
     </div>
-  </details>;
+    </details>
+    {dupMessage && <div className="absolute right-0 top-full z-30 mt-2 w-72 space-y-2 rounded-xl border bg-popover p-3 text-xs text-popover-foreground shadow-md">
+      <p role="status">{dupMessage}</p>
+      {login && <a className="text-sm text-wire underline" href={`/login?next=${encodeURIComponent(`/k/${uuid}`)}`}>Sign in</a>}
+    </div>}
+  </div>;
 }
