@@ -24,8 +24,9 @@ test("embed HTML keeps hostile document content inert and grants no host capabil
   assert.match(result.html, /allow="fullscreen"/);
   assert.match(result.html, /Host capabilities are not enabled/);
   // The outer snippet must delegate too; the independent embed host never uses
-  // SandboxedKage, and one missing level denies native fullscreen.
-  assert.match(readFileSync(new URL('../components/dashboard/published-actions.tsx', import.meta.url), 'utf8'), /allow="fullscreen"/);
+  // SandboxedKage, and one missing level denies native fullscreen. The copyable
+  // snippet lives in the owner's Share control (Embed tab).
+  assert.match(readFileSync(new URL('../components/dashboard/share-menu.tsx', import.meta.url), 'utf8'), /allow="fullscreen"/);
   assert.match(result.csp, /frame-ancestors 'self' https:\/\/example.com$/);
   assert.match(result.csp, /sha256-/); assert.match(result.csp, /sha384-/);
 });
