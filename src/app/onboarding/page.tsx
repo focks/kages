@@ -126,8 +126,8 @@ export default function OnboardingPage() {
 
         {allDone && (
           <div className="mt-8 flex flex-col items-center gap-3 rounded-xl border border-primary/40 bg-primary-soft/30 p-6 text-center">
-            <p className="font-display text-[17px] font-[620]">Checklist reviewed. Confirm the agent’s get_setup result and first Kage in your Library.</p>
-            <Button render={<Link href="/artifacts" />} nativeButton={false}>Go to the app</Button>
+            <p className="font-display text-[17px] font-[620]">Checklist reviewed. Confirm the agent’s get_setup result and first Kage on your Kages page.</p>
+            <Button render={<Link href="/" />} nativeButton={false}>Go to the app</Button>
           </div>
         )}
       </div>

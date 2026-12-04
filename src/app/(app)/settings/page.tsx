@@ -1,10 +1,13 @@
 "use client";
 
-// Settings: account + workspace. With auth on, you can rename your workspace
-// (stored in Supabase user metadata, so no backend change) and sign out. With
-// auth off (local/dev) there's no account — the shared "acme" workspace is shown
-// read-only. Website embedding (which sites may frame a shared Kage) lives here
-// too, independent of sign-in, so the Share control only hands out the code.
+// Settings: account, workspace, website embedding and Designs. With auth on, you
+// can rename your workspace (stored in Supabase user metadata, so no backend
+// change) and sign out. With auth off (local/dev) there's no account — the shared
+// "acme" workspace is shown read-only. Website embedding (which sites may frame a
+// shared Kage) lives here too, independent of sign-in, so the Share control only
+// hands out the code. Designs live here rather than in the sidebar: style is
+// something you set up once, not a place you visit (/designs 308s to #designs).
+// Each part is a sibling section, so more can be added without restructuring.
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -12,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmbedSettings } from "@/components/dashboard/embed-settings";
+import { DesignsSection } from "./designs-section";
 
 const authEnabled = !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -53,7 +57,7 @@ export default function SettingsPage() {
     <div className="mx-auto w-full max-w-2xl space-y-6 p-6">
       <div>
         <h1 className="font-display text-[22px] leading-7 font-[650] tracking-[-0.01em]">Settings</h1>
-        <p className="text-sm text-muted-foreground">Your account, workspace and website embedding.</p>
+        <p className="text-sm text-muted-foreground">Your account, workspace, website embedding and designs.</p>
       </div>
 
       {!authEnabled ? (
@@ -84,6 +88,7 @@ export default function SettingsPage() {
       )}
 
       <EmbedSettings />
+      <DesignsSection />
     </div>
   );
 }
