@@ -28,6 +28,8 @@ export function ProjectLink({ repo, onChanged }: { repo: string; onChanged?: () 
   }, [repo]);
 
   async function turnOn(all: boolean) {
+    // Sharing every Kage widens many audiences at once from a per-Kage control, so it asks first.
+    if (all && !window.confirm(`Share every live Kage in “${repo}” with “Anyone with the link”? Invalid ones are skipped.`)) return;
     setBusy(true);
     try {
       const r = await op<{ uuid: string; path: string; published: string[]; skipped: Array<{ name: string }> }>("share_repo", { repo, ...(all ? { publish_all: true } : {}) });

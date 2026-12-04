@@ -38,6 +38,9 @@ export function levelPlan(
   if (from === target) return { steps: [] };
   const name = card.name;
   if (target === "private") return { steps: [{ op: "unpublish_kage", params: { name } }] };
+  // The store lets publish lift a Kage straight out of the archive; sharing must
+  // not double as un-archiving, so that stays an explicit Restore.
+  if (card.state === "archived") return { steps: [], blocked: "Restore this Kage from the archive before sharing it." };
   if (from !== "private") return { steps: [{ op: "share_kage", params: { name, visibility: target } }] };
   if (!card.validation.ok) {
     const n = card.validation.errors;

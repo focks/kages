@@ -43,12 +43,16 @@ function CopyField({ label, value }: { label: string; value: string }) {
 
 function Access({ card, onChanged }: { card: KageCard; onChanged: () => void | Promise<void> }) {
   const [busy, setBusy] = useState(false);
+  // Why a choice was refused, shown inline (a toast alone is easy to miss and not announced with the radio).
+  const [note, setNote] = useState("");
   const level = currentLevel(card);
+  const archived = card.state === "archived";
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/k/${card.uuid}` : "";
 
   async function choose(target: Level) {
     const plan = levelPlan(card, target);
-    if (plan.blocked) { toast.error(plan.blocked); return; }
+    setNote(plan.blocked ?? "");
+    if (plan.blocked) return;
     if (!plan.steps.length) return;
     setBusy(true);
     try { await run(plan.steps); toast.success(`Now ${levelLabel(target)}`); await onChanged(); }
@@ -66,7 +70,8 @@ function Access({ card, onChanged }: { card: KageCard; onChanged: () => void | P
 
   return (
     <div className="space-y-4">
-      <fieldset disabled={busy} className="space-y-1">
+      {archived && <p role="status" className="rounded-md bg-muted px-3 py-2 text-sm">This Kage is archived. Restore it from the Library to share it.</p>}
+      <fieldset disabled={busy || archived} className="space-y-1">
         <legend className="mb-2 text-sm font-medium">Who can open it</legend>
         {LEVELS.map((l) => (
           <div key={l.value} className={cn("rounded-md border border-transparent", level === l.value && "border-primary bg-primary-soft")}>
@@ -79,16 +84,17 @@ function Access({ card, onChanged }: { card: KageCard; onChanged: () => void | P
             </label>
             {l.value === "public" && level === "public" && (
               <label className="flex cursor-pointer items-start gap-2 px-3 pb-2 pl-9 text-sm">
-                <input type="checkbox" checked={!!card.gallery} onChange={(e) => void list(e.target.checked)} className="mt-1 accent-[var(--primary)]" />
+                <input type="checkbox" checked={!!card.gallery} onChange={(e) => void list(e.target.checked)} aria-describedby="gallery-hint" className="mt-1 accent-[var(--primary)]" />
                 <span className="flex flex-col">
                   <span>List in gallery</span>
-                  <span className="text-xs text-muted-foreground">Discoverable at /gallery; signed-in readers can upvote.</span>
+                  <span id="gallery-hint" className="text-xs text-muted-foreground">Discoverable at /gallery; signed-in readers can upvote.</span>
                 </span>
               </label>
             )}
           </div>
         ))}
       </fieldset>
+      {note && <p role="status" className="text-sm text-danger">{note}</p>}
       {isLinkable(level) ? (
         <div className="space-y-1.5">
           <p className="text-sm font-medium">Link</p>

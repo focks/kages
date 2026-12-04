@@ -49,6 +49,13 @@ test("an invalid draft is refused before any write, naming the error count", () 
   assert.equal(levelPlan({ name: "k", state: "published", visibility: "link", validation: bad }, "public").blocked, undefined);
 });
 
+test("an archived Kage is never shared straight out of the archive", () => {
+  // The store allows archived -> published, so without this one click would un-archive AND expose it.
+  const plan = levelPlan({ name: "k", state: "archived", visibility: "private", validation: ok }, "public");
+  assert.deepEqual(plan.steps, []);
+  assert.match(plan.blocked ?? "", /Restore/);
+});
+
 test("the gallery box exists only at Public", () => {
   for (const level of ["private", "workspace", "link"] as const) {
     assert.equal(galleryPlan({ name: "k", level, version: 3 }, true), null);
