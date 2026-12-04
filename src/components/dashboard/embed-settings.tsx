@@ -5,8 +5,9 @@
 // control and this policy lives here, so sharing has one place and site policy
 // another. The policy is still stored per Kage (set_embed_policy, no store
 // change): saving writes a new version, and because a new version starts
-// Private, a Kage that was shared is re-published at the same level so changing
-// its allowed sites never silently un-shares it.
+// Private and unlisted, a Kage that was shared is re-published at the same level
+// (and re-listed if it was in the gallery) so changing its allowed sites never
+// silently un-shares it.
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -47,7 +48,10 @@ export function EmbedSettings() {
     setBusy(true);
     try {
       await op("set_embed_policy", { name, origins: text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean), baseVersion: card.version });
-      if (level !== "private") await op("publish_kage", { name, visibility: level });
+      // A new version is unlisted by the store; publish_to_gallery re-publishes at
+      // Public AND re-lists, so a listed Kage keeps its listing through a policy edit.
+      if (card.gallery) await op("publish_to_gallery", { name, baseVersion: card.version + 1 });
+      else if (level !== "private") await op("publish_kage", { name, visibility: level });
       toast.success(level === "private" ? "Saved. It applies once you share this Kage." : `Saved; still shared as “${levelLabel(level)}”.`);
       setCards((prev) => prev && prev.map((c) => (c.name === name ? { ...c, version: c.version + 1 } : c)));
     } catch (e) { toast.error(String((e as Error).message)); } finally { setBusy(false); }
@@ -70,7 +74,7 @@ export function EmbedSettings() {
       <label className="block space-y-1.5 text-sm text-muted-foreground">Allowed website origins
         <textarea className="block w-full rounded-md border border-input bg-background p-2 font-mono text-xs text-foreground" rows={3} value={text} disabled={!card || busy} onChange={(e) => setText(e.target.value)} />
       </label>
-      <Button size="sm" variant="outline" disabled={!card || busy} onClick={() => void save()}>Save embed policy</Button>
+      <Button size="sm" variant="outline" className="self-start" disabled={!card || busy} onClick={() => void save()}>Save embed policy</Button>
     </Card>
   );
 }

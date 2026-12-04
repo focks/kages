@@ -14,7 +14,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AccessBadge, KageFrame, StateBadge, SystemChip, ValidationStatus, op, relTime, type KageCard } from "@/components/dashboard/kage-ui";
+import { AccessBadge, KageFrame, SystemChip, ValidationStatus, op, relTime, type KageCard } from "@/components/dashboard/kage-ui";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { DesignSelect, useDesigns } from "@/components/dashboard/designs/design-select";
@@ -218,7 +218,7 @@ export function DetailSheet({ card, doc, versions, describe, comments, workspace
                         <div className="text-sm">{v.change.summary} <span className="text-xs text-muted-foreground">· {v.change.ops} ops · {v.change.blocksTouched.length} blocks</span></div>
                         <div className="truncate font-mono text-xs text-muted-foreground">{v.author.principal}{v.author.runtime?.framework ? ` · ${v.author.runtime.framework}` : ""} · {v.digest.slice(0, 19)}…</div>
                       </div>
-                      <div className="flex items-center gap-2"><StateBadge state={v.state} /><span className="text-xs text-muted-foreground">{relTime(v.createdAt)}</span></div>
+                      <div className="flex items-center gap-2">{v.state === "published" && <span className="text-xs text-success">Shared</span>}<span className="text-xs text-muted-foreground">{relTime(v.createdAt)}</span></div>
                     </div>
                   ))}
                 </div>

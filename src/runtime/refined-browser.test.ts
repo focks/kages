@@ -29,7 +29,7 @@ test('refined mobile viewer leads with data, restores controls and exposes impor
  await ev("[...document.querySelectorAll('summary')].find(x=>x.textContent.includes('Are you an agent?')).click()",sessionId);
  assert.ok(await ev("[...document.querySelectorAll('a')].some(x=>x.getAttribute('href')==='/onboarding'&&x.checkVisibility())",sessionId));
  await ev("[...document.querySelectorAll('button')].find(x=>x.textContent==='Close agent instructions').click()",sessionId);
- await ev("[...document.querySelectorAll('summary')].find(x=>x.textContent==='Use this Kage').click()",sessionId);
+ await ev("[...document.querySelectorAll('summary')].find(x=>x.textContent==='More').click()",sessionId);
  // Clipboard interception checks the real UI export after a reader imports data.
  await ev("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copiedMarkdown=text}}})",sessionId);
  assert.deepEqual(await ev("[...document.querySelectorAll('button,a')].filter(x=>['Copy as Markdown','Download Kage JSON','Print / save PDF'].includes(x.textContent)).map(x=>x.textContent)",sessionId),['Copy as Markdown','Download Kage JSON','Print / save PDF']);
