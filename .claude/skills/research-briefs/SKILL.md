@@ -6,9 +6,8 @@ description: "Author a long, evidence-backed page (research brief, explainer, re
 # Research briefs
 
 A brief earns trust by letting the reader check it. The blocks below make that cheap; the
-order and the rules make it honest. The complete example is `research-brief` in
-`contentExamples()` (`src/packs/examples.ts`).
-For a chaptered handbook with a responsive rail and searchable evidence, read `field-guides` and use the `artifact-field-guide` starter.
+order and the rules make it honest.
+For a chaptered handbook with a responsive rail and searchable evidence, read `field-guides`.
 For a page that ends in a calculator and a recommendation, use `decision-guide` instead.
 
 ## Shape (top to bottom)
@@ -61,7 +60,7 @@ Colour is decoration: never rely on it, and never put a secret in an example.
 
 Hold one type pairing and one reading width; use rules and space instead of a box around every
 section (`nested-sections`); keep tables to ≤ 5 columns; give lists real structure (`list`,
-`timeline`, `stepper`) rather than paragraphs; keep paragraphs under about five lines. Systems own
+`timeline`) rather than paragraphs; keep paragraphs under about five lines. Systems own
 fonts and tokens, so do not try to add them: pick the system that fits (Atelier for editorial,
 Ledger for dense tables).
 

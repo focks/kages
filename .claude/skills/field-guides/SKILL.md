@@ -6,8 +6,7 @@ description: "Chaptered research guides and handbooks: responsive navigation, ho
 # Field guides
 
 Use `guide` as the root for a chaptered handbook. Use `toc` for one continuous
-page and `tab-panel` for a small set of alternatives. The complete starter is
-`artifact-field-guide` in `src/packs/guide-examples.ts`.
+page and `tab-panel` for a small set of alternatives.
 
 - Declare `chapters: [{id,label}]` (up to 40 unique lowercase slugs). Initialize
   `state.chapter` to the first id, bind guide `value` to it, and handle

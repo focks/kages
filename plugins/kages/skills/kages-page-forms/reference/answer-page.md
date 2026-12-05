@@ -1,7 +1,5 @@
 # Answer pages
 
-Example: [review-brief](../../kages/reference/examples/review-brief.kage.json).
-
 When someone asks a question — "should we isolate users?", "which queue do we
 pick?" — the page that answers it is its own form, distinct from a report. The
 reader came for a verdict, not a tour. (Form adapted from Archify's explainers;

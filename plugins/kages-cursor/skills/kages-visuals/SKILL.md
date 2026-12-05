@@ -5,177 +5,198 @@ description: Pick and draw the right figure in a Kage (diagram, boundary diagram
 
 # Kages visuals
 
-A diagram earns its place when the *shape* carries meaning a list cannot:
-branches, boundaries, cycles, who-calls-whom. If the content is a plain
-sequence or a ranking, use `list`, `stepper`, `timeline` or a chart instead.
-(Discipline adapted from Archify — github.com/tt-a1i/archify — re-grounded in
-Kages blocks; palette and interaction rules are in `kages-design/reference/art-direction.md`.)
+A diagram earns its place when its *shape* answers the reader's question:
+where a request goes, what owns what, which state comes next. If a sentence or
+a table says it faster, write that instead. The method below is Archify's
+(github.com/tt-a1i/archify) applied to Kage blocks. Its rules are restated
+here as rules; nothing on this page asks you to copy an existing Kage.
 
-Read `kages-visuals/reference/diagramming.md` first for what to draw and the layout mechanics (sizing, grid, labels, captions, centring).
+Read `kages-visuals/reference/diagramming.md` for block mechanics (canvas sizing, grids, port
+fractions, label placement) once you have chosen the block here.
 
-## Pick the block from the subject
+## 1. Choose the diagram type from the question
 
-| Subject | Block |
-| --- | --- |
-| Components and services with automatic placement | `diagram`; `group` per layer/boundary |
-| Authored system boundaries, rich cards, nested endpoints | `boundary-diagram`; explicit zones/cards and routed edges |
-| A process with gates and branches | `diagram`; the happy path is the longest chain, branches hang off it |
-| States and transitions, retries, terminal states | `diagram`; terminal nodes get their own palette |
-| Call order between parties | `stepper` beside a `diagram` (pattern below) |
-| Where data or money moves | `diagram` with edge labels naming the payload |
-| Timestamped events | `timeline` |
-| Quantities, durations, comparisons | a chart block — never rectangles in a `scene` |
-| Custom geometry (floor plan, annotated figure) | `scene`, token colors only |
+Write the reader's question in one line first, for example "why does opening
+one Kage load the whole workspace?". The question picks the type; the type
+picks the block.
 
-Never draw a table of fields as a diagram (`table` does it better), and never
-fake a chart with shapes: chart blocks carry the accessible data table for free.
+| The question | Type | Kage block |
+| --- | --- | --- |
+| What is it made of, and what talks to what? | architecture | `boundary-diagram` when deployment or trust boundaries carry the point; `diagram` for up to about 12 components without boundaries |
+| What happens, in which order, with which gates? | workflow | `diagram`, happy path as one chain, branches hanging off it |
+| Who calls whom, and what comes back? | sequence | `boundary-diagram` with one lane per party, or a numbered `table` (step, from, to, message) for more than four parties |
+| Where does the data or money go? | data flow | `diagram` with every edge labelled by its payload; `boundary-diagram` when the stores sit inside different zones |
+| Which state is it in, and what moves it on? | lifecycle | `diagram`, main path first, terminal states with their own palette, a real edge back for each retry |
+| Which tables, columns and keys? | ERD | `boundary-diagram` with one `header:true` card per table (recipe in `kages-visuals/reference/diagramming.md`) |
+| What contains what? | tree | `diagram` with `layout:"tree"` |
+| When did things happen? | timeline | `timeline` |
+| Where did the time go? | waterfall | `bar-chart` of durations; never rectangles in a `scene` |
+| A geometric figure (floor plan, annotated part) | scene | `scene`, token colours only |
+
+Never draw a list of fields as boxes or fake a chart with shapes: `table` and
+the chart blocks carry an accessible data table for free.
+
+## 2. Trace every node to evidence
+
+For a diagram of a real system, the source is the authority. Before drawing:
+
+- Name each node after a thing you can point at: a table, a route, a function,
+  a queue. Keep `file:line` for each one and cite them beside the figure (in the
+  caption, the prose or a `code` block).
+- Derive each arrow from a call site, a query or a config entry: who initiates,
+  who receives, what crosses. A responsibility ("maintains tasks") does not
+  prove a read or a write.
+- Keep the conditions that change the answer (only for the owner, on a cache
+  miss) on the arrow or node they apply to.
+- Do not invent topology to balance a picture, and say what you left out in the
+  caption. Illustrative numbers are labelled illustrative; missing personal
+  facts are asked for, not made up.
+
+## 3. Compose: one direction, branches beside their owner
+
+- **The main path reads left to right.** Put the reader's main journey on one
+  row in reading order; neighbours on the path sit next to each other. Use top
+  to bottom only for a hierarchy or layered stack, never because a stack was
+  easier to author. In `diagram`, do not set `layout:"vertical"` for a flow; let
+  `auto` go across, and if it cannot fit (see the limits below) split the flow
+  or draw it as a `boundary-diagram`.
+- **Branches and stores sit beside the node that owns them**, directly above or
+  below it, so the edge is one straight line. Keep all branches of one row on
+  the same side.
+- **Returns run through an empty corridor** on the side of the path with no
+  branches, instead of crossing them.
+- **Comparisons share one frame.** Before and after go in one figure as two
+  rows on the same grid, or as two figures of the same size and direction, so
+  the reader can point at the step that changed.
+- **Zones mean something real.** Draw a zone only for an actual boundary
+  (a process, a machine, a network, a trust or persistence boundary) or for a
+  lane (one party in a sequence, or today against target). Name it.
+  Members sit in one compact cluster and non-members stay outside it. In
+  `diagram`, `group` is a small label on the card, not a drawn boundary; use
+  `boundary-diagram` zones when the boundary is the point.
+- **Split rather than shrink.** Over about 12 nodes, or when the main path
+  doubles back, use one overview plus one figure per area.
+
+## 4. Labels fit or they move
+
+Labels are data. Never let the renderer cut one; shorten the wording, move the
+detail to a card line or the caption, or give the label more room.
+
+| Block | Text | Limit |
+| --- | --- | --- |
+| `diagram` 1.6 | node `label` | 22 characters a line, two lines; longer is cut |
+| `diagram` 1.6 | node `detail` | one mono line, about 34 characters |
+| `diagram` 1.6 | edge `label` | 20 characters a line, two lines; drawn only where a clear spot exists, otherwise it is left to the connection table |
+| `boundary-diagram` 1.2 | card title | about 10 canvas units a character: `width ≥ 40 + 10 × characters` |
+| `boundary-diagram` 1.2 | mono line | about 8.5 units a character: `(width − 40) / 8.5` characters |
+| `boundary-diagram` 1.2 | edge label | clear gap between the two cards `≥ 8.5 × characters + 20` units |
+
+- **Edge labels name the action or payload** ("writes record", "one row,
+  18 KB"), in three words or so. Leave an edge unlabelled only when both ends
+  already say it.
+- **Node labels name the thing, not the sentence.** "kage_versions", not
+  "Each version row stores the full signed document". The sentence goes in the
+  caption.
+
+**Direction limits of `diagram` 1.6.** A flow goes left to right only when every
+rank fits its container: about 260px per rank (330px with a `detail` line).
+A `wide` page column holds four ranks; half of a `split`, a `reading` page or
+any container under 500px holds two, and anything narrower stacks. A flow of
+five or more steps that must read across goes in a `boundary-diagram`, which
+you size yourself.
+
+## 5. One accent, one caption
+
+- **One accent colour for the point.** Leave most cards and every plain edge
+  without a palette, and give a palette to the one thing the figure is about:
+  the step that got slower, the column that grows, the gate that fails. A
+  second palette needs a second meaning and a key that names both.
+- **Use the same palette for the same meaning** across every figure and section
+  on the page.
+- **The caption states the takeaway**, not the title: "Every signed-in read
+  loads the whole workspace to answer for one Kage", not "Read path". `label`
+  is the accessible name; the caption is what the reader should conclude.
+
+## Steppers are controls, not pictures
+
+`stepper` is an interactive current-step control: one step is current and
+every other step renders muted, and it is clickable only with
+`interactive:true`. Use it only when the reader moves through steps and
+something else on the page changes with the current step. Never use it to show
+a static plan, an order of work or a pipeline; that is a numbered `table`, a
+`list`, a `timeline` or a left-to-right `diagram`.
+
+When a page does walk through a flow, wire the stepper and the diagram both
+ways through one state key: the stepper's `value` and the diagram's `selected`
+bind to the same state, and each one's event sets it. Drive a per-step detail
+block from the same key (`visible` on `$eq`). A stepper that changes text while
+the picture sits still has no reason to exist.
 
 ## Importing Mermaid
 
 Do not hand-copy a fenced Mermaid flowchart: run `kages from-mermaid <file>`
-(operation `mermaid_to_diagram`). It compiles `graph`/`flowchart TD|LR` —
-labelled edges, chains, `&` fans, `subgraph` → `group` — into one **static**
-`diagram` block, lists every drop as a note (shapes, styles, `click`), and
-rejects whole anything it cannot preserve: other diagram kinds, unknown lines.
-A rejection means keep the original as a `code` block and say why. After an
-import, add palettes by role and a caption takeaway, and climb the
-`kages-visuals/reference/interaction-levels.md` ladder only if the selection will drive something.
-
-## Sketching with Archify first
-
-When the user has Archify installed (the `archify` skill, https://github.com/tt-a1i/archify),
-you may use it to explore a system before you build the Kage. It traces a
-codebase or a rough description into a layout-checked architecture, workflow,
-sequence or ERD sketch, and is a quick way to settle the nodes, edges and
-groups. Then build the Kage from that structure: a `diagram`, `boundary-diagram`
-or `scene` block with the same nodes and edges, or a Mermaid flowchart run
-through `kages from-mermaid`. Archify writes standalone HTML, and a Kage renders
-only declared blocks. Never paste, embed or link Archify's HTML as the Kage's
-picture, and keep its claims to what the repository shows (see the honesty
-rules below).
-
-## Flows and cards in `diagram` 1.6
-
-A pipeline or other DAG reads left to right when every rank fits the
-container, and top to bottom by rank when it does not; branches sit side by
-side in their rank. Give each node an optional `detail`: one short mono line
-(a command, protocol or file) under its label, the way Archify's cards carry
-a sub-line. The accent stripe appears only on a node with a `palette`, so set
-one only where the colour means something, such as the step that failed.
-Documents pinned to 1.5.0 keep the old two-column renderer until a new
-version is saved.
-
-## Density and label rules for `diagram`
-
-- **Let auto layout place nodes.** It layers DAGs by edges and goes vertical on
-  narrow containers. For this auto-layout block, explicit `x`/`y` retains an older renderer. For
-  authored boundaries and heterogeneous cards use `boundary-diagram` instead.
-  Shape auto-layout pictures through edge structure,
-  `group` and the `layout` prop (`horizontal`, `vertical`, `tree`, `swimlane`,
-  `sequence`), not coordinates.
-- **Color by role, not decoration.** Give nodes and edges a `palette`
-  (`ocean`/`mint`/`violet`/`amber`/`rose`) per *role*, reuse the same palette in
-  the section that discusses that role, and name each `group` — grouped,
-  palette-coded nodes are most of what makes a diagram read at a glance.
-- **Static is the default.** Most diagrams are read, not operated: put the
-  takeaway in the `caption` and stop. Add `interactive:true` only when the
-  selection drives another block, and `explore:true` only for big or grouped
-  graphs — the ladder, and the lint rules that enforce it, live in
-  `kages-visuals/reference/interaction-levels.md`.
-- **One dominant direction.** The main journey is one chain of edges; side
-  concerns branch off rather than weaving through it.
-- **Edge labels name the action or payload** ("signs", "snapshot JSON"), three
-  words or fewer. A label that repeats both node names says nothing; minor
-  edges go unlabelled.
-- **6–12 nodes per diagram.** Over that, split: one overview plus per-area
-  diagrams in `tabs` or an `accordion`. Several small diagrams beat a giant map.
-- **A legend when palettes mean something**: a short `badge` row above the
-  diagram, same wording as the prose.
+(operation `mermaid_to_diagram`). It compiles `graph`/`flowchart TD|LR`
+(labelled edges, chains, `&` fans, `subgraph` → `group`) into one static
+`diagram` block, lists every drop as a note, and rejects whole anything it
+cannot preserve. A rejection means keep the original as a `code` block and say
+why. After an import, apply steps 3 to 5: direction, one accent, a takeaway
+caption.
 
 ## Authored boundaries: `boundary-diagram`
 
-Choose this static form when placement carries meaning: asymmetric deployment
-zones, cards with code and prose, stacked rows or table cells, and connections
-to a particular child. Use `diagram` when graph structure should place nodes.
-Use `scene` for geometry that is not a system of cards and connections.
+Choose this static form when placement carries meaning: deployment zones, cards
+with code and prose, table cards with columns, lanes, and connections to a
+particular child.
 
-Read the installed `boundary-diagram` contract. Set canvas `width`/`height`,
-`zones` and `cards` with globally unique `id`, `x`, `y`, `width`, `height`.
-Children use parent-relative coordinates; card text uses literal `title`,
-`subtitle`, `lines:[{text,y,font:"mono"|"sans",x?,emphasis?:"accent"}]` and `rules:[y]`.
-All positions use canvas units; dimensions must fit the parent. Zone `label`
-is monospace; author uppercase words explicitly to preserve case in identifiers.
-
+Set canvas `width`/`height`, `zones` and `cards` with globally unique `id`,
+`x`, `y`, `width`, `height`. Children use parent-relative coordinates; card
+text uses literal `title`, `subtitle`, `lines:[{text,y,font:"mono"|"sans",x?,emphasis?:"accent",align?:"end"}]`
+and `rules:[y]`. Zone `label` is monospace; write uppercase words explicitly.
 Edges name a card or child through `from`/`to`, plus `fromSide`/`toSide`
-(`left`, `right`, `top`, `bottom`). Ports are fractions along a side, default .5.
-Use canvas-coordinate `via:[[x,y]]` for orthogonal elbows, and `labelX`/`labelY`
-for literal monospace edge labels. Choose `style:solid|dashed|dotted`,
-`arrows:none|end|both` and semantic `palette:ocean|amber` for request/write
-connections. Dashed or dotted child outlines identify planned components.
-Without a workspace design, the technical theme supplies checked light/dark
-tokens. A pinned workspace design supplies its own colours. No document colours.
-Use per-line `emphasis:"accent"` explicitly; line position never implies emphasis.
-Unknown nested keys, orphan label positions and zero-length route segments fail
-validation. A drawing needs at least one zone or card, with at most 2000
-rectangles total. Sibling and non-nested cards/cells cannot overlap; zones are
-exempt. Put cell text in the cell, not in parent lines behind its rectangle.
-Screenshot findings report rejected drawings, text extending outside a card or
-canvas, and text hidden by later opaque rectangles.
-
-The complete neutral example ships as
-`reference/examples/system-boundary-example.kage.json` in the full example
-library; its source is `docs/examples/boundary-diagram.kage.json`. The installed
-contract schema describes line, rectangle, child and edge properties.
-On a phone the focusable figure scrolls internally at its authored size, keeping
-text readable and the page fixed. Inspect both ends of the scroll region;
-no card may truncate its text. Keyboard focus and arrow scrolling must work.
-This is authored geometry, not the older `diagram` coordinate renderer.
+(`left`, `right`, `top`, `bottom`). Ports are fractions along a side, default
+.5. Use canvas-coordinate `via:[[x,y]]` for orthogonal elbows and
+`labelX`/`labelY` for literal edge labels. Choose `style:solid|dashed|dotted`
+(dashed for optional or asynchronous) and `arrows:none|end|both`. Colour comes
+from `palette` and the system's tokens only. Unknown nested keys, orphan label
+positions, zero-length route segments and overlapping sibling cards fail
+validation. On a phone the figure scrolls inside itself at its authored size,
+so check both ends of the scroll region.
 
 ## Rules for `scene`
 
-- Token colors only — that is what survives dark mode and workspace designs.
-- Every meaningful shape gets a `label`; decorative ones don't.
-- Text must still read at 390 px width; if it only reads at 1200 px it fails
-  on a phone.
-- Reach for `scene` only when the content is genuinely geometric; if it is
-  nodes and edges, `diagram` is the block.
+- Token colours only; that is what survives dark mode and workspace designs.
+- Every meaningful shape gets a `label`; decorative ones do not.
+- Text must still read at 390px. If it only reads at 1200px it fails on a phone.
+- If the content is nodes and edges, use `diagram` or `boundary-diagram`.
 
-## Steps beside the picture
+## Diagram review
 
-When a page *walks through* a flow (not for every diagram), pair an
-interactive `stepper` with the diagram it describes — and wire it *both ways
-through one state key*: the stepper's
-`value` and the diagram's `selected` both bind to the same state, and each
-one's event sets it. Walking the steps highlights the node; clicking a node
-moves the steps. Drive a per-step detail block from the same key (`visible` on
-`$eq`). A stepper that only changes text while the picture sits still is the
-single most common way this pattern goes flat.
+Render before you hand off: `kages screenshot <file> --width 390,1200` (add
+`--dark`), open the images, and answer each question from the image alone.
 
-Give every chart near a diagram its context props too: `takeaway` (the
-sentence the reader should leave with), `source`, `updatedAt`, and a
-`colorDomain` listing category labels in one fixed order so colors stay stable
-across every chart on the page.
+1. **The question.** Can a cold reader answer the one-line question from the
+   figure? Follow the arrows from the start: who initiates, what crosses, what
+   comes back.
+2. **Evidence.** Does every node and arrow match a cited source? Is anything
+   drawn that the source does not show?
+3. **Direction.** Does the main path read left to right in one pass, with
+   branches beside their owner and no `layout:"vertical"` on a flow?
+4. **Labels.** Is every label whole: no cut node label, no edge label missing
+   from the drawing, no card text leaving its card, no text the screenshot
+   reports as too small at 390px?
+5. **Zones.** Does every zone name a real boundary or lane, with every member
+   inside it and every non-member outside?
+6. **Accent.** Is the palette on the point alone, with the same meaning across
+   the page?
+7. **Caption.** Does the caption state the takeaway, and name what was left
+   out?
+8. **Controls.** Is every `stepper` interactive and wired to something that
+   changes? Is every `interactive` or `explore` graph's selection read by
+   another block?
 
-## The gate: render before you hand off
-
-1. Validate/lint to zero errors (`kages validate`, or the findings on save).
-2. `kages screenshot <file> --width 390,1200 --dark -o shots/` — read the
-   findings **and look at the images**: overlapping labels, clipped nodes, a
-   diagram forcing sideways scroll at 390 px.
-3. Repair and re-render, **at most two rounds**. If round two still fails,
-   simplify — fewer nodes, shorter labels, a split — rather than nudging a
-   third time.
-
-Never claim visual quality you did not render. "Findings-clean" means the
-checks passed; "looks right" requires having looked.
-
-## Diagrams of real systems stay honest
-
-- Trace the code first. Every node and edge corresponds to something you can
-  point at — cite `file:line` in the prose or a `code` block beside the figure.
-- Do not invent topology to balance a picture. State omissions in the caption.
-- Illustrative numbers are labelled illustrative on the page; missing personal
-  facts are asked for, not made up.
+Repair and re-render at most twice. If the second round still fails, simplify:
+fewer nodes, shorter labels, a split. "Findings-clean" means the checks passed;
+"looks right" requires having looked.
 
 
 ## References in this skill

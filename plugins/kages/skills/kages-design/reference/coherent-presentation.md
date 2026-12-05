@@ -45,10 +45,8 @@ as `baseVersion` to save. The returned `undo` patch can be applied through
 version must be re-reviewed rather than force-applied. The Library exposes the
 same operation with original/proposed and phone-width previews.
 
-Use the complete examples as task recipes: `evidence-workbench` links a cohort
-filter and scenario multiplier to plots, bars, a table and a histogram;
-`signal-field-guide` combines chapters, sources, filtering and a review checklist;
-`systems-classroom` connects graph selection to explanations and a quiz. Reset
+Wire one filter or scenario control to every view it affects (plot, bars,
+table, histogram), and one graph selection to the explanation beside it. Reset
 must clear related ranges, hidden series and selections as well as filters.
 
 `csv-import` previews typed columns before an explicit import event. Imported

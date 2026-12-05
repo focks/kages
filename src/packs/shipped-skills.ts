@@ -80,23 +80,13 @@ function rename(text: string): string {
 const skillMd = (name: string, description: string, text: string) => `---\nname: ${name}\ndescription: ${yamlStr(description)}\n---\n\n${text.trim()}\n`;
 const retitle = (text: string, title: string) => text.replace(/^# .*$/m, `# ${title}`);
 const stripFrontmatter = (md: string) => md.replace(/^---\n[\s\S]*?\n---\n+/, "");
-const exampleLink = (id: string, fromReference: boolean) => `[${id}](${fromReference ? "../../" : "../"}kages/reference/examples/${id}.kage.json)`;
-
-/** The starting document each form names, linked by explicit path into the kages skill's single example set. */
-const FORM_EXAMPLES: Record<string, string[]> = {
-  "report-kages": ["review-brief"],
-  "answer-pages": ["review-brief"],
-  "research-briefs": ["research-brief"],
-  "field-guides": ["signal-field-guide", "artifact-field-guide"],
-  "slide-decks": ["block-presentation", "platform-review-deck"],
-};
 
 const referencesSection = (refs: [string, string][]) => `\n\n## References in this skill\n\nOpen only the one the task needs.\n\n${refs.map(([path, when]) => `- [${path}](${path}): ${when}`).join("\n")}\n`;
 
 const DESCRIPTIONS: Record<Exclude<ShippedName, "kages">, string> = {
   "kages-design": "Decide how a Kage looks and reads: the Kage contract, treatment, type and colour from the system, palettes and data colours, copy and naming. Use before creating or restyling any Kage, once the kages skill is loaded.",
   "kages-visuals": "Pick and draw the right figure in a Kage (diagram, boundary diagram, scene, chart, timeline, stepper) with real labels, layout and the right level of interactivity. Use before adding any diagram, chart or illustration.",
-  "kages-page-forms": "Starting shapes for a whole page: report, answer page, research brief, decision guide, field guide and slide deck, each with its rules and example. Use when deciding what kind of page a Kage should be.",
+  "kages-page-forms": "Starting shapes for a whole page: report, answer page, research brief, decision guide, field guide and slide deck, each with its own rules. Use when deciding what kind of page a Kage should be.",
   "kages-convert": "Turn an existing source into a Kage without losing content: Markdown, CSV/JSON/spreadsheets, PDF/DOCX/text or a webpage. Use when the user supplies a file, export or URL to convert.",
   "kages-review": "Render a Kage to PNG with kages screenshot or render_kage and act on its checks: failed blocks, sideways scroll, broken images, console errors, tiny chart text. Use before handing off any Kage.",
 };
@@ -134,24 +124,22 @@ function pageForms(): Record<string, string> {
     ["Revisit a handbook by chapter and search it", "Field guide", "field-guides", "reference/field-guide.md"],
     ["Watch it presented one slide at a time", "Slide deck", "slide-decks", "reference/slide-deck.md"],
   ];
-  const examples = (source: string, fromReference: boolean) => (FORM_EXAMPLES[source] ?? []).map((id) => exampleLink(id, fromReference)).join(", ");
-  const table = rows.map(([job, form, source, path]) => `| ${job} | ${form} | [${path}](${path}) | ${examples(source, false) || "built from an intake by decision_guide_to_kage"} |`).join("\n");
+  // No example column: each form's reference carries its rules, and an agent handed a finished document
+  // copies its content and layout instead of following them (owner review of agent-built Kages, 2026-12).
+  const table = rows.map(([job, form, , path]) => `| ${job} | ${form} | [${path}](${path}) |`).join("\n");
   const entry = `# Kages page forms
 
-A form is the starting shape of a whole page: what goes first, where evidence sits, and how alive the page is. Pick the form from the reader's job, read only its reference, start from its example, then author with the \`kages\` skill and check with \`kages-review\`. When unsure, it is a report.
+A form is the starting shape of a whole page: what goes first, where evidence sits, and how alive the page is. Pick the form from the reader's job, read only its reference and follow its rules, then author with the \`kages\` skill and check with \`kages-review\`. When unsure, it is a report.
 
-| The reader wants to | Form | Reference | Example |
-| --- | --- | --- | --- |
+| The reader wants to | Form | Reference |
+| --- | --- | --- |
 ${table}
 
 Make a page only when asked for a page or a write-up; a chat answer, a one-liner or raw command output gets no Kage.
 
-Examples live once, in the \`kages\` skill (linked above). Without local files call get_authoring_guide with path:"reference/examples/<id>.kage.json"; for a reference here call it with name:"kages-page-forms" and its path.
+Without local files, call get_authoring_guide with name:"kages-page-forms" and the reference's path.
 `;
-  const ref = (source: string) => {
-    const lead = FORM_EXAMPLES[source] ? `Example: ${examples(source, true)}.\n\n` : "";
-    return rename(body(source)).replace(/^(# .*\n)\n?/, `$1\n${lead}`);
-  };
+  const ref = (source: string) => rename(body(source));
   return {
     "SKILL.md": skillMd("kages-page-forms", DESCRIPTIONS["kages-page-forms"], entry),
     ...Object.fromEntries(rows.filter(([, , s]) => s !== "decision-guide").map(([, , source, path]) => [path, ref(source)])),
