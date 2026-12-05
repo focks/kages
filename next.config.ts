@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { APP_REDIRECTS } from "./src/app/(app)/redirects.ts";
 
 // Opaque artifact frames fetch only immutable, integrity-pinned public assets.
 const nextConfig: NextConfig = {
@@ -35,17 +36,9 @@ const nextConfig: NextConfig = {
       { source: "/r/:id([A-Za-z0-9-]+)", has: [{ type: "header" as const, key: "accept", value: ".*text/markdown.*" }], destination: "/api/shared-repo/:id/md" },
     ], afterFiles: [], fallback: [] };
   },
-  // The library has been called "Kages" and "Artifacts" in turn; both old paths
-  // keep working (and keep any ?id= deep link) rather than 404.
+  // Old page addresses (the Kages list's former paths, /designs) land on their new place.
   async redirects() {
-    return [
-      { source: "/kages", destination: "/artifacts", permanent: false },
-      { source: "/library", destination: "/artifacts", permanent: false },
-      // The Studio editor is gone; its old links land in the Library, where New Kage lives.
-      { source: "/studio", destination: "/artifacts", permanent: false },
-      // A Kage has one link. /k shows its owner the current draft, so the old owner-only preview is that link.
-      { source: "/preview/:id", destination: "/k/:id", permanent: true },
-    ];
+    return APP_REDIRECTS;
   },
 };
 

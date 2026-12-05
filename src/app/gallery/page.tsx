@@ -42,7 +42,7 @@ export default function Gallery() {
       <nav aria-label="Gallery navigation" className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-5 py-4 sm:px-8">
         <Link href="/landing" className="flex items-center gap-2 font-medium"><span className="grid size-7 place-items-center rounded-md bg-foreground font-mono text-xs text-background" aria-hidden>Kg</span>Kages</Link>
         <span className="text-sm text-muted-foreground">Community gallery</span>
-        <Button className="ml-auto" variant="outline" size="sm" render={<Link href="/artifacts" />} nativeButton={false}>My library <ArrowRight className="size-4" /></Button>
+        <Button className="ml-auto" variant="outline" size="sm" render={<Link href="/" />} nativeButton={false}>My Kages <ArrowRight className="size-4" /></Button>
       </nav>
     </header>
     <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
@@ -52,9 +52,9 @@ export default function Gallery() {
           <h1 className="font-display text-[22px] font-[650] leading-7 tracking-[-0.01em]">Ideas you can explore.</h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">Discover interactive guides, charts and tools. Open a Kage, try it out, and upvote the work you find useful.</p>
         </div>
-        <Button render={<Link href="/artifacts" />} nativeButton={false}><Images className="size-4" /> Share your work</Button>
+        <Button render={<Link href="/" />} nativeButton={false}><Images className="size-4" /> Share your work</Button>
       </div>
-      <p className="mt-4 text-xs leading-5 text-muted-foreground">To add yours, open a Kage in your Library and choose Share → Publish to gallery. Gallery Kages are public. {data && !data.canVote && <Link href="/login?next=%2Fgallery" className="text-wire underline">Sign in to upvote.</Link>}</p>
+      <p className="mt-4 text-xs leading-5 text-muted-foreground">To add yours, open one of your Kages and choose Share → Publish to gallery. Gallery Kages are public. {data && !data.canVote && <Link href="/login?next=%2Fgallery" className="text-wire underline">Sign in to upvote.</Link>}</p>
       <div className="my-7 flex flex-wrap items-end justify-between gap-4">
         <form className="flex w-full max-w-md items-end gap-2" onSubmit={event => { event.preventDefault(); setSearch(query.trim()); setOffset(0); }}>
           <label className="flex-1 text-xs text-muted-foreground">Search gallery<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Guides, charts, tools…" type="search" className="mt-2 h-10 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground" /></label>
@@ -66,7 +66,7 @@ export default function Gallery() {
         </div>
       </div>
       {error && <div role="alert" className="mb-5 rounded-xl border border-destructive bg-card p-4 text-sm"><p>{error}</p><Button variant="outline" size="sm" className="mt-3" onClick={() => setRevision(n => n + 1)}>Try again</Button></div>}
-      {!loading && !error && data?.items.length === 0 && <div className="rounded-xl border border-dashed p-10 text-center"><Images className="mx-auto mb-4 size-6 text-muted-foreground" /><h2 className="font-medium">{search ? 'No matching Kages' : 'The gallery starts with a shared idea.'}</h2><p className="mt-2 text-sm text-muted-foreground">{search ? 'Try a different search or clear your filters.' : 'Publish a Kage from your Library to make it the first one here.'}</p>{search && <Button variant="outline" className="mt-4" onClick={() => { setQuery(''); setSearch(''); setOffset(0); }}>Clear search</Button>}</div>}
+      {!loading && !error && data?.items.length === 0 && <div className="rounded-xl border border-dashed p-10 text-center"><Images className="mx-auto mb-4 size-6 text-muted-foreground" /><h2 className="font-medium">{search ? 'No matching Kages' : 'The gallery starts with a shared idea.'}</h2><p className="mt-2 text-sm text-muted-foreground">{search ? 'Try a different search or clear your filters.' : 'Publish one of your Kages to make it the first one here.'}</p>{search && <Button variant="outline" className="mt-4" onClick={() => { setQuery(''); setSearch(''); setOffset(0); }}>Clear search</Button>}</div>}
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy={loading}>
         {data?.items.map(card => <article key={card.uuid} data-gallery-card={card.uuid} className="group relative flex min-w-0 flex-col rounded-xl border bg-card p-4 transition-colors hover:border-input has-[:focus-visible]:border-ring">
           <KageThumbnail key={card.uuid + ':' + card.version} uuid={card.uuid} version={card.version} gallery />
