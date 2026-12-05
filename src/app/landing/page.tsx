@@ -16,7 +16,9 @@ export const metadata = {
     "Make an artifact in one agent and edit it in any other. Kages is the provider-neutral store where every agent reads and writes the same versioned, signed artifact over MCP and REST.",
 };
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "/";
+// Signed-in visitors never see this page (the apex root is their dashboard), so "open app" means sign in, on
+// this origin. Never an env-configured host: app.* 308s back to the apex root, i.e. to this page again.
+const APP_URL = "/login";
 const GITHUB = "https://github.com/focks/kages";
 
 // Lead with outcomes a visitor can use, instead of implementation counts.
