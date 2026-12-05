@@ -5,30 +5,22 @@
 //    EXCEPT the public surfaces (/login, /auth/*, /docs/*, /k/* Kage links, /r/* shared projects, /render
 //    which only shows a document it is handed, /api/* which gate themselves). /k is public here because the
 //    store decides who reads which Kage, including the owner of a private one.
-//  • The apex root is the landing page for a signed-out visitor and the dashboard for a signed-in user, so the
-//    session is read before that choice is made.
-// When auth is OFF (no NEXT_PUBLIC Supabase vars, i.e. local/dev) nobody is signed in: no login, the apex root
-// is the landing page and every other host's root is the dashboard.
+//  • `/` is the landing page for everyone (a route, not a middleware choice); the dashboard is /kages. Old
+//    `/?id=` deep links 308 there.
+//  • An OAuth `?code=` that Supabase dropped on the wrong path (its Site URL, when the callback URL is not on
+//    its allow-list) is forwarded to /auth/callback, or the visitor would stay signed out on the landing page.
+// When auth is OFF (no NEXT_PUBLIC Supabase vars, i.e. local/dev) nobody is signed in and nothing is gated.
 //
 // authEnabled is inlined (a plain env check) rather than imported from
 // server/identity, to keep next/headers out of the edge bundle.
 
 import { type NextRequest, NextResponse } from "next/server";
 import { isPublicPath } from "./server/public-path";
-import { legacyHostRedirect, showsLanding } from "./server/host-routing";
+import { authCodeRedirect, homeRedirect, legacyHostRedirect } from "./server/host-routing";
 import { updateSession } from "@/lib/supabase/middleware";
 
 function authEnabled(): boolean {
   return !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-}
-
-function landing(request: NextRequest, response?: NextResponse): NextResponse {
-  const url = request.nextUrl.clone();
-  url.pathname = "/landing";
-  const rewrite = NextResponse.rewrite(url);
-  // Keep any refreshed session cookies the session check set, or the browser would hold stale tokens.
-  response?.cookies.getAll().forEach(cookie => rewrite.cookies.set(cookie));
-  return rewrite;
 }
 
 export async function middleware(request: NextRequest) {
@@ -38,16 +30,21 @@ export async function middleware(request: NextRequest) {
   // 308 keeps the method and body, so an old client's POST to /api/* is replayed on the apex.
   const moved = legacyHostRedirect(host, request.nextUrl);
   if (moved) return NextResponse.redirect(moved, 308);
+  const home = homeRedirect(request.nextUrl);
+  if (home) return NextResponse.redirect(home, 308);
 
-  if (!authEnabled()) return showsLanding(host, path, false) ? landing(request) : NextResponse.next();
+  if (!authEnabled()) return NextResponse.next();
 
   const { response, user } = await updateSession(request);
-  if (showsLanding(host, path, !!user)) return landing(request, response);
+  const callback = authCodeRedirect(request.nextUrl, !!user);
+  if (callback) return NextResponse.redirect(callback);
 
   if (!user && !isPublicPath(path)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.searchParams.set("next", path);
+    // The whole address goes into next, so a /kages?id= deep link opens that Kage after sign-in.
+    url.search = "";
+    url.searchParams.set("next", path + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
   return response;

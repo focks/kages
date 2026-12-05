@@ -3,10 +3,11 @@ import { ArrowRight, Server, Bot, ChartNoAxesCombined, Share2, History, Download
 import { Button } from "@/components/ui/button";
 import { Terminal } from "./terminal";
 import { CLI_INSTALL } from "@/distribution";
+import { authEnabled, getSessionUser } from "@/server/identity";
 
-// The public front door, served at getkages.com (the apex host rewrites `/` to
-// this route — see the middleware). It renders OUTSIDE the (app) group so it has
-// no sidebar chrome. Static but for one copy button (the Terminal client island).
+// The public front door at `/`, for every visitor, signed in or not (the dashboard
+// is /kages). It renders OUTSIDE the (app) group so it has no sidebar chrome. Static
+// but for the session check and one copy button (the Terminal client island).
 // Terminal/monospace aesthetic: big headline + accent, a command block, a dense
 // benefit cards, thin grid-line dividers.
 
@@ -16,9 +17,13 @@ export const metadata = {
     "Make an artifact in one agent and edit it in any other. Kages is the provider-neutral store where every agent reads and writes the same versioned, signed artifact over MCP and REST.",
 };
 
-// Signed-in visitors never see this page (the apex root is their dashboard), so "open app" means sign in, on
-// this origin. Never an env-configured host: app.* 308s back to the apex root, i.e. to this page again.
-const APP_URL = "/login";
+// "Open app" is sign-in on this origin for a visitor and the dashboard for a signed-in user (or anyone, when
+// auth is off). Never an env-configured host: app.* 308s back to the apex root, i.e. to this page again.
+// Decided on the server, so the button never flashes the wrong label.
+async function appLink(): Promise<{ href: string; label: string }> {
+  if (authEnabled() && !(await getSessionUser())) return { href: "/login", label: "open app" };
+  return { href: "/kages", label: "your kages" };
+}
 const GITHUB = "https://github.com/focks/kages";
 
 // Lead with outcomes a visitor can use, instead of implementation counts.
@@ -53,7 +58,8 @@ const SECTIONS: { no: string; eyebrow: string; head: string; accent: string; bod
 
 const mono = "font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground";
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const app = await appLink();
   return (
     <main className="min-h-dvh bg-background text-foreground">
       {/* Nav */}
@@ -67,7 +73,7 @@ export default function LandingPage() {
             <Button render={<a href="/docs" />} nativeButton={false} variant="ghost" size="sm" className="font-mono">docs</Button>
             <Button render={<Link href="/gallery" />} nativeButton={false} variant="ghost" size="sm" className="font-mono">gallery</Button>
             <Button render={<a href={GITHUB} target="_blank" rel="noopener noreferrer" />} nativeButton={false} variant="ghost" size="sm" className="font-mono">GitHub</Button>
-            <Button render={<Link href={APP_URL} />} nativeButton={false} size="sm" className="font-mono">open app</Button>
+            <Button render={<Link href={app.href} />} nativeButton={false} size="sm" className="font-mono">{app.label}</Button>
           </nav>
         </div>
       </header>
@@ -91,7 +97,7 @@ export default function LandingPage() {
             </p>
             <div className="mt-8"><Terminal lines={[CLI_INSTALL, "kages auth login --url https://getkages.com", "claude mcp add kages -- kages mcp"]} /></div>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Button render={<Link href={APP_URL} />} nativeButton={false} size="lg" className="font-mono">open the app <ArrowRight className="size-4" /></Button>
+              <Button render={<Link href={app.href} />} nativeButton={false} size="lg" className="font-mono">{app.label} <ArrowRight className="size-4" /></Button>
               <Button render={<Link href="/gallery" />} nativeButton={false} size="lg" variant="outline" className="font-mono">explore the gallery</Button>
               <Button render={<a href={GITHUB} target="_blank" rel="noopener noreferrer" />} nativeButton={false} size="lg" variant="outline" className="font-mono">star on GitHub</Button>
             </div>
@@ -148,7 +154,7 @@ export default function LandingPage() {
           <div className="flex items-center gap-5">
             <a href="/docs" className="hover:text-foreground">docs</a>
             <a href={GITHUB} target="_blank" rel="noreferrer" className="hover:text-foreground">github</a>
-            <Link href={APP_URL} className="hover:text-foreground">open app</Link>
+            <Link href={app.href} className="hover:text-foreground">{app.label}</Link>
           </div>
         </div>
       </footer>

@@ -22,7 +22,7 @@ try {
  const wait=async(expression: string)=>{for(let i=0;i<120;i++){if(await evaluate(expression))return;await new Promise(r=>setTimeout(r,150));}throw Error('Timeout '+expression);};
  await cdp.send('Page.addScriptToEvaluateOnNewDocument',{source:"window.__thumbnailReads=[];const originalFetch=window.fetch;window.fetch=(url,options)=>{if(String(url)==='/api/get_kage')window.__thumbnailReads.push(JSON.parse(options.body));return originalFetch(url,options);};"},sessionId);
  await cdp.send('Emulation.setDeviceMetricsOverride',{width:1200,height:900,deviceScaleFactor:1,mobile:false},sessionId);
- await cdp.send('Page.navigate',{url:origin+'/artifacts?view=grid&q='+doc.id},sessionId);
+ await cdp.send('Page.navigate',{url:origin+'/kages?view=grid&q='+doc.id},sessionId);
  await wait("!!document.querySelector('[data-kage-thumbnail] iframe')");
  assert.ok(await evaluate("document.querySelector('[data-kage-thumbnail]').inert"));
  assert.ok(await evaluate("window.__thumbnailReads.some(r=>r.uuid && r.version===1)"), 'thumbnail reads an exact immutable revision');
@@ -36,7 +36,7 @@ try {
    const shot=await cdp.send('Page.captureScreenshot',{format:'png'},sessionId);
    writeFileSync(process.env.KAGES_REVIEW_IMAGE,Buffer.from(shot.data,'base64'));
  }
- await cdp.send('Page.navigate',{url:origin+'/artifacts?id='+doc.id},sessionId);
+ await cdp.send('Page.navigate',{url:origin+'/kages?id='+doc.id},sessionId);
  await wait("[...document.querySelectorAll('summary')].some(s=>s.textContent==='Polish presentation')");
  await evaluate("[...document.querySelectorAll('summary')].find(s=>s.textContent==='Polish presentation').click()");
  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Preview changes').click()");

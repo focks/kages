@@ -17,8 +17,8 @@ test("safeNext follows local paths only", () => {
     const r = new URL(safeNext(bad, O));
     assert.equal(r.origin, O, `${String(bad)}: ${why}`);
   }
-  assert.equal(safeNext("@attacker.example/path", O), `${O}/`);
-  assert.equal(safeNext("//attacker.example", O), `${O}/`);
+  assert.equal(safeNext("@attacker.example/path", O), `${O}/kages`);
+  assert.equal(safeNext("//attacker.example", O), `${O}/kages`);
 });
 
 const req = (method: string, headers: Record<string, string> = {}) => ({ method, url: `${O}/api/delete_kage`, headers: { get: (n: string) => headers[n.toLowerCase()] ?? null } });

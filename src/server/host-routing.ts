@@ -1,8 +1,6 @@
-// Kages lives on one origin, getkages.com. These are the two host decisions the edge middleware makes,
+// Kages lives on one origin, getkages.com. These are the routing decisions the edge middleware makes,
 // kept free of next/* imports so node --test can check them.
 
-// The apex (www too, which Vercel normally redirects first). Anchored: a look-alike host must not match.
-const APEX = /^(www\.)?getkages\.com$/;
 // The retired dashboard subdomain. Old links, installed CLIs and plugin configs still point here.
 const LEGACY_APP = /^app\.getkages\.com$/;
 const CANONICAL = "getkages.com";
@@ -20,7 +18,35 @@ export function legacyHostRedirect(host: string, url: URL): string | null {
   return next.toString();
 }
 
-/** The apex root is the landing page for signed-out visitors and the dashboard for signed-in users. */
-export function showsLanding(host: string, path: string, signedIn: boolean): boolean {
-  return path === "/" && !signedIn && APEX.test(host);
+/** The signed-in home. `/` is the landing page for everyone; the Kages list lives here. */
+export const DASHBOARD = "/kages";
+
+/** A local path a redirect may follow (same rule as web-safety's safeNext, without needing an origin). */
+const localPath = (p: string | null): p is string => !!p && p.startsWith("/") && !p.startsWith("//") && !/[\\\u0000-\u001f]/.test(p);
+
+/** Where the OAuth callback sends a fresh session when the sign-in named no destination. */
+export function callbackNext(params: URLSearchParams): string {
+  return params.get("next") || DASHBOARD;
+}
+
+/** The callback URL for an OAuth `code` that landed on the wrong path, or null. Supabase falls back to its Site
+ *  URL (the bare origin) when the requested redirect is not on its allow-list, and appends `?code=`; nothing at `/`
+ *  exchanges it, so the visitor stays signed out. The PKCE verifier cookie is on this origin, so forwarding the code
+ *  to /auth/callback completes the sign-in. /api is skipped: a `code` there is an API parameter, not OAuth. */
+export function authCodeRedirect(url: URL, signedIn: boolean): string | null {
+  const code = url.searchParams.get("code");
+  if (!code || signedIn || /^\/(auth|api)(\/|$)/.test(url.pathname)) return null;
+  const next = url.searchParams.get("next");
+  const to = new URL("/auth/callback", url);
+  to.searchParams.set("code", code);
+  to.searchParams.set("next", localPath(next) ? next : DASHBOARD);
+  return to.toString();
+}
+
+/** Before the split, the Kages list was `/` and opened a Kage with `/?id=`. Those links now belong to /kages. */
+export function homeRedirect(url: URL): string | null {
+  if (url.pathname !== "/" || !url.searchParams.has("id")) return null;
+  const to = new URL(url);
+  to.pathname = DASHBOARD;
+  return to.toString();
 }

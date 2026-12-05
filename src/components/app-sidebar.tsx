@@ -1,7 +1,7 @@
 "use client";
 
 // The persistent left navigation. Three places and nothing else: your Kages
-// (the home page), the public Gallery and Settings (which holds Designs). Docs is
+// (the dashboard, /kages), the public Gallery and Settings (which holds Designs). Docs is
 // a quiet footer link; the OpenAPI document is reachable from Docs, not from here,
 // because it is plumbing for agents, not a place a person goes.
 
@@ -16,14 +16,14 @@ import { UserMenu } from "@/components/dashboard/user-menu";
 import { WorkspaceLabel } from "@/components/dashboard/workspace-label";
 
 const NAV = [
-  { title: "Kages", href: "/", icon: Layers },
+  { title: "Kages", href: "/kages", icon: Layers },
   { title: "Gallery", href: "/gallery", icon: Images },
   { title: "Settings", href: "/settings", icon: Settings },
 ];
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
   return (
     <Sidebar>
       <SidebarHeader>

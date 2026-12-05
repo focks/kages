@@ -12,7 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { AppSidebar } from "./app-sidebar";
 import { ThemeToggle } from "./theme-toggle";
 
-const TITLES: Record<string, string> = { "/": "Kages", "/settings": "Settings" };
+const TITLES: Record<string, string> = { "/kages": "Kages", "/settings": "Settings" };
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

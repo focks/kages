@@ -1,12 +1,12 @@
 // Two small request checks, pure so they are tested without a server: where a login may send the
 // browser afterwards, and whether a state-changing request came from this app's own pages.
 
-/** The same-origin URL to redirect to after login, or null to use `/`. Only a local path is accepted:
+/** The same-origin URL to redirect to after login, or the dashboard (/kages). Only a local path is accepted:
  *  one that starts with a single `/`. `next=@evil.test/x` makes `${origin}${next}` resolve to evil.test,
  *  and `//evil.test`, `/\evil.test` or `https://evil.test` leave the origin too, so the result is built
  *  with the URL parser and re-checked against the origin rather than trusted by its text. */
 export function safeNext(next: string | null | undefined, origin: string): string {
-  const fallback = new URL("/", origin).toString();
+  const fallback = new URL("/kages", origin).toString();
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\") || /[\u0000-\u001f\\]/.test(next)) return fallback;
   try {
     const u = new URL(next, origin);

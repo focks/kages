@@ -23,7 +23,7 @@ export default function DocsPage() {
       <header className="flex h-14 items-center gap-3 border-b border-border px-4">
         <Link href="/docs" className="font-display text-[15px] font-[650] tracking-[-0.01em]">Kages docs</Link>
         <a href="/api/openapi.json" className="ml-auto text-sm text-muted-foreground hover:text-foreground">API (OpenAPI)</a>
-        <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">Open the app</Link>
+        <Link href="/kages" className="text-sm text-muted-foreground hover:text-foreground">Open the app</Link>
       </header>
 
       <article className="mx-auto w-full max-w-2xl px-6 py-14">
