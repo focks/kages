@@ -1,5 +1,6 @@
 import { galleryPage, type GallerySnapshot } from "../store/gallery.ts";
-import { conversionSkills, conversionIndex } from "../packs/conversion-skills.ts";
+import { conversionIndex } from "../packs/conversion-skills.ts";
+import { namedGuides } from "../packs/shipped-skills.ts";
 import { setupInfo } from "./onboarding.ts";
 import { skillMd, skillFiles } from "../packs/packs.ts";
 // The ONE operation set. Every adapter (MCP, REST, A2A, CLI, SDK) is a thin
@@ -176,7 +177,14 @@ export const OPERATIONS: OpSpec[] = [
   } },
   { name: "get_setup", summary: "START HERE: verify agent authentication, cloud vs local destination, workspace readiness and exact next setup steps. Browser login alone does not authenticate MCP. Read-only; no tokens returned.", params: [], run: c => ok(setupInfo(c)) },
   { name: "get_authoring_guide", summary: "Load the Kages authoring SKILL.md directly as a tool. No prompt or resource support needed. Use name:kages-markdown-to-kage, kages-data-to-kage, kages-document-to-kage or kages-web-to-kage for conversion workflows. Optional path: reference/catalog.md, reference/authoring.md, reference/examples.md, reference/system.md or reference/examples/<id>.kage.json. Call before creating or editing.", params: ["system?", "path?", "name?"], run: (_c, p) => {
-    if (p.name) { const skill = conversionSkills().find(s => s.name === p.name); return skill ? ok({ name: skill.name, content: skill.markdown }) : fail("not_found", "Unknown conversion skill; call get_authoring_guide without name for the list."); }
+    // A named guide is one of the shipped task skills (or, for one release, a pre-merge name); path picks one of its files.
+    if (p.name) {
+      const guide = namedGuides().find(g => g.name === p.name);
+      if (!guide) return fail("not_found", "Unknown guide name; call get_authoring_guide without name for the list.");
+      const path = String(p.path ?? "SKILL.md");
+      if (!Object.hasOwn(guide.files, path)) return fail("not_found", `Unknown path for ${guide.name}; paths: ${Object.keys(guide.files).join(", ")}`);
+      return ok({ name: guide.name, path, content: path === "SKILL.md" ? guide.markdown : guide.files[path], paths: Object.keys(guide.files), ...(guide.movedTo ? { movedTo: guide.movedTo } : {}) });
+    }
     const system = String(p.system ?? "core").split("@")[0], path = String(p.path ?? "SKILL.md");
     if (!Object.hasOwn(systems, system)) return fail("not_found", `no system '${system}'`);
     const files = skillFiles(system);

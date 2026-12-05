@@ -1,4 +1,3 @@
-import { conversionSkills } from "../packs/conversion-skills.ts";
 // Every plugin artifact, generated from one source. A target is a harness's plugin
 // format; `generatePlugins` returns EVERY file of EVERY target as path → content, so the
 // build script just writes it and a test just compares it with what is committed: drift
@@ -6,11 +5,8 @@ import { conversionSkills } from "../packs/conversion-skills.ts";
 // (Claude Code: https://code.claude.com/docs/en/plugins-reference, Cursor:
 // https://cursor.com/docs/reference/plugins, Codex: https://developers.openai.com/plugins/build/plugins), and a target with no verified format is not
 // generated; it is listed under "planned" in plugins/README.md.
-import { systems } from "../engine/data.ts";
-import { skillFiles as authoringFiles } from "../packs/packs.ts";
+import { shippedSkills } from "../packs/shipped-skills.ts";
 import { LAUNCHER_SH } from "../hooks/manifest.ts";
-import { decisionSkillMd, DECISION_SKILL_NAME } from "../packs/decision-skill.ts";
-import { loginSkillMd, LOGIN_SKILL_NAME } from "../packs/login-skill.ts";
 import { VERSION } from "../version.ts";
 import { CLI_PACKAGE } from "../distribution.ts";
 
@@ -21,15 +17,14 @@ export interface Target { id: string; /** root directory of the target, relative
 
 const json = (v: unknown) => JSON.stringify(v, null, 2) + "\n";
 
-/** Skills: one authoring guide per design system, plus login, decision-guide and source conversion recipes. */
+/** Skills: the six shipped skills (src/packs/shipped-skills.ts), identical in every target but for the shell hint. */
 function skillFiles(o: { shellEscape: boolean } = { shellEscape: true }): Files {
   const f: Files = {};
-  for (const skill of conversionSkills()) f[`skills/${skill.name}/SKILL.md`] = skill.markdown;
-  for (const id of Object.keys(systems)) for (const [path, content] of Object.entries(authoringFiles(id))) f[`skills/kages-${id}/${path}`] = content;
-  f[`skills/${DECISION_SKILL_NAME}/SKILL.md`] = decisionSkillMd();
-  f[`skills/${LOGIN_SKILL_NAME}/SKILL.md`] = loginSkillMd(o);
+  for (const skill of shippedSkills(o)) for (const [path, content] of Object.entries(skill.files)) f[`skills/${skill.name}/${path}`] = content;
   return f;
 }
+
+const SKILLS_LINE = "Skills: `kages` (start here: sign-in, systems, authoring rules, catalog and examples), `kages-design`, `kages-visuals`, `kages-page-forms` (report, answer page, research brief, decision guide, field guide, slide deck), `kages-convert` (Markdown, data, documents, webpages) and `kages-review`.";
 
 function claudeTarget(o: Required<PluginOptions>): Target {
   const files: Files = skillFiles();
@@ -43,7 +38,7 @@ function claudeTarget(o: Required<PluginOptions>): Target {
   } });
   files[".claude-plugin/plugin.json"] = json({
     name: "kages", version: o.version,
-    description: "Author interactive Kages from an agent: the operation set as MCP tools, the per-system authoring guides, improvement moves and an edit hook.",
+    description: "Author interactive Kages from an agent: the operation set as MCP tools, the authoring skills, improvement moves and an edit hook.",
     author: { name: "Kages" }, homepage: "https://github.com/focks/kages", repository: "https://github.com/focks/kages", license: "MIT",
     keywords: ["kages", "mcp", "artifactory", "agents", "design-systems"],
     // stdio, not http: an HTTP server needs its own Bearer header, which neither browser nor CLI
@@ -56,10 +51,10 @@ function claudeTarget(o: Required<PluginOptions>): Target {
 Everything you need to author, review and refine Kages from Claude Code, installed in one step (version ${o.version}):
 
 - **MCP tools**: the full Kages operation set, served by the signed-in stdio server (\`kages mcp\`, fetched with npx).
-- **Skills**: one authoring guide per design system (\`kages-core\`, \`kages-ledger\`, \`kages-atelier\`) with its system card, plus \`kages-decision-guide\` for turning a technical question into an interactive guide and \`kages-login\` for signing in to your workspace.
+- ${SKILLS_LINE}
 - **Hook**: checks \`*.kage.json\` files as they are edited and reports problems once (needs the \`kages\` CLI on your PATH; silent without it).
 
-Conversion skills: kages-markdown-to-kage, kages-data-to-kage (CSV/TSV/JSON/spreadsheets), kages-document-to-kage (PDF/DOCX/text) and kages-web-to-kage. Retrieve any recipe through get_authoring_guide with its name.
+Without local files, retrieve any skill through get_authoring_guide with its name (and a path for one of its references).
 
 ## Install
 
@@ -92,7 +87,7 @@ These files are generated from the engine; edit the sources in \`src/\`, never t
 function cursorTarget(o: Required<PluginOptions>): Target {
   const files: Files = skillFiles();
   files["bin/kages-hook"] = LAUNCHER_SH;
-  files[".cursor-plugin/plugin.json"] = json({ name: "kages", version: o.version, description: "Author interactive Kages from an agent: authoring guides per design system, improvement playbooks, MCP tools and an edit hook.", author: { name: "Kages" }, homepage: "https://github.com/focks/kages", repository: "https://github.com/focks/kages", license: "MIT", keywords: ["kages", "mcp", "agents", "design-systems"] });
+  files[".cursor-plugin/plugin.json"] = json({ name: "kages", version: o.version, description: "Author interactive Kages from an agent: authoring skills, improvement playbooks, MCP tools and an edit hook.", author: { name: "Kages" }, homepage: "https://github.com/focks/kages", repository: "https://github.com/focks/kages", license: "MIT", keywords: ["kages", "mcp", "agents", "design-systems"] });
   files["mcp.json"] = json({ mcpServers: { kages: { url: o.mcpUrl } } });
   files["hooks/hooks.json"] = json({ version: 1, hooks: {
     afterFileEdit: [{ command: "./bin/kages-hook --harness cursor --event post", timeout: 10 }],
@@ -102,7 +97,7 @@ function cursorTarget(o: Required<PluginOptions>): Target {
 
 Open https://getkages.com/onboarding first: sign in, verify your workspace and authenticate the MCP connection. CLI login does not authenticate the plugin’s HTTP connection. Call get_setup, then get_context and get_authoring_guide.
 
-Version ${o.version}. Skills (one per design system), the Kages MCP server (\`${o.mcpUrl}\`) and the edit hook (needs the \`kages\` CLI on your PATH; silent without it).
+Version ${o.version}. ${SKILLS_LINE} Also the Kages MCP server (\`${o.mcpUrl}\`) and the edit hook (needs the \`kages\` CLI on your PATH; silent without it).
 
 Generated from the Kages sources with \`npm run build:plugins\`; do not edit by hand.
 `;
@@ -117,13 +112,13 @@ function codexTarget(o: Required<PluginOptions>): Target {
   files["plugin.json"] = json({
     $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
     name: "kages", version: o.version,
-    description: "Author interactive Kages from an agent: the operation set as MCP tools and an authoring guide per design system.",
+    description: "Author interactive Kages from an agent: the operation set as MCP tools and the authoring skills.",
     author: { name: "Kages" }, homepage: "https://github.com/focks/kages", repository: "https://github.com/focks/kages", license: "MIT",
     keywords: ["kages", "mcp", "artifactory", "agents", "design-systems"],
     extensions: { "com.openai": { interface: {
       displayName: "Kages",
       shortDescription: "Build shareable Kages",
-      longDescription: "Create versioned, interactive pages by assembling blocks from a design system, validate and preview them, and share a link. Includes an authoring guide for each design system, a decision-guide playbook and a sign-in guide.",
+      longDescription: "Create versioned, interactive pages by assembling blocks from a design system, validate and preview them, and share a link. Includes six skills: start here, design, visuals, page forms, conversion and visual review.",
       developerName: "Kages", category: "Productivity", capabilities: ["Read", "Write"],
       websiteURL: "https://github.com/focks/kages",
       defaultPrompt: ["Use Kages to turn this document into an interactive page.", "Use Kages to build a dashboard for these figures and share it."],
@@ -132,9 +127,9 @@ function codexTarget(o: Required<PluginOptions>): Target {
   files["mcp.json"] = json({ $schema: "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json", mcpServers: { kages: { type: "streamable-http", url: o.mcpUrl } } });
   files["README.md"] = `# Kages for Codex
 
-Version ${o.version}. The Kages MCP server (\`${o.mcpUrl}\`) and skills: one authoring guide per design system (\`kages-core\`, \`kages-ledger\`, \`kages-atelier\`), \`kages-decision-guide\` and \`kages-login\`.
+Version ${o.version}. The Kages MCP server (\`${o.mcpUrl}\`). ${SKILLS_LINE}
 
-Conversion skills: kages-markdown-to-kage, kages-data-to-kage (CSV/TSV/JSON/spreadsheets), kages-document-to-kage (PDF/DOCX/text) and kages-web-to-kage. Retrieve any recipe through get_authoring_guide with its name.
+Without local files, retrieve any skill through get_authoring_guide with its name (and a path for one of its references).
 
 ## Install
 
@@ -169,7 +164,7 @@ export function codexMarketplace(): string {
 
 /** The marketplace index for the Claude target, one entry per plugin it lists. */
 export function claudeMarketplace(o: Required<PluginOptions>): string {
-  return json({ name: "kages", description: "Kages: an artifactory for agents.", owner: { name: "Kages", url: "https://github.com/focks/kages" }, plugins: [{ name: "kages", source: "./plugins/kages", description: "MCP tools for the Kages operation set, authoring skills for each design system, improvement moves and an edit hook.", version: o.version }] });
+  return json({ name: "kages", description: "Kages: an artifactory for agents.", owner: { name: "Kages", url: "https://github.com/focks/kages" }, plugins: [{ name: "kages", source: "./plugins/kages", description: "MCP tools for the Kages operation set, the authoring skills, improvement moves and an edit hook.", version: o.version }] });
 }
 
 /** Everything, keyed by repo-relative path. Pure: no disk, no clock. */

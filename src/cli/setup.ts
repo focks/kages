@@ -1,18 +1,15 @@
-import { conversionSkills } from "../packs/conversion-skills.ts";
-// `kages setup skills` — install the Kages authoring skills (the same packs the
-// MCP server exposes as prompts) into a coding harness, so an agent there can
-// author Kages. One skill per design system. MCP has no skill primitive, so
-// each harness loads these from its own filesystem convention:
-//   claude → ~/.claude/skills/kages-<system>/SKILL.md   (Claude Code skills)
-//   codex  → ~/.agents/skills/kages-<system>/SKILL.md (Codex skills)
+// `kages setup skills` — install the six shipped Kages skills (the same files the
+// plugins carry) into a coding harness, so an agent there can author Kages. MCP has
+// no skill primitive, so each harness loads these from its own filesystem convention:
+//   claude → ~/.claude/skills/<skill>/…   (Claude Code skills)
+//   codex  → ~/.agents/skills/<skill>/…   (Codex skills)
 // We only ever write skill files; wiring the MCP *server* is one documented
 // command per harness (printed at the end) — safer than editing their configs.
 
 import { writeFileSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, dirname } from "node:path";
-import { systems } from "../engine/data.ts";
-import { skillFiles } from "../packs/packs.ts";
+import { shippedSkills } from "../packs/shipped-skills.ts";
 import { out, err } from "./format.ts";
 import { ALL_HARNESSES, setupHooks } from "../hooks/install.ts";
 import type { HarnessId } from "../hooks/harnesses.ts";
@@ -20,26 +17,20 @@ import { createInterface } from "node:readline/promises";
 import { setKey } from "../config/write.ts";
 
 interface Harness {
-  // Absolute path to write the skill for `systemId`, and the dirs it needs.
-  file: (systemId: string) => { dir: string; path: string };
+  // The directory that holds one skill.
+  dir: (skill: string) => string;
   // The official one-liner that registers the `kages mcp` stdio server.
   mcpAdd: string;
 }
 
 const HARNESSES: Record<string, Harness> = {
   claude: {
-    file: (id) => {
-      const dir = join(homedir(), ".claude", "skills", `kages-${id}`);
-      return { dir, path: join(dir, "SKILL.md") };
-    },
+    dir: (skill) => join(homedir(), ".claude", "skills", skill),
     mcpAdd: "claude mcp add kages -- kages mcp",
   },
   // Skills are discoverable by task; legacy prompts required manual invocation.
   codex: {
-    file: (id) => {
-      const dir = join(homedir(), ".agents", "skills", `kages-${id}`);
-      return { dir, path: join(dir, "SKILL.md") };
-    },
+    dir: (skill) => join(homedir(), ".agents", "skills", skill),
     mcpAdd: "codex mcp add kages -- kages mcp",
   },
 };
@@ -47,16 +38,15 @@ const HARNESSES: Record<string, Harness> = {
 function installSkills(harnessId: string): string[] {
   const h = HARNESSES[harnessId];
   if (!h) throw new Error(`unknown harness '${harnessId}' (known: ${Object.keys(HARNESSES).join(", ")})`);
-  const paths = Object.keys(systems).map((id) => {
-    const { dir, path } = h.file(id);
-    for (const [file, content] of Object.entries(skillFiles(id))) {
-      const target = file === "SKILL.md" ? path : join(dir, file);
+  const paths: string[] = [];
+  for (const skill of shippedSkills({ shellEscape: harnessId === "claude" })) {
+    for (const [file, content] of Object.entries(skill.files)) {
+      const target = join(h.dir(skill.name), file);
       mkdirSync(dirname(target), { recursive: true });
       writeFileSync(target, content);
     }
-    return path;
-  });
-  for (const skill of conversionSkills()) { const {path} = h.file(skill.name.replace(/^kages-/, "")); mkdirSync(dirname(path), {recursive:true}); writeFileSync(path, skill.markdown); paths.push(path); }
+    paths.push(join(h.dir(skill.name), "SKILL.md"));
+  }
   return paths;
 }
 

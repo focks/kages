@@ -9,6 +9,7 @@ import { MANIFESTS, MARKER } from "../hooks/manifest.ts";
 import { HARNESSES } from "../hooks/harnesses.ts";
 import { systems } from "../engine/data.ts";
 import { findDeprecated, REGISTRY } from "../engine/deprecations.ts";
+import { RENAMED } from "../packs/shipped-skills.ts";
 import { skillMd } from "../packs/packs.ts";
 import type { Check, DoctorFinding } from "./types.ts";
 
@@ -86,9 +87,12 @@ const gitignore: Check = (c) => {
 
 const skills: Check = (c) => {
   const out: DoctorFinding[] = [];
-  for (const id of Object.keys(systems)) {
-    const text = c.fs.readText(join(c.home, ".claude", "skills", `kages-${id}`, "SKILL.md"));
-    if (text !== null && text !== skillMd(id)) out.push({ id: "skills-stale", severity: "route", area: "skills", message: `The installed kages-${id} skill is from an older version, so agents there are missing recent guidance.`, fix: { command: "kages setup skills --harness claude", safe: false } });
+  const fix = { command: "kages setup skills --harness claude", safe: false };
+  // `kages setup skills --harness claude` writes the shipped kages skill verbatim; anything else there is older.
+  const entry = c.fs.readText(join(c.home, ".claude", "skills", "kages", "SKILL.md"));
+  if (entry !== null && entry !== skillMd()) out.push({ id: "skills-stale", severity: "route", area: "skills", message: "The installed kages skill is from an older version, so agents there are missing recent guidance.", fix });
+  for (const old of Object.keys(RENAMED)) {
+    if (c.fs.readText(join(c.home, ".claude", "skills", old, "SKILL.md")) !== null) out.push({ id: "skills-stale", severity: "route", area: "skills", message: `The installed ${old} skill was merged into ${RENAMED[old].skill}; agents there read outdated guidance. Reinstall, then delete ~/.claude/skills/${old}.`, fix });
   }
   return out;
 };

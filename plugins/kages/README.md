@@ -3,10 +3,10 @@
 Everything you need to author, review and refine Kages from Claude Code, installed in one step (version 0.2.0):
 
 - **MCP tools**: the full Kages operation set, served by the signed-in stdio server (`kages mcp`, fetched with npx).
-- **Skills**: one authoring guide per design system (`kages-core`, `kages-ledger`, `kages-atelier`) with its system card, plus `kages-decision-guide` for turning a technical question into an interactive guide and `kages-login` for signing in to your workspace.
+- Skills: `kages` (start here: sign-in, systems, authoring rules, catalog and examples), `kages-design`, `kages-visuals`, `kages-page-forms` (report, answer page, research brief, decision guide, field guide, slide deck), `kages-convert` (Markdown, data, documents, webpages) and `kages-review`.
 - **Hook**: checks `*.kage.json` files as they are edited and reports problems once (needs the `kages` CLI on your PATH; silent without it).
 
-Conversion skills: kages-markdown-to-kage, kages-data-to-kage (CSV/TSV/JSON/spreadsheets), kages-document-to-kage (PDF/DOCX/text) and kages-web-to-kage. Retrieve any recipe through get_authoring_guide with its name.
+Without local files, retrieve any skill through get_authoring_guide with its name (and a path for one of its references).
 
 ## Install
 

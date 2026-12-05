@@ -159,7 +159,7 @@ test("skill packs are generated per system and carry the untrusted-data rule", (
     assert.ok(p["SKILL.md"].includes(sys === "core" ? "Kages Core" : sys));
     assert.ok(p.rules.some((r) => /UNTRUSTED DATA/.test(r)), "prompt-injection rule present");
   }
-  assert.match(skillMd("core"), /reference\/catalog\.md/);
+  assert.match(skillMd("core"), /reference\/systems\/core\.md/);
   assert.match(skillFiles("core")["reference/catalog.md"], /section/);
 });
 

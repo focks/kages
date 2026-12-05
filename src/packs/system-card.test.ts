@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { systemCard, type Tok } from "./system-card.ts";
-import { pack, llmsTxt } from "./packs.ts";
+import { kagesSkillFiles, pack, llmsTxt, skillFiles } from "./packs.ts";
 import { systems } from "../engine/data.ts";
 import { contrast, round2 } from "../design-system/contrast.ts";
 import tokens from "../../public/ds/tokens.json" with { type: "json" };
@@ -64,10 +64,11 @@ test("packs, llms.txt and the plugin skills carry the card; the committed plugin
   for (const id of IDS) {
     assert.equal(pack(id)["SYSTEM.md"], systemCard(id).markdown);
     assert.match(llmsTxt(id), new RegExp(`/packs/${id}/SYSTEM\\.md`));
-    const dir = fileURLToPath(new URL(`../../plugins/kages/skills/kages-${id}/`, import.meta.url));
-    assert.equal(readFileSync(dir + "reference/system.md", "utf8"), systemCard(id).markdown, `${id}: run npm run build:plugin`);
-    assert.equal(readFileSync(dir + "SKILL.md", "utf8"), pack(id)["SKILL.md"], `${id}: run npm run build:plugin`);
+    const dir = fileURLToPath(new URL("../../plugins/kages/skills/kages/", import.meta.url));
+    assert.ok(readFileSync(dir + `reference/systems/${id}.md`, "utf8").includes(systemCard(id).markdown.trim()), `${id}: run npm run build:plugin`);
+    assert.equal(skillFiles(id)["reference/system.md"], systemCard(id).markdown, "the older per-system path still serves the card");
   }
+  assert.equal(readFileSync(fileURLToPath(new URL("../../plugins/kages/skills/kages/SKILL.md", import.meta.url)), "utf8"), kagesSkillFiles()["SKILL.md"], "run npm run build:plugin");
 });
 
 test("get_system_card is public design data and rejects an unknown system", () => {

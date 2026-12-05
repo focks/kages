@@ -5,7 +5,7 @@
 // alone. Nothing here touches the network; MCP wiring is printed unless explicitly asked for.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, rmdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, sep } from "node:path";
 import { ALL_HARNESSES, setupHooks, type InstallResult } from "../hooks/install.ts";
 import type { HarnessId } from "../hooks/harnesses.ts";
 import { filesFor, HOSTED_MCP, MCP_ADD, SKILL_PROVIDERS, type Planned, type ProviderId } from "./files.ts";
@@ -49,6 +49,16 @@ export function planFiles(providers: ProviderId[], scope: Scope, b: Base, manife
   return { writes, notes };
 }
 
+/** Skill files the last install wrote that this version no longer ships (a renamed or merged skill), under
+ *  the skill roots being installed now. Untouched ones are removed; a hand-edited one is kept and reported. */
+export function retiredFiles(providers: ProviderId[], scope: Scope, b: Base, manifest: Manifest | null, planned: Set<string>) {
+  const root = scope === "global" ? b.home : b.project;
+  const roots = providers.map((p) => join(root, p === "codex" ? ".agents" : ".claude", "skills") + sep);
+  const old = (manifest?.files ?? []).filter((f) => !planned.has(f.path) && roots.some((r) => f.path.startsWith(r)));
+  const present = old.filter((f) => existsSync(f.path));
+  return { remove: present.filter((f) => sha(readFileSync(f.path, "utf8")) === f.sha256), keep: present.filter((f) => sha(readFileSync(f.path, "utf8")) !== f.sha256), gone: old.filter((f) => !existsSync(f.path)) };
+}
+
 export interface InstallOpts {
   scope: Scope; base: Base; providers?: string[]; hooks?: boolean; skills?: boolean; mcp?: "print" | "write";
   yes?: boolean; dryRun?: boolean; force?: boolean; confirm?: (q: string) => Promise<boolean>; now?: () => number;
@@ -70,15 +80,20 @@ export async function install(o: InstallOpts, existing: Manifest | null = readMa
   lines.push(`providers: ${chosen.join(", ")}${o.providers?.length ? "" : existing?.providers?.length ? " (from the last install)" : " (detected)"} · scope: ${o.scope}`);
 
   const withSkills = o.skills !== false;
-  const { writes, notes } = withSkills ? planFiles(chosen.filter((c): c is ProviderId => SKILL_PROVIDERS.includes(c as ProviderId)), o.scope, o.base, existing) : { writes: [] as PlannedWrite[], notes: [] as string[] };
+  const skillProviders = chosen.filter((c): c is ProviderId => SKILL_PROVIDERS.includes(c as ProviderId));
+  const { writes, notes } = withSkills ? planFiles(skillProviders, o.scope, o.base, existing) : { writes: [] as PlannedWrite[], notes: [] as string[] };
+  const retired = withSkills ? retiredFiles(skillProviders, o.scope, o.base, existing, new Set(writes.map((w) => w.path))) : { remove: [], keep: [], gone: [] };
   lines.push(...notes);
   const todo = writes.filter((w) => w.status === "new" || w.status === "update" || (w.status === "edited" && o.force));
   const kept = writes.filter((w) => w.status === "edited" && !o.force);
   const tally = (s: Status) => writes.filter((w) => w.status === s).length;
-  if (withSkills) lines.push(`files: ${tally("new")} new, ${tally("update")} to update, ${tally("same")} already current${kept.length ? `, ${kept.length} edited by hand (kept; --force overwrites)` : ""}`);
+  if (withSkills) lines.push(`files: ${tally("new")} new, ${tally("update")} to update, ${tally("same")} already current${kept.length ? `, ${kept.length} edited by hand (kept; --force overwrites)` : ""}${retired.remove.length ? `, ${retired.remove.length} from renamed skills to remove` : ""}`);
   for (const w of todo.slice(0, 40)) lines.push(`  ${w.status === "new" ? "+" : "~"} ${w.path}`);
   if (todo.length > 40) lines.push(`  … and ${todo.length - 40} more`);
   for (const w of kept) lines.push(`  ! kept your edited ${w.path}`);
+  for (const f of retired.remove.slice(0, 40)) lines.push(`  - ${f.path}`);
+  if (retired.remove.length > 40) lines.push(`  … and ${retired.remove.length - 40} more to remove`);
+  for (const f of retired.keep) lines.push(`  ! kept your edited ${f.path} (its skill was renamed; delete it when you no longer need it)`);
 
   const hookIds = (o.hooks === false ? [] : chosen.filter((c) => ALL_HARNESSES.includes(c as HarnessId))) as HarnessId[];
   let hookPlan: InstallResult | null = null;
@@ -88,7 +103,7 @@ export async function install(o: InstallOpts, existing: Manifest | null = readMa
   }
   const mcpFile = join(o.scope === "global" ? o.base.home : o.base.project, o.scope === "global" ? ".claude.json" : ".mcp.json");
   const mcpPending = o.mcp === "write" && chosen.includes("claude") && !/"kages"\s*:/.test(existsSync(mcpFile) ? readFileSync(mcpFile, "utf8") : "");
-  const nothing = !todo.length && !mcpPending && (!hookPlan || hookPlan.lines.includes("nothing to change"));
+  const nothing = !todo.length && !retired.remove.length && !retired.keep.length && !retired.gone.length && !mcpPending && (!hookPlan || hookPlan.lines.includes("nothing to change"));
   if (nothing && !o.dryRun) { lines.push("nothing to change"); return { lines, exit: 0, changed: [] }; }
   if (o.dryRun) return { lines: [...lines, "dry run: nothing was written"], exit: 0, changed: [] };
   if (!o.yes) {
@@ -100,6 +115,10 @@ export async function install(o: InstallOpts, existing: Manifest | null = readMa
   const files = new Map((existing?.files ?? []).map((f) => [f.path, f.sha256]));
   for (const w of todo) { atomic(w.path, w.content); files.set(w.path, sha(w.content)); changed.push(w.path); }
   for (const w of writes.filter((x) => x.status === "same")) files.set(w.path, sha(w.content));
+  const scopeRoot = o.scope === "global" ? o.base.home : o.base.project;
+  for (const f of retired.remove) { rmSync(f.path, { force: true }); emptyDirsUp(f.path, scopeRoot); changed.push(f.path); }
+  // A kept or vanished file is no longer ours to track: update, check and uninstall leave it alone from now on.
+  for (const f of [...retired.remove, ...retired.keep, ...retired.gone]) files.delete(f.path);
   let hookIdsDone: string[] = existing?.hooks ?? [];
   if (hookIds.length) {
     const r = await setupHooks({ harnesses: hookIds, scope: o.scope, projectDir: o.base.project, homeDir: o.base.home, yes: true, force: o.force });

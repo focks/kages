@@ -10,7 +10,7 @@ import { VERSION } from "../version.ts";
 import { tmpDir } from "../test-support/tmp.ts";
 import { fakeHome } from "../test-support/harness.ts";
 import { runCli } from "../test-support/cli.ts";
-import { systems } from "../engine/data.ts";
+import { SHIPPED } from "../packs/shipped-skills.ts";
 
 function env() { const project = tmpDir("kages-inst-"), home = fakeHome().home; const o = (extra: Partial<InstallOpts> = {}): InstallOpts => ({ scope: "project", base: { project, home }, yes: true, ...extra }); return { project, home, o }; }
 const tree = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).map((d) => join(d.parentPath, d.name)).sort() : []);
@@ -38,7 +38,7 @@ test("install for claude writes skills, hooks and a manifest; a second run chang
   mkdirSync(join(e.project, ".claude"));
   const r = await install(e.o());
   assert.equal(r.exit, 0, r.lines.join("\n"));
-  for (const id of Object.keys(systems)) assert.match(readFileSync(join(e.project, `.claude/skills/kages-${id}/SKILL.md`), "utf8"), new RegExp(`^---\\nkages-version: ${VERSION.replace(/\./g, "\\.")}\\nname: kages-${id}`));
+  for (const name of SHIPPED) assert.match(readFileSync(join(e.project, `.claude/skills/${name}/SKILL.md`), "utf8"), new RegExp(`^---\\nkages-version: ${VERSION.replace(/\./g, "\\.")}\\nname: ${name}\\n`));
   assert.ok(readFileSync(join(e.project, ".claude/settings.local.json"), "utf8").includes("kages-hook"));
   const m = readManifest("project", { project: e.project, home: e.home })!;
   assert.equal(m.version, VERSION);
@@ -74,14 +74,14 @@ test("an edited file is kept; an untouched one updates; --force overwrites the e
   const e = env();
   mkdirSync(join(e.project, ".claude"));
   await install(e.o({ hooks: false }));
-  const edited = join(e.project, ".claude/skills/kages-core/SKILL.md"), untouched = join(e.project, ".claude/skills/kages-ledger/SKILL.md");
+  const edited = join(e.project, ".claude/skills/kages/SKILL.md"), untouched = join(e.project, ".claude/skills/kages-design/SKILL.md");
   writeFileSync(edited, "my own notes");
   // Pretend the packaged content changed since: the recorded hash still matches the untouched file.
   const m = readManifest("project", { project: e.project, home: e.home })!;
   writeFileSync(untouched, "older generated text");
   writeFileSync(join(e.project, ".kages/install.json"), JSON.stringify({ ...m, files: m.files.map((f) => (f.path === untouched ? { ...f, sha256: sha("older generated text") } : f)) }));
   const r = await install(e.o({ hooks: false }));
-  assert.match(r.lines.join("\n"), /kept your edited .*kages-core\/SKILL\.md/);
+  assert.match(r.lines.join("\n"), /kept your edited .*kages\/SKILL\.md/);
   assert.equal(readFileSync(edited, "utf8"), "my own notes");
   assert.match(readFileSync(untouched, "utf8"), /^---\nkages-version/);
   const forced = await install(e.o({ hooks: false, force: true }));
@@ -95,14 +95,14 @@ test("check: not installed, current, a hand edit (reported, not failing), a miss
   mkdirSync(join(e.project, ".claude"));
   await install(e.o({ hooks: false }));
   assert.deepEqual([check("project", b).exit, check("project", b).lines[0]], [0, `Kages ${VERSION} is installed and current (${readManifest("project", b)!.files.length} files, claude)`]);
-  writeFileSync(join(e.project, ".claude/skills/kages-core/SKILL.md"), "mine");
+  writeFileSync(join(e.project, ".claude/skills/kages/SKILL.md"), "mine");
   const edited = check("project", b);
   assert.equal(edited.exit, 0);
   assert.match(edited.lines.join("\n"), /edited by hand/);
-  rmSync(join(e.project, ".claude/skills/kages-decision-guide/SKILL.md"));
+  rmSync(join(e.project, ".claude/skills/kages-page-forms/reference/decision-guide.md"));
   const missing = check("project", b);
   assert.equal(missing.exit, 1);
-  assert.match(missing.lines.join("\n"), /missing: .*kages-decision-guide/);
+  assert.match(missing.lines.join("\n"), /missing: .*kages-page-forms\/reference\/decision-guide\.md/);
   const m = readManifest("project", b)!;
   writeFileSync(join(e.project, ".kages/install.json"), JSON.stringify({ ...m, version: "0.9.0" }));
   assert.match(check("project", b).lines.join("\n"), /installed 0\.9\.0, this CLI is/);
@@ -116,14 +116,14 @@ test("uninstall removes exactly the manifest files, keeps edits, restores hook c
   writeFileSync(settings, original);
   writeFileSync(join(e.project, ".claude/agents-mine.md"), "not ours");
   await install(e.o());
-  writeFileSync(join(e.project, ".claude/skills/kages-core/SKILL.md"), "edited");
+  writeFileSync(join(e.project, ".claude/skills/kages/SKILL.md"), "edited");
   const r = await uninstall({ scope: "project", base: b, yes: true });
-  assert.match(r.lines.join("\n"), /kept .*kages-core\/SKILL\.md \(edited by hand\)/);
+  assert.match(r.lines.join("\n"), /kept .*kages\/SKILL\.md \(edited by hand\)/);
   assert.equal(readFileSync(settings, "utf8"), original, "hook config restored byte for byte");
   assert.equal(readFileSync(join(e.project, ".claude/agents-mine.md"), "utf8"), "not ours");
-  assert.equal(existsSync(join(e.project, ".claude/skills/kages-ledger")), false);
+  assert.equal(existsSync(join(e.project, ".claude/skills/kages-design")), false);
   assert.equal(existsSync(join(e.project, ".claude/agents")), false, "an emptied folder is removed");
-  assert.equal(readFileSync(join(e.project, ".claude/skills/kages-core/SKILL.md"), "utf8"), "edited");
+  assert.equal(readFileSync(join(e.project, ".claude/skills/kages/SKILL.md"), "utf8"), "edited");
   assert.equal(readManifest("project", b), null);
   assert.match((await uninstall({ scope: "project", base: b, yes: true })).lines[0], /nothing recorded/);
 });
@@ -133,15 +133,35 @@ test("codex installs discoverable skills and references at project and user scop
   mkdirSync(join(e.project, ".codex"));
   const p = await install(e.o({ hooks: false }));
   assert.equal(p.exit, 0);
-  assert.ok(existsSync(join(e.project, ".agents/skills/kages-core/SKILL.md")));
-  assert.ok(existsSync(join(e.project, ".agents/skills/kages-core/reference/examples.md")));
-  assert.ok(existsSync(join(e.project, ".agents/skills/kages-login/SKILL.md")));
+  assert.deepEqual(readdirSync(join(e.project, ".agents/skills")).sort(), [...SHIPPED].sort());
+  assert.ok(existsSync(join(e.project, ".agents/skills/kages/reference/examples.md")));
+  assert.ok(existsSync(join(e.project, ".agents/skills/kages/reference/login.md")));
   assert.equal(existsSync(join(e.project, ".codex/prompts")), false);
   mkdirSync(join(e.home, ".codex"));
   const g = await install({ ...e.o({ scope: "global", hooks: false }) });
   assert.equal(g.exit, 0);
-  assert.ok(existsSync(join(e.home, ".agents/skills/kages-core/SKILL.md")));
+  assert.ok(existsSync(join(e.home, ".agents/skills/kages/SKILL.md")));
   assert.ok(existsSync(join(e.home, ".kages/install.json")));
+});
+
+test("install over an older layout removes untouched renamed skills and keeps an edited one", async () => {
+  const e = env(); const b = { project: e.project, home: e.home };
+  mkdirSync(join(e.project, ".claude"));
+  await install(e.o({ hooks: false }));
+  // Plant what 0.2.0 wrote: two old skill directories, recorded in the manifest as ours.
+  const oldCore = join(e.project, ".claude/skills/kages-core/SKILL.md"), oldReport = join(e.project, ".claude/skills/kages-report/SKILL.md");
+  for (const f of [oldCore, oldReport]) { mkdirSync(join(f, ".."), { recursive: true }); writeFileSync(f, "generated by 0.2.0"); }
+  const m = readManifest("project", b)!;
+  writeFileSync(join(e.project, ".kages/install.json"), JSON.stringify({ ...m, files: [...m.files, { path: oldCore, sha256: sha("generated by 0.2.0") }, { path: oldReport, sha256: sha("generated by 0.2.0") }] }));
+  writeFileSync(oldReport, "my notes in the old skill");
+  const r = await install(e.o({ hooks: false }));
+  assert.equal(r.exit, 0, r.lines.join("\n"));
+  assert.match(r.lines.join("\n"), /1 from renamed skills to remove/);
+  assert.equal(existsSync(join(e.project, ".claude/skills/kages-core")), false, "an untouched old skill and its folder are gone");
+  assert.equal(readFileSync(oldReport, "utf8"), "my notes in the old skill");
+  assert.match(r.lines.join("\n"), /kept your edited .*kages-report\/SKILL\.md \(its skill was renamed/);
+  assert.ok(readManifest("project", b)!.files.every((f) => f.path !== oldCore && f.path !== oldReport), "neither is tracked any more");
+  assert.equal(check("project", b).exit, 0);
 });
 
 test("--mcp write adds the server to .mcp.json without disturbing others, and only once", async () => {
@@ -173,8 +193,8 @@ test("no network is used: fetch throws and install still works", async () => {
 
 test("generated files agree with the packs and stamp their version", () => {
   const f = filesFor("claude", "project", { project: "/p", home: "/h" }).files;
-  assert.ok(f.some((x) => x.path === "/p/.claude/skills/kages-decision-guide/SKILL.md"));
-  const login = f.find((x) => x.path === "/p/.claude/skills/kages-login/SKILL.md");
+  assert.ok(f.some((x) => x.path === "/p/.claude/skills/kages-page-forms/reference/decision-guide.md"));
+  const login = f.find((x) => x.path === "/p/.claude/skills/kages/reference/login.md");
   assert.ok(login && /kages auth login/.test(login.content) && /never print/.test(login.content));
   assert.match(stamp("---\nname: x\n---\n"), /^---\nkages-version: /);
   assert.equal(planFiles(["claude"], "project", { project: tmpDir(), home: tmpDir() }, null).writes.every((w) => w.status === "new"), true);

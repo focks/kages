@@ -25,7 +25,7 @@ For filesystem discovery run \`${CLI_RUN} install\` (previews changes and asks f
 
 ## Convert existing content
 
-Call get_authoring_guide with name:kages-markdown-to-kage for Markdown, kages-data-to-kage for CSV/TSV/JSON/spreadsheets, kages-document-to-kage for PDF/DOCX/text, or kages-web-to-kage for webpages. These are also installed skills, MCP prompts and kages://workflow/<name> resources. Binary extraction needs an available document tool; never claim Kages parsed a file it cannot read. Preserve source meaning, labels, units and citations; disclose omissions and verify the resulting content.
+Call get_authoring_guide with name:kages-convert for the shared procedure, then with path reference/markdown.md for Markdown, reference/data.md for CSV/TSV/JSON/spreadsheets, reference/document.md for PDF/DOCX/text or reference/web.md for webpages. kages-convert is also an installed skill, an MCP prompt and the kages://workflow/kages-convert resource. Binary extraction needs an available document tool; never claim Kages parsed a file it cannot read. Preserve source meaning, labels, units and citations; disclose omissions and verify the resulting content.
 
 ## Create the first Kage
 

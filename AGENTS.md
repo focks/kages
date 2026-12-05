@@ -15,6 +15,23 @@ of rediscovering it. When you find a new reusable pattern, add it as a skill.
 
 ## Start here
 
+### Authoring (shipped)
+
+Agents outside this repo get six skills (`npm run build:plugins`, `kages install`), composed by
+`src/packs/shipped-skills.ts`. Edit the source skill in the right-hand column, then run
+`npm run build:form-skills && npm run build:plugins`; never edit `plugins/**/skills`.
+
+| Shipped skill | What it covers | Source skills (edit these) |
+| --- | --- | --- |
+| `kages` | Entry point: sign-in, choosing a design system, authoring rules, catalog, examples. | `src/packs/packs.ts`, `src/packs/login-skill.ts` (generated, no skill dir) |
+| `kages-design` | How a Kage looks and reads: the Kage contract, treatment, palettes, data colours, copy. | `kage-design` (entry), `artifact-design`, `artifact-art-direction`, `coherent-presentation` |
+| `kages-visuals` | Choosing and drawing diagrams, charts and scenes; how interactive each is; version pins. | `diagram-authoring` (entry), `kage-diagramming`, `graph-interaction-levels` |
+| `kages-page-forms` | Whole-page shapes, one reference each. | `report-kages`, `answer-pages`, `research-briefs`, `field-guides`, `slide-decks`, `src/packs/decision-skill.ts` |
+| `kages-convert` | Markdown, data, documents and webpages into a Kage. | `src/packs/convert-skill.ts` |
+| `kages-review` | Render to PNG with checks (`kages screenshot`, MCP `render_kage`), the /render page. | `visual-review` |
+
+### Contributing
+
 | Skill | When |
 | --- | --- |
 | [`kages-open-source-readiness`](.codex/skills/kages-open-source-readiness/SKILL.md) | Reviewing public-release readiness or changing contributor setup, packaging, release checks, or repository publication hygiene. |
@@ -25,13 +42,6 @@ of rediscovering it. When you find a new reusable pattern, add it as a skill.
 | `comment-doctrine` | Writing or editing any code. Comment the *why* and the *failure mode*, never the *what*. |
 | `dashboard-over-adapters` | Building or changing any page that reads/writes Kages — UI talks to the store only through `/api/<op>`. |
 | `expressive-artifacts` | Changing repeats, computations, reusable compositions, visual blocks, or generation envelopes. |
-| `field-guides` | Chaptered handbooks, guide navigation, expandable evidence and field-guide starters. |
-| `research-briefs` | Writing a long, sourced page: contents, citations, attributed quotes, captioned figures, a self-check, glossary and references. |
-| `artifact-art-direction` | Expressive palettes, interactive diagrams, visual starters, and concise authoring packs. |
-| `kage-design` | Designing any Kage: Claude's artifact-design skill rewritten section for section in Kages terms (Kage contract, fundamentals, one-pass process, editorial stance). Also `/kage-design`. |
-| `kage-diagramming` | Drawing any diagram in a Kage: Claude's artifact-diagramming skill in Kages terms (mechanism, labelled arrows, grid, sizing, captions, centring). Also `/kage-diagramming`. |
-| `coherent-presentation` | Canvas personalities, shared chart framing, stable data colors and analytical reports. |
-| `visual-review` | Rendering a Kage to a PNG with checks (`kages screenshot`, MCP `render_kage`); the /render page. |
 | `discussion-comments` | Threaded comments, votes, pinned point comments and comment mode; `src/collab/comments.ts` and `src/components/dashboard/comments`. |
 | `public-gallery` | Public gallery discovery, explicit publication, cross-workspace votes and snapshot projections. |
 | `persistence-backends` | Changing how workspaces persist: Postgres/Supabase/in-memory, CAS writes, `db:setup`. |
@@ -48,10 +58,6 @@ of rediscovering it. When you find a new reusable pattern, add it as a skill.
 | `shadcn-conventions` | Base UI (not Radix) shadcn gotchas before editing UI components. |
 | `agent-onboarding` | First-run setup, authentication guidance and skill discovery for agents. |
 | `artifact-sandbox` | Opaque artifact frames, immutable runtime assets, host integration. |
-| `diagram-authoring` | Before putting a diagram, scene or flow illustration in a Kage: block choice, density, the render gate. |
-| `graph-interaction-levels` | Before setting `interactive`/`explore` on a diagram or chart, or pinning a contract version: static is the default; each level must earn itself. |
-| `answer-pages` | The short answer-first page form for Kages that answer a question or support a decision. |
-| `report-kages` | The static-first report form: findings first, evidence beside claims, interactivity only where a control changes a real comparison. |
 
 ## Default authoring format
 
@@ -112,3 +118,13 @@ local workspace.
 2. **The engine stays pure.** `src/engine/` depends on nothing below it. A Kage
    is untrusted data: validated, never executed; no expression reaches `window`
    or prototypes.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
