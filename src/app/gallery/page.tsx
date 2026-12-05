@@ -40,9 +40,9 @@ export default function Gallery() {
   return <main className="min-h-dvh bg-background text-foreground">
     <header className="border-b">
       <nav aria-label="Gallery navigation" className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-5 py-4 sm:px-8">
-        <Link href="/landing" className="flex items-center gap-2 font-medium"><span className="grid size-7 place-items-center rounded-md bg-foreground font-mono text-xs text-background" aria-hidden>Kg</span>Kages</Link>
+        <Link href="/" className="flex items-center gap-2 font-medium"><span className="grid size-7 place-items-center rounded-md bg-foreground font-mono text-xs text-background" aria-hidden>Kg</span>Kages</Link>
         <span className="text-sm text-muted-foreground">Community gallery</span>
-        <Button className="ml-auto" variant="outline" size="sm" render={<Link href="/" />} nativeButton={false}>My Kages <ArrowRight className="size-4" /></Button>
+        <Button className="ml-auto" variant="outline" size="sm" render={<Link href="/kages" />} nativeButton={false}>My Kages <ArrowRight className="size-4" /></Button>
       </nav>
     </header>
     <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
@@ -52,7 +52,7 @@ export default function Gallery() {
           <h1 className="font-display text-[22px] font-[650] leading-7 tracking-[-0.01em]">Ideas you can explore.</h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">Discover interactive guides, charts and tools. Open a Kage, try it out, and upvote the work you find useful.</p>
         </div>
-        <Button render={<Link href="/" />} nativeButton={false}><Images className="size-4" /> Share your work</Button>
+        <Button render={<Link href="/kages" />} nativeButton={false}><Images className="size-4" /> Share your work</Button>
       </div>
       <p className="mt-4 text-xs leading-5 text-muted-foreground">To add yours, open one of your Kages and choose Share → Publish to gallery. Gallery Kages are public. {data && !data.canVote && <Link href="/login?next=%2Fgallery" className="text-wire underline">Sign in to upvote.</Link>}</p>
       <div className="my-7 flex flex-wrap items-end justify-between gap-4">

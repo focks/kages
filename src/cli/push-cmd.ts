@@ -44,7 +44,7 @@ export function httpCall(server: string, token?: string, fetchImpl: typeof fetch
 }
 
 export async function push(doc: KageDoc, server: string, call: Call, o: { replace?: boolean; publish?: boolean; visibility?: string } = {}): Promise<{ exit: number; lines: string[] }> {
-  const name = doc.id, link = `${server.replace(/\/$/, "")}/artifacts?id=${encodeURIComponent(name)}`;
+  const name = doc.id, link = `${server.replace(/\/$/, "")}/kages?id=${encodeURIComponent(name)}`;
   const existing = await call("get_kage", { name });
   if (!existing.ok && existing.code === "unreachable") return { exit: 1, lines: [existing.msg] };
   let verb: string;

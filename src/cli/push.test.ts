@@ -26,7 +26,7 @@ function fake() {
 test("push creates, refuses to overwrite, replaces on request, and is idempotent", async () => {
   const f = fake(), doc = sampleKage({ id: "g" });
   let r = await push(doc, "http://s", f.call);
-  assert.deepEqual([r.exit, r.lines[0], r.lines[1]], [0, "created 'g' on http://s", "http://s/artifacts?id=g"]);
+  assert.deepEqual([r.exit, r.lines[0], r.lines[1]], [0, "created 'g' on http://s", "http://s/kages?id=g"]);
   r = await push(doc, "http://s", f.call);
   assert.equal(r.exit, 1); assert.match(r.lines[0], /already exists.*--replace/);
   r = await push(doc, "http://s", f.call, { replace: true });
@@ -34,7 +34,7 @@ test("push creates, refuses to overwrite, replaces on request, and is idempotent
   assert.ok(!f.calls.includes("patch_kage"), "nothing sent when nothing changed");
   const edited = { ...doc, title: "Changed" };
   r = await push(edited, "http://s/", f.call, { replace: true, publish: true });
-  assert.deepEqual(r.lines.map((l) => l.replace(/\(link:.*\)/, "(link)")), ["updated 'g' on http://s/", "published (link)", "http://s/artifacts?id=g"]);
+  assert.deepEqual(r.lines.map((l) => l.replace(/\(link:.*\)/, "(link)")), ["updated 'g' on http://s/", "published (link)", "http://s/kages?id=g"]);
   assert.equal(f.kages.get("g")!.title, "Changed");
   assert.ok(f.calls.includes("publish_kage"));
 });
@@ -96,7 +96,7 @@ test("the CLI verb pushes to a real HTTP server and sends the bearer token only 
     writeFileSync(file, JSON.stringify(sampleKage({ id: "p" })));
     let r = await runCli(["push", file, "--server", url], { cwd: dir });
     assert.equal(r.code, 0, r.err);
-    assert.match(r.out, new RegExp(`created 'p' on ${url}\\n${url}/artifacts\\?id=p`));
+    assert.match(r.out, new RegExp(`created 'p' on ${url}\\n${url}/kages\\?id=p`));
     assert.deepEqual(seen.map((s) => s.url), ["/api/get_kage", "/api/create_kage"]);
     assert.equal(seen[1].auth, undefined);
     assert.equal(seen[1].body.doc.id, "p");

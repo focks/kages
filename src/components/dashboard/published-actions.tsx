@@ -54,7 +54,7 @@ export function PublishedActions({ doc, uuid, readerState, onPresent }: { doc: K
       const result = await response.json();
       if (response.status === 401) { setLogin(true); setDupMessage("Sign in to save a copy to your workspace. Viewing and downloading do not require sign-in."); return; }
       if (!response.ok) throw new Error(result?.error?.msg || "Could not create a copy.");
-      location.assign("/artifacts?id=" + encodeURIComponent(id));
+      location.assign("/kages?id=" + encodeURIComponent(id));
     } catch (e) { setDupMessage((e as Error).message); } finally { setBusy(false); }
   }
   return <div className="relative flex shrink-0 items-start gap-2">

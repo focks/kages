@@ -7,11 +7,12 @@ import { createClient } from "@/lib/supabase/server";
 import { getStore } from "@/server/store-instance";
 import { workspaceOf } from "@/server/identity";
 import { safeNext } from "@/server/web-safety";
+import { callbackNext } from "@/server/host-routing";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") || "/";
+  const next = callbackNext(searchParams);
 
   if (code) {
     const supabase = await createClient();

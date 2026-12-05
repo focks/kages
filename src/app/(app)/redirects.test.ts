@@ -9,13 +9,29 @@ import { APP_REDIRECTS } from "./redirects.ts";
 
 const target = (source: string) => APP_REDIRECTS.find((r) => r.source === source);
 
-test("every old Kages list path 308s to the home page", () => {
-  for (const path of ["/artifacts", "/kages", "/library", "/studio"]) {
+// Next's own matcher for a plain source: exact path, query carried across.
+function follow(href: string): string | null {
+  const u = new URL(href, "https://getkages.com");
+  const r = target(u.pathname);
+  return r ? r.destination + u.search : null;
+}
+
+test("every old Kages list path 308s to the dashboard at /kages", () => {
+  for (const path of ["/artifacts", "/library", "/studio"]) {
     const r = target(path);
     assert.ok(r, `${path} has a redirect`);
-    assert.equal(r.destination, "/");
+    assert.equal(r.destination, "/kages");
     assert.equal(r.permanent, true, `${path} is permanent (308)`);
   }
+});
+
+test("/artifacts?id=a lands on /kages?id=a, and /kages itself is not redirected", () => {
+  assert.equal(follow("/artifacts?id=a"), "/kages?id=a");
+  assert.equal(target("/kages"), undefined);
+});
+
+test("the landing page's old internal address 308s to /", () => {
+  assert.equal(follow("/landing"), "/");
 });
 
 test("/designs 308s to the Designs section of Settings", () => {

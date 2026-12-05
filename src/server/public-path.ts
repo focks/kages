@@ -4,6 +4,8 @@ const PUBLIC = ["/gallery", "/onboarding", "/login", "/auth", "/k", "/r", "/embe
 
 /** Match path segments, never prefixes: /r/<uuid> is public, /reports is not. */
 export function isPublicPath(path: string): boolean {
+  // The root is the landing page, the same for every visitor. Exact match: "/" is a prefix of everything.
+  if (path === "/") return true;
   if (/^\/downloads\/ifocksh-kages-\d+\.\d+\.\d+\.tgz$/.test(path)) return true;
   return PUBLIC.some(prefix => path === prefix || path.startsWith(prefix + "/"));
 }

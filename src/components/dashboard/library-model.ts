@@ -80,7 +80,7 @@ export function parseQuery(sp: { get(name: string): string | null }): Query {
   };
 }
 
-/** Only non-default values are written, so the common URL is just `/artifacts`. */
+/** Only non-default values are written, so the common URL is just `/kages`. */
 export function serializeQuery(q: Query): URLSearchParams {
   const p = new URLSearchParams();
   if (q.q) p.set("q", q.q);

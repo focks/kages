@@ -86,7 +86,7 @@ export default function OnboardingPage() {
   return (
     <main className="min-h-dvh bg-background text-foreground">
       <div className="flex justify-end p-4">
-        <Button render={<Link href="/" />} nativeButton={false} variant="ghost" size="sm" className="text-muted-foreground">Skip tutorial <X className="size-4" /></Button>
+        <Button render={<Link href="/kages" />} nativeButton={false} variant="ghost" size="sm" className="text-muted-foreground">Skip tutorial <X className="size-4" /></Button>
       </div>
 
       <div className="mx-auto w-full max-w-2xl px-6 pb-24">
@@ -127,7 +127,7 @@ export default function OnboardingPage() {
         {allDone && (
           <div className="mt-8 flex flex-col items-center gap-3 rounded-xl border border-primary/40 bg-primary-soft/30 p-6 text-center">
             <p className="font-display text-[17px] font-[620]">Checklist reviewed. Confirm the agent’s get_setup result and first Kage on your Kages page.</p>
-            <Button render={<Link href="/" />} nativeButton={false}>Go to the app</Button>
+            <Button render={<Link href="/kages" />} nativeButton={false}>Go to the app</Button>
           </div>
         )}
       </div>

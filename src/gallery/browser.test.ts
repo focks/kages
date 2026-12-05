@@ -18,7 +18,7 @@ test('publish from Library, explore and upvote in Gallery, then remove the listi
   const wait=async(expression:string)=>{for(let i=0;i<300;i++){if(await ev(expression))return;await new Promise(r=>setTimeout(r,100));}throw Error(expression);};
   const nav=async(path:string)=>{await cdp.send('Page.navigate',{url:url+path},sessionId);await wait('!!document.body');};
   const clickText=async(selector:string,label:string)=>ev(`[...document.querySelectorAll(${JSON.stringify(selector)})].find(x=>x.textContent.trim()===${JSON.stringify(label)}).click()`);
-  const share=async()=>{await nav('/artifacts?id='+name);await wait("[...document.querySelectorAll('button')].some(x=>x.textContent.trim()==='Share')");await clickText('button','Share');};
+  const share=async()=>{await nav('/kages?id='+name);await wait("[...document.querySelectorAll('button')].some(x=>x.textContent.trim()==='Share')");await clickText('button','Share');};
   await share();await wait("[...document.querySelectorAll('[role=menuitem]')].some(x=>x.textContent.includes('Publish to gallery'))");await clickText('[role=menuitem]','Publish to gallery');
   await wait("document.body.innerText.includes('This Kage is now public')");
   assert.equal((await api('list_gallery')).items.find((c:any)=>c.uuid===uuid).upvotes,0);
