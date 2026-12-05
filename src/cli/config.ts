@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, statSync } 
 export const kagesHome = () => process.env.KAGES_CONFIG_HOME ?? join(homedir(), ".kages");
 const configFile = () => join(kagesHome(), "config.json");
 const cacheDir = () => join(kagesHome(), "cache");
+const RETIRED_API = "https://app.getkages.com";
 
 export interface Session {
   access_token: string;
@@ -27,7 +28,11 @@ export interface CliConfig {
 }
 
 export function readConfig(): CliConfig {
-  try { return JSON.parse(readFileSync(configFile(), "utf8")) as CliConfig; } catch { return {}; }
+  let cfg: CliConfig;
+  try { cfg = JSON.parse(readFileSync(configFile(), "utf8")) as CliConfig; } catch { return {}; }
+  // app.getkages.com now 308s to the apex, and fetch drops Authorization across that cross-origin redirect,
+  // so a CLI signed in before the move would silently go anonymous. Read the retired host as the apex.
+  return cfg.apiUrl === RETIRED_API ? { ...cfg, apiUrl: "https://getkages.com" } : cfg;
 }
 
 export function writeConfig(cfg: CliConfig): void {

@@ -79,7 +79,7 @@ passed rendered review in explicit dark appearance at 390px.
 Release checkpoint: commit `3c2248b` pushed to main. Vercel deployment
 `G9gVHnF6YDfXkBsk9vnn8EGZz1Cs` reports success. Authenticated cloud list_systems
 returns core 1.16.0, ledger 2.13.0 and atelier 1.12.0; get_contract returns
-core/canvas@1.0.0. The public app.getkages.com pinned bundle.js, bundle.css and
+core/canvas@1.0.0. The public getkages.com pinned bundle.js, bundle.css and
 tokens.css all match the committed manifest's SHA-384 integrity values. The
 manifest JSON itself requires authentication, so it was not used as public proof.
 The full objective remains open: remaining checklist items and four final cloud
@@ -160,10 +160,10 @@ and diagram selection/quiz/restart; every mobile view fit without horizontal
 overflow. The user's existing shared-project URL also returned its repo/title/
 items anonymously with HTTP 200.
 
-- [allocation-lab-polish-20261024](https://app.getkages.com/k/8deb3af0-debb-47d6-9f0d-e9f6d7b6cca3)
-- [evidence-workbench-polish-20261024](https://app.getkages.com/k/d14796ff-dc86-4bdf-bd45-48c08a65995e)
-- [signal-field-guide-polish-20261024](https://app.getkages.com/k/332d7de4-183c-40e1-85ce-14e658f02e84)
-- [systems-classroom-polish-20261024](https://app.getkages.com/k/71ae84be-7d7f-4033-bca5-dca0e1b2ad2a)
+- [allocation-lab-polish-20261024](https://getkages.com/k/8deb3af0-debb-47d6-9f0d-e9f6d7b6cca3)
+- [evidence-workbench-polish-20261024](https://getkages.com/k/d14796ff-dc86-4bdf-bd45-48c08a65995e)
+- [signal-field-guide-polish-20261024](https://getkages.com/k/332d7de4-183c-40e1-85ce-14e658f02e84)
+- [systems-classroom-polish-20261024](https://getkages.com/k/71ae84be-7d7f-4033-bca5-dca0e1b2ad2a)
 
 The full delivery checklist above is satisfied. Public state remains session-only
 unless a host supplies persistence, and numerical demos are explicitly synthetic.

@@ -39,4 +39,4 @@ export function filesFor(provider: ProviderId, scope: "project" | "global", base
 
 /** What to run to wire the tools, per provider. Printed, never executed. */
 export const MCP_ADD: Record<string, string> = { claude: "claude mcp add kages -- kages mcp", codex: "codex mcp add kages -- kages mcp" };
-export const HOSTED_MCP = "https://app.getkages.com/api/mcp";
+export const HOSTED_MCP = "https://getkages.com/api/mcp";

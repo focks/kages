@@ -3,7 +3,7 @@
   "mcpServers": {
     "kages": {
       "type": "streamable-http",
-      "url": "https://app.getkages.com/api/mcp"
+      "url": "https://getkages.com/api/mcp"
     }
   }
 }

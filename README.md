@@ -11,14 +11,14 @@ provenance — rendered live in the browser and shareable by link.
 [![CI](https://github.com/focks/kages/actions/workflows/ci.yml/badge.svg)](https://github.com/focks/kages/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-🔗 **Live:** https://getkages.com · **App:** https://app.getkages.com · 📖 **Docs:** https://app.getkages.com/docs
+🔗 **Live:** https://getkages.com · 📖 **Docs:** https://getkages.com/docs
 
 ## Quick start
 
 Install the CLI from the hosted release and wire it to your agent (the command is `kages`):
 
 ```bash
-npm install -g https://app.getkages.com/downloads/ifocksh-kages-0.2.0.tgz
+npm install -g https://getkages.com/downloads/ifocksh-kages-0.2.0.tgz
 kages --version
 claude mcp add kages -- kages mcp    # or: codex mcp add kages -- kages mcp
 ```
@@ -176,7 +176,7 @@ kages setup skills --harness claude --harness codex
 `setup skills` installs the same skill packs where each harness loads them
 (`~/.claude/skills/kages-<system>/SKILL.md`, `~/.agents/skills/kages-<system>/SKILL.md`)
 and prints the one-liner to register the server (`claude mcp add kages -- kages mcp`).
-Start with `/onboarding`: sign in, then run `kages auth login --url https://app.getkages.com` (or your own instance's URL) and `kages remote get_setup`. Workspace provisioning is automatic. From the connected agent call `get_setup`, then `get_context`; the latter includes the authoring skill and `get_authoring_guide` retrieves references without relying on prompts.
+Start with `/onboarding`: sign in, then run `kages auth login --url https://getkages.com` (or your own instance's URL) and `kages remote get_setup`. Workspace provisioning is automatic. From the connected agent call `get_setup`, then `get_context`; the latter includes the authoring skill and `get_authoring_guide` retrieves references without relying on prompts.
 
 Signed in (`kages auth login`) the server acts on your cloud workspace; without login cloud creation is blocked. For intentional offline work use `kages mcp --local`. Local publishing has no hosted URL.
 

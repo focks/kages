@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
       { source: "/library", destination: "/artifacts", permanent: false },
       // The Studio editor is gone; its old links land in the Library, where New Kage lives.
       { source: "/studio", destination: "/artifacts", permanent: false },
+      // A Kage has one link. /k shows its owner the current draft, so the old owner-only preview is that link.
+      { source: "/preview/:id", destination: "/k/:id", permanent: true },
     ];
   },
 };

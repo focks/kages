@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "kages": {
-      "url": "https://app.getkages.com/api/mcp"
+      "url": "https://getkages.com/api/mcp"
     }
   }
 }

@@ -87,7 +87,7 @@ export default function LandingPage() {
             <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-muted-foreground">
               Kages is the provider-neutral store where every agent — Claude, Codex, Cursor, anything that speaks MCP — reads and writes the same versioned, signed artifact. No vendor lock-in, full history, shareable by link.
             </p>
-            <div className="mt-8"><Terminal lines={[CLI_INSTALL, "kages auth login --url https://app.getkages.com", "claude mcp add kages -- kages mcp"]} /></div>
+            <div className="mt-8"><Terminal lines={[CLI_INSTALL, "kages auth login --url https://getkages.com", "claude mcp add kages -- kages mcp"]} /></div>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Button render={<Link href={APP_URL} />} nativeButton={false} size="lg" className="font-mono">open the app <ArrowRight className="size-4" /></Button>
               <Button render={<Link href="/gallery" />} nativeButton={false} size="lg" variant="outline" className="font-mono">explore the gallery</Button>
@@ -130,7 +130,7 @@ export default function LandingPage() {
           <div className="min-w-0 max-w-2xl">
             <h2 className="font-display text-[30px] leading-[1.08] font-[680] tracking-[-0.02em] sm:text-[38px]">Wire up your agent.</h2>
             <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">Sign in, verify your workspace, and connect your agent. The command stays <code className="font-mono text-[0.9em]">kages</code>.</p>
-            <div className="mt-6"><Terminal lines={[CLI_INSTALL, "kages auth login --url https://app.getkages.com", "kages remote get_setup", "claude mcp add kages -- kages mcp"]} /></div>
+            <div className="mt-6"><Terminal lines={[CLI_INSTALL, "kages auth login --url https://getkages.com", "kages remote get_setup", "claude mcp add kages -- kages mcp"]} /></div>
             <p className="mt-8 text-[15px] leading-relaxed text-muted-foreground">Have access to the Kages GitHub repository? You can also install its plugin with the authoring skills included.</p>
             <div className="mt-4"><Terminal label="claude code" prompt="" lines={["/plugin marketplace add focks/kages", "/plugin install kages@kages"]} /></div>
             <p className="mt-3 font-mono text-[12px] text-muted-foreground">Codex: codex plugin marketplace add focks/kages</p>
