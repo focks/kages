@@ -44,7 +44,7 @@ test("analytical report supports selection, scenario/reset, mobile bars and whee
     await evaluate("document.querySelector('input[value=alternate]').click()"); await delay(100);
     assert.ok(await evaluate("document.querySelector('.kg-analytical-bars__value').textContent.includes('90K')"));
     assert.equal(await evaluate("getComputedStyle(document.querySelector('.kg-analytical-bars__bar')).backgroundColor"), color);
-    await evaluate("[...document.querySelectorAll('summary')].find(b=>b.textContent==='Use this Kage').click()", sessionId);
+    await evaluate("[...document.querySelectorAll('summary')].find(b=>b.textContent==='More').click()", sessionId);
     await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Copy link to this view').click()", sessionId);
     await delay(100);
     const shared = await evaluate("window.__copiedView", sessionId);

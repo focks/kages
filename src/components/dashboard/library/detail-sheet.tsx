@@ -2,20 +2,19 @@
 
 // The selected Kage, as a slide-over panel on top of the library instead of a
 // permanent half-screen: the grid keeps the room when nothing is open, and a
-// card opens into Overview / Preview / Versions / Describe. Preview renders the
-// real KageRenderer inline (lazily, only on that tab); fullscreen is one button
-// away. Every action is an operation over REST, same as any other client.
+// card opens into Preview / Discussion / Details (overview, history and the text
+// view in one place). Preview renders the real KageRenderer inline; fullscreen is
+// one button away. Who can see it is the Share control's job, so there is no
+// status menu here: the only item actions are Duplicate, Export, Archive and
+// Delete. Every action is an operation over REST, same as any other client.
 
 import { useEffect, useState } from "react";
-import { Copy, Download, Expand, Folder, History } from "lucide-react";
+import { Archive, ArchiveRestore, Copy, Download, Expand, Folder, History, Share2, Trash2 } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ShareMenu } from "@/components/dashboard/share-menu";
-import { StatusMenu } from "@/components/dashboard/status-menu";
-import { KageFrame, StateBadge, SystemChip, ValidationStatus, op, relTime, type KageCard } from "@/components/dashboard/kage-ui";
+import { AccessBadge, KageFrame, SystemChip, ValidationStatus, op, relTime, type KageCard } from "@/components/dashboard/kage-ui";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { DesignSelect, useDesigns } from "@/components/dashboard/designs/design-select";
@@ -25,7 +24,6 @@ import { discussionStats } from "@/components/dashboard/comments/comment-model";
 import type { CommentsApi } from "@/components/dashboard/comments/use-comments";
 import type { KageDoc } from "@/engine/types";
 import { PolishPanel } from "./polish-panel";
-import { EmbedSettings } from "./embed-settings";
 
 export interface VersionMeta {
   ref: string; v: number; state: string; createdAt: string; digest: string;
@@ -43,7 +41,8 @@ interface Props {
   workspace: string;
   onClose: () => void;
   onFullscreen: () => void;
-  onClone: (name: string) => void;
+  onShare: () => void;
+  onDuplicate: (name: string) => void;
   onExport: (name: string) => void;
   onChanged: () => Promise<void>;
   onDeleted: () => Promise<void>;
@@ -110,9 +109,34 @@ function ProjectPicker({ name, repo, projects, onChanged }: { name: string; repo
   );
 }
 
+/** Archive (or Restore) and Delete: the lifecycle moves that are about keeping
+ *  a Kage, not about who sees it. Restore lands Private (the store resets
+ *  visibility on archive), so it never re-exposes what was once shared. Delete is
+ *  irreversible, so it confirms first and reads as destructive. */
+function ItemActions({ name, state, onChanged, onDeleted }: { name: string; state: string; onChanged: () => Promise<void>; onDeleted: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false);
+  async function act(operation: "archive_kage" | "restore_kage" | "delete_kage") {
+    if (operation === "delete_kage" && !window.confirm(`Permanently delete “${name}”? This removes it and its history and can't be undone.`)) return;
+    setBusy(true);
+    try {
+      await op(operation, { name });
+      toast.success(operation === "delete_kage" ? `Deleted “${name}”` : operation === "archive_kage" ? "Archived" : "Restored as Private");
+      await (operation === "delete_kage" ? onDeleted() : onChanged());
+    } catch (e) { toast.error(String((e as Error).message)); } finally { setBusy(false); }
+  }
+  return (
+    <>
+      {state === "archived"
+        ? <Button size="sm" variant="outline" disabled={busy} onClick={() => void act("restore_kage")}><ArchiveRestore /> Restore</Button>
+        : <Button size="sm" variant="outline" disabled={busy} onClick={() => void act("archive_kage")}><Archive /> Archive</Button>}
+      <Button size="sm" variant="outline" disabled={busy} onClick={() => void act("delete_kage")} className="text-danger hover:text-danger"><Trash2 /> Delete</Button>
+    </>
+  );
+}
+
 const overline = "font-mono text-[11px] leading-[14px] font-medium uppercase tracking-[0.06em] text-muted-foreground";
 
-export function DetailSheet({ card, doc, versions, describe, comments, workspace, onClose, onFullscreen, onClone, onExport, onChanged, onDeleted }: Props) {
+export function DetailSheet({ card, doc, versions, describe, comments, workspace, onClose, onFullscreen, onShare, onDuplicate, onExport, onChanged, onDeleted }: Props) {
   // Tabs are controlled so the Discussion tab can send you to the page: clicking
   // a comment's @block chip switches to Preview and flashes that block.
   const [tab, setTab] = useState("preview");
@@ -128,23 +152,21 @@ export function DetailSheet({ card, doc, versions, describe, comments, workspace
           <>
             <SheetHeader className="gap-2 border-b p-5 pr-14">
               <div className="flex flex-wrap items-center gap-2">
-                <StateBadge state={card.state} />
-                <Badge variant="secondary" className="capitalize">{card.visibility}</Badge>
+                <AccessBadge state={card.state} visibility={card.visibility} />
                 <SystemChip system={card.system} />
               </div>
               <SheetTitle className="font-display text-[22px] leading-7 font-[650] tracking-[-0.01em]">{card.title}</SheetTitle>
               <SheetDescription className="text-sm text-muted-foreground">{card.description || "No description yet."}</SheetDescription>
               <p className="font-mono text-xs text-muted-foreground">{card.ref}</p>
               <div className="mt-1 flex flex-wrap gap-2">
+                <Button size="sm" onClick={onShare}><Share2 /> Share</Button>
                 <Button size="sm" variant="outline" disabled={!doc} onClick={onFullscreen}><Expand /> Fullscreen</Button>
-                <Button size="sm" variant="outline" onClick={() => onClone(card.name)}><Copy /> Clone</Button>
+                <Button size="sm" variant="outline" onClick={() => onDuplicate(card.name)}><Copy /> Duplicate</Button>
                 <Button size="sm" variant="outline" onClick={() => onExport(card.name)}><Download /> Export</Button>
-                <ShareMenu name={card.name} uuid={card.uuid} state={card.state} visibility={card.visibility} gallery={card.gallery} version={card.version} onChanged={onChanged} />
-                <StatusMenu name={card.name} state={card.state} onChanged={onChanged} onDeleted={onDeleted} />
+                <ItemActions name={card.name} state={card.state} onChanged={onChanged} onDeleted={onDeleted} />
               </div>
               <DesignPicker name={card.name} current={doc?.design ?? ""} pinned={doc?.resolved?.design?.name} onChanged={onChanged} />
               {doc && <PolishPanel name={card.name} doc={doc} onChanged={onChanged} />}
-              {doc && <EmbedSettings name={card.name} version={card.version} doc={doc} onChanged={onChanged} />}
               <ProjectPicker name={card.name} repo={card.repo} projects={card.projects?.length ? card.projects : [card.repo]} onChanged={onChanged} />
             </SheetHeader>
 
@@ -152,9 +174,7 @@ export function DetailSheet({ card, doc, versions, describe, comments, workspace
               <TabsList variant="line" className="w-full justify-start gap-4 border-b">
                 <TabsTrigger value="preview" className="flex-none">Preview</TabsTrigger>
                 <TabsTrigger value="discussion" className="flex-none">Discussion {stats.total > 0 && <span className="rounded-sm bg-muted px-1.5 font-mono text-[11px] text-muted-foreground">{stats.open > 0 ? `${stats.open} open` : stats.total}</span>}</TabsTrigger>
-                <TabsTrigger value="overview" className="flex-none">Overview</TabsTrigger>
-                <TabsTrigger value="versions" className="flex-none">Versions <span className="rounded-sm bg-muted px-1.5 font-mono text-[11px] text-muted-foreground">{versions.length}</span></TabsTrigger>
-                <TabsTrigger value="describe" className="flex-none">Describe</TabsTrigger>
+                <TabsTrigger value="details" className="flex-none">Details</TabsTrigger>
               </TabsList>
 
               <TabsContent value="preview" className="mt-4">
@@ -169,7 +189,7 @@ export function DetailSheet({ card, doc, versions, describe, comments, workspace
                 <DiscussionPanel api={comments} doc={doc} onJump={jump} />
               </TabsContent>
 
-              <TabsContent value="overview" className="mt-4">
+              <TabsContent value="details" className="mt-4 space-y-8">
                 <dl className="grid max-w-xl grid-cols-[150px_1fr] gap-y-3 text-sm">
                   <dt className="text-muted-foreground">Project</dt>
                   <dd className="inline-flex items-center gap-1.5 font-mono"><Folder className="size-3.5 text-muted-foreground" />{workspace} / {card.repo}</dd>
@@ -187,10 +207,9 @@ export function DetailSheet({ card, doc, versions, describe, comments, workspace
                   <dt className="text-muted-foreground">Root block</dt><dd className="font-mono">{doc?.root ?? "…"}</dd>
                   <dt className="text-muted-foreground">Lockfile</dt><dd>{doc?.resolved ? `${Object.keys(doc.resolved.blocks).length} pinned refs` : "…"}</dd>
                 </dl>
-              </TabsContent>
 
-              <TabsContent value="versions" className="mt-4">
-                <p className={overline}>History, newest first</p>
+                <section aria-label="Versions">
+                <p className={overline}>Versions, newest first · {versions.length}</p>
                 <div className="mt-2 divide-y">
                   {[...versions].reverse().map((v) => (
                     <div key={v.v} className="grid grid-cols-[auto_1fr_auto] items-center gap-3 py-3">
@@ -199,14 +218,16 @@ export function DetailSheet({ card, doc, versions, describe, comments, workspace
                         <div className="text-sm">{v.change.summary} <span className="text-xs text-muted-foreground">· {v.change.ops} ops · {v.change.blocksTouched.length} blocks</span></div>
                         <div className="truncate font-mono text-xs text-muted-foreground">{v.author.principal}{v.author.runtime?.framework ? ` · ${v.author.runtime.framework}` : ""} · {v.digest.slice(0, 19)}…</div>
                       </div>
-                      <div className="flex items-center gap-2"><StateBadge state={v.state} /><span className="text-xs text-muted-foreground">{relTime(v.createdAt)}</span></div>
+                      <div className="flex items-center gap-2">{v.state === "published" && <span className="text-xs text-success">Shared</span>}<span className="text-xs text-muted-foreground">{relTime(v.createdAt)}</span></div>
                     </div>
                   ))}
                 </div>
-              </TabsContent>
+                </section>
 
-              <TabsContent value="describe" className="mt-4">
-                <pre className="overflow-auto rounded-xl border bg-muted p-4 font-mono text-[12.5px] leading-[18px]">{describe || "…"}</pre>
+                <section aria-label="Text view">
+                <p className={overline}>Text view</p>
+                <pre className="mt-2 overflow-auto rounded-xl border bg-muted p-4 font-mono text-[12.5px] leading-[18px]">{describe || "…"}</pre>
+                </section>
               </TabsContent>
             </Tabs>
           </>
