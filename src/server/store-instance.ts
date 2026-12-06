@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Store } from "../store/store.ts";
 import { toGenerated, fromGenerated } from "../engine/generate.ts";
-import { loadSnapshotRev, loadHeadsSnapshot, casSave, baselineOf, persistenceEnabled } from "./persistence.ts";
+import { loadSnapshotRev, loadHeadsSnapshot, loadKageSnapshot, readScope, headsSuffice, casSave, baselineOf, persistenceEnabled } from "./persistence.ts";
+import type { StoreSnapshot } from "../store/store.ts";
 import { introKages } from "./intro-kages.ts";
 import { recommendedExamples } from "../packs/curated-examples.ts";
 import type { OpResult } from "../adapters/operations.ts";
@@ -46,13 +47,33 @@ export async function getStore(workspace = "acme"): Promise<Store> {
   return initPromises.get(workspace)!;
 }
 
+/** A store restored from a partial load (heads only, or one Kage). It lacks history, other Kages or the
+ *  audit log, so saving it would delete what it never loaded. Every save path serializes through
+ *  snapshot(), so refusing that here makes the mistake loud instead of a silent data loss. */
+export function partialStore(snap: StoreSnapshot): Store {
+  const store = Store.restore(snap);
+  store.snapshot = () => { throw new Error("refusing to snapshot a store built from a partial load; writes must load the full workspace"); };
+  return store;
+}
+
 /** A read-only store holding just each Kage's latest version. Falls back to the full
  *  store when a shipped example still needs backfilling, because only that path commits it. */
 export async function getHeadsStore(workspace = "acme"): Promise<Store> {
   const heads = await loadHeadsSnapshot(workspace);
   if (!heads) return getStore(workspace);
-  const store = Store.restore(heads);
+  const store = partialStore(heads);
   return backfillExamples(store, workspace) ? getStore(workspace) : store;
+}
+
+/** The smallest store a read op can be answered from: one Kage for a single-Kage read, else every head,
+ *  else the whole workspace. Every level answers through the same store gates (authorizeRead), so the
+ *  access decision does not move. The one-Kage path skips the example backfill: that runs on the list
+ *  reads, which come first, and a missing workspace still falls through to seeding. */
+export async function getReadStore(workspace: string, op: string, params: Record<string, unknown> = {}): Promise<Store> {
+  const scope = readScope(op, params);
+  const one = scope && await loadKageSnapshot(workspace, scope);
+  if (one) return partialStore(one);
+  return headsSuffice(op, params) ? getHeadsStore(workspace) : getStore(workspace);
 }
 
 /** Run a write against a workspace with optimistic concurrency. Without Supabase

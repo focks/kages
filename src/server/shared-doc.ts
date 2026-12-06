@@ -6,7 +6,7 @@
 // from the verified session, never the request, so this never reaches into anyone else's workspace.
 import type { KageDoc } from "../engine/types.ts";
 import { getPublicShare, sharesEnabled } from "./public-shares.ts";
-import { getHeadsStore, getStore } from "./store-instance.ts";
+import { getReadStore, getStore } from "./store-instance.ts";
 import type { Provenance } from "../store/types.ts";
 
 // identity.ts and run-op.ts pull in next/headers, which node --test cannot load; this mirrors its ANON_PRINCIPAL and Identity.
@@ -20,10 +20,10 @@ const notFound: SharedDoc = { ok: false, status: 404, code: "not_found", msg: "n
  *  caching: the owner's draft must not be stored under the bare URL. Without it, only published heads resolve. */
 export async function readSharedDoc(uuid: string, viewer?: Viewer): Promise<SharedDoc> {
   if (viewer && viewer.author.principal !== ANON_PRINCIPAL) {
-    // What get_kage (the read /preview ran) does for a uuid: the caller's own workspace, latest head, and the
-    // store's authorizeRead gate. A miss falls through to the public read, never to another workspace.
+    // What get_kage (the read /preview ran) does for a uuid: the caller's own workspace, that one Kage's latest
+    // head, and the store's authorizeRead gate. A miss falls through to the public read, never to another workspace.
     try {
-      const store = await getHeadsStore(viewer.workspace);
+      const store = await getReadStore(viewer.workspace, "get_kage", { uuid });
       const name = store.nameByUuid(uuid);
       const own = name ? store.authorizeRead(name, viewer.author) : undefined;
       if (own?.ok) return { ok: true, doc: own.record.doc };

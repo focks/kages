@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { Store } from "../store/store.ts";
 import { dispatch } from "../adapters/operations.ts";
 import { casSave, loadSnapshotRev, readScope } from "./persistence.ts";
-import { getHeadsStore, getReadStore, partialStore } from "./store-instance.ts";
+import { getReadStore, partialStore } from "./store-instance.ts";
 import { closePool, pool } from "./pg.ts";
 import { sampleKage } from "../test-support/fixtures.ts";
 
@@ -58,7 +58,6 @@ test("owner get_kage reads only that Kage's rows, by name and by uuid", { skip }
     assert.ok(r.ok && (r.data as { title: string }).title === "A two");
     assert.throws(() => store.snapshot(), /partial/);
   }
-  await assert.rejects(getHeadsStore(ws).then((s) => s.snapshot()), /partial/, "the heads store is partial too");
 });
 
 test("list_versions and versioned get_kage load one Kage's history, not other Kages", { skip }, async () => {

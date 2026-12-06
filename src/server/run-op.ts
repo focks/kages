@@ -7,8 +7,7 @@ import { authMode } from "./auth-mode.ts";
 // route and the MCP route call this, so the two behave identically.
 
 import { dispatch, isWriteOp, type OpResult } from "../adapters/operations.ts";
-import { getStore, getHeadsStore, mutateStore } from "./store-instance.ts";
-import { headsSuffice } from "./persistence.ts";
+import { getReadStore, mutateStore } from "./store-instance.ts";
 import { anonWriteBlocked } from "./identity.ts";
 import type { Provenance } from "../store/types.ts";
 import { chooseSink } from "../cli/advice-sinks.ts";
@@ -43,7 +42,7 @@ export async function executeOp(
     }
     if (!write) {
       const galleryEntries = op === "list_gallery" ? await readGalleryEntries() : undefined;
-      const store = await (headsSuffice(op, params) ? getHeadsStore(workspace) : getStore(workspace));
+      const store = await getReadStore(workspace, op, params);
       return dispatch({ store, author, adapter, connection, galleryEntries, adviceLog: sink }, op, params);
     }
 

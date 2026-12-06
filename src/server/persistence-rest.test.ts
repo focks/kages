@@ -58,3 +58,18 @@ test("every REST call carries an abort signal so a hung PostgREST cannot hold a 
   assert.equal(seen.length, 4);
   seen.forEach((s, i) => assert.ok(s instanceof AbortSignal, `call ${i} had no signal`));
 });
+
+test("REST one-Kage reads call kages_load_kage with the scope, and fall back on a database without it", async () => {
+  const { loadKageSnapshot } = await import("./persistence.ts");
+  let body: unknown;
+  globalThis.fetch = async (url, init) => {
+    assert.match(String(url), /rpc\/kages_load_kage$/);
+    body = JSON.parse(String(init?.body));
+    return Response.json({ rev: 4, meta: { workspace: "w", grants: [] }, kages: [] });
+  };
+  const snap = await loadKageSnapshot("w", { name: null, uuid: "u", history: true });
+  assert.deepEqual(body, { p_ws: "w", p_name: null, p_uuid: "u", p_history: true });
+  assert.deepEqual(snap?.kages, []);
+  globalThis.fetch = async () => new Response(null, { status: 404 }); // function not migrated yet
+  assert.equal(await loadKageSnapshot("w", { name: "k", uuid: null, history: false }), null);
+});
