@@ -40,7 +40,7 @@ test("heads load matches the full load at the latest version", { skip: !url, tim
   assert.deepEqual(a, b);
   const got = dispatch(ctx(Store.restore(heads!)), "get_kage", { name: "heads" });
   assert.ok(got.ok && (got.data as { title: string }).title === "Two");
-  assert.equal(baselineOf(full!.snapshot).get("heads")?.n, 2);
+  assert.equal(baselineOf(full!.snapshot).kages.get("heads")?.n, 2);
 });
 
 test("a Kage row with no versions is left out of the heads and one-Kage loads, not returned as null", { skip: !url, timeout: 30000 }, async () => {
