@@ -309,7 +309,9 @@ export class Store {
   canAccess(record: VersionRecord, author: Provenance): boolean {
     const repo = Store.repoOfRef(record.ref);
     if (this.allowed(author, repo, "read")) return true;
-    return record.state === "published" && (record.visibility === "link" || record.visibility === "public");
+    if (record.state !== "published") return false;
+    // A workspace member (role set by the server after a per-request lookup) also opens `workspace` visibility.
+    return record.visibility === "link" || record.visibility === "public" || (record.visibility === "workspace" && author.role === "viewer");
   }
 
   /** Resolve a readable version or a structured denial — the gate every read
@@ -527,7 +529,9 @@ export class Store {
    *  project with nothing readable still appears with count 0 if it is in the registry. */
   listProjects(author: Provenance): ProjectCount[] {
     const counts = new Map<string, number>();
-    for (const name of this.projects) counts.set(name, 0); // registry entries appear even when empty
+    // Registry entries appear even when empty, but not to a workspace member (role set): an empty or private-only
+    // project's name is the owner's, and a viewer sees only projects holding something they can open.
+    if (!author.role) for (const name of this.projects) counts.set(name, 0);
     for (const kage of this.kages.values()) {
       const head = kage.versions[kage.versions.length - 1];
       if (!head || !this.canAccess(head, author)) continue;

@@ -2,11 +2,13 @@
 // cannot disagree about who may read what. Errors are a status plus the same body shape.
 //
 // Two readers, one link: anyone gets the published link/public head; a signed-in viewer additionally gets
-// whatever their own workspace lets them read (the draft /preview used to show). The viewer's workspace comes
+// whatever their own workspace lets them read (the draft /preview used to show), and what a workspace they are
+// a member of shares with `workspace` visibility. The viewer's workspace comes
 // from the verified session, never the request, so this never reaches into anyone else's workspace.
 import type { KageDoc } from "../engine/types.ts";
 import { getPublicShare, sharesEnabled } from "./public-shares.ts";
 import { getReadStore, getStore } from "./store-instance.ts";
+import { memberships } from "./members.ts";
 import type { Provenance } from "../store/types.ts";
 
 // identity.ts and run-op.ts pull in next/headers, which node --test cannot load; this mirrors its ANON_PRINCIPAL and Identity.
@@ -29,6 +31,20 @@ export async function readSharedDoc(uuid: string, viewer?: Viewer): Promise<Shar
       if (own?.ok) return { ok: true, doc: own.record.doc };
     } catch {
       // A visitor's own workspace failing to load must not hide a published Kage from them: fall through.
+    }
+    // Then the workspaces they are a member of, looked up now (never cached), so a revoked member is refused on
+    // the next read. The role rides on the author into the same authorizeRead gate, which opens `workspace`
+    // visibility to it and nothing more. ponytail: one Kage-scoped load per membership; add a uuid→workspace lookup
+    // if people come to belong to many workspaces.
+    try {
+      for (const m of await memberships(viewer.author)) {
+        const store = await getReadStore(m.workspace, "get_kage", { uuid });
+        const name = store.nameByUuid(uuid);
+        const r = name ? store.authorizeRead(name, { ...viewer.author, role: m.role }) : undefined;
+        if (r?.ok) return { ok: true, doc: r.record.doc };
+      }
+    } catch {
+      // Same rule: a membership lookup failing must not hide a published Kage; fall through to the public read.
     }
   }
   if (sharesEnabled()) {

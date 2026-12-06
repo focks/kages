@@ -72,7 +72,8 @@ export async function getSessionUser(req?: Request, bearerOnly = false) {
   }
 }
 
-export interface Identity { author: Provenance; workspace: string; }
+/** `email` is the verified session's, when signed in; it only labels invites (src/server/members.ts). */
+export interface Identity { author: Provenance; workspace: string; email?: string; }
 
 /** Resolve the acting identity + workspace for the current request. */
 export async function resolveIdentity(req?: Request, bearerOnly = false): Promise<Identity> {
@@ -84,5 +85,6 @@ export async function resolveIdentity(req?: Request, bearerOnly = false): Promis
   return {
     author: { principal: `user:${user.id}`, runtime: { framework: "next", adapter: "rest" } },
     workspace: workspaceOf(user.id),
+    email: user.email ?? undefined,
   };
 }

@@ -27,6 +27,9 @@ export interface Runtime {
 export interface Provenance {
   principal: string;
   onBehalfOf?: string;
+  /** Set only by the server, per request, after a live membership lookup for the workspace being read
+   *  (src/server/members.ts actAs). Never taken from a caller and never persisted: viewers do not write versions. */
+  role?: "viewer";
   runtime?: Runtime;
   run?: string;
   inputs?: Array<{ kind: string; ref: string; redacted?: boolean }>;

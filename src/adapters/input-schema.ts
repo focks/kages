@@ -39,6 +39,7 @@ const shared: Record<string, InputSchema> = {
   naReasons: { type: "object", additionalProperties: str },
   priorities: { type: "array", items: { type: "object", required: ["sev", "title", "fix"], properties: { sev: choice("P0", "P1", "P2", "P3"), title: str, why: str, fix: str, command: str, block: str, status: choice("open", "fixed", "wontfix") }, additionalProperties: false } },
   render: { type: "object", properties: { widths: { type: "array", items: integer }, findings: strings, shots: strings, unavailable: str } },
+  email: str, user: str, role: choice("viewer"),
   blocks: strings, projects: strings, types: strings, ttl: { type: "number", minimum: 1, maximum: 3600 }, x: { type: "number", minimum: 0, maximum: 1 }, y: { type: "number", minimum: 0, maximum: 1 }, value: { type: "integer", enum: [-1, 0, 1] },
 };
 
@@ -71,6 +72,9 @@ const DESCRIPTIONS: Record<string, string> = {
   text: "The text to search or parse",
   blocks: "Block ids; `root` claims the document's structure",
   ttl: "Lease length in seconds",
+  email: "The Google account email the invite is for",
+  role: "viewer: opens Kages shared with workspace visibility and comments (the only role today)",
+  user: "A member's user id, from list_members",
 };
 
 /** Every declared parameter must have a type; newly added operations cannot silently publish empty schemas. */
