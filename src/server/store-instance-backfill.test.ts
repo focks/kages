@@ -40,7 +40,7 @@ function serve(row: unknown, save: () => Response) {
   const saves: string[] = [];
   globalThis.fetch = async (url) => {
     const fn = String(url).split("/rpc/")[1];
-    if (fn === "kages_save") { saves.push(fn); return save(); }
+    if (fn === "kages_save2") { saves.push(fn); return save(); }
     return Response.json(row);
   };
   return saves;

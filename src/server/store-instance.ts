@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Store } from "../store/store.ts";
 import { toGenerated, fromGenerated } from "../engine/generate.ts";
-import { loadSnapshotRev, loadHeadsSnapshot, loadKageSnapshot, readScope, headsSuffice, casSave, baselineOf, persistenceEnabled } from "./persistence.ts";
+import { loadSnapshotRev, loadHeadsSnapshot, loadKageSnapshot, loadCardsSnapshot, CARD_OPS, readScope, headsSuffice, casSave, baselineOf, persistenceEnabled } from "./persistence.ts";
 import type { StoreSnapshot } from "../store/store.ts";
 import { introKages } from "./intro-kages.ts";
 import { recommendedExamples } from "../packs/curated-examples.ts";
@@ -38,9 +38,10 @@ const initPromises = new Map<string, Promise<Store>>();
  *  workspace is cached independently so a signed-in user's data never mixes with
  *  another's. The init promise is cached so concurrent cold-start requests share
  *  one initialisation. */
-export async function getStore(workspace = "acme"): Promise<Store> {
+export async function getStore(workspace = "acme", opts: { logs?: boolean } = {}): Promise<Store> {
   // Persistent reads must observe other instances' commits, including revocations.
-  if (persistenceEnabled()) return initStore(workspace);
+  // Only a read that shows the event stream (subscribe) loads audit and events.
+  if (persistenceEnabled()) return initStore(workspace, !!opts.logs);
   const cached = stores.get(workspace);
   if (cached) return cached;
   if (!initPromises.has(workspace)) initPromises.set(workspace, initStore(workspace));
@@ -70,11 +71,17 @@ export async function getHeadsStore(workspace = "acme"): Promise<Store> {
  *  access decision does not move. A one-Kage miss on a shipped example's name, or a
  *  missing workspace, falls through to the wider loads that backfill and seed. */
 export async function getReadStore(workspace: string, op: string, params: Record<string, unknown> = {}): Promise<Store> {
+  if (CARD_OPS.has(op)) {
+    const cards = await loadCardsSnapshot(workspace);
+    // ponytail: a missing shipped example sends the list to the heads path, which backfills it; an example
+    // that cannot be created keeps this workspace's lists on that slower path.
+    if (cards && recommendedExamples().every((d) => cards.kages.some((k) => k.name === d.id))) return partialStore(cards);
+  }
   const scope = readScope(op, params);
   const one = scope && await loadKageSnapshot(workspace, scope);
   // A miss on a shipped example's name may be one the workspace predates: the heads path backfills it.
   if (one && (one.kages.length || !recommendedExamples().some((d) => d.id === scope.name))) return partialStore(one);
-  return headsSuffice(op, params) ? getHeadsStore(workspace) : getStore(workspace);
+  return headsSuffice(op, params) ? getHeadsStore(workspace) : getStore(workspace, { logs: op === "subscribe" });
 }
 
 /** Run a write against a workspace with optimistic concurrency. Without Supabase
@@ -121,14 +128,14 @@ function buildSeeded(workspace: string): Store {
   return store;
 }
 
-async function initStore(workspace: string): Promise<Store> {
+async function initStore(workspace: string, logs = false): Promise<Store> {
   if (!persistenceEnabled()) {
     const store = buildSeeded(workspace);
     stores.set(workspace, store);
     return store;
   }
   for (let attempt = 0; attempt < 5; attempt++) {
-    const loaded = await loadSnapshotRev(workspace);
+    const loaded = await loadSnapshotRev(workspace, { logs });
     const baseline = loaded ? baselineOf(loaded.snapshot) : null;
     const store = loaded ? Store.restore(loaded.snapshot) : buildSeeded(workspace);
     if (loaded && !backfillExamples(store, workspace)) return store;

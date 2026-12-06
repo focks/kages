@@ -1,6 +1,6 @@
 // The REST projection must paginate across workspaces, never fetch entire private
 // snapshots, and never turn a storage outage into an apparently empty gallery.
-// The write path speaks the rpc protocol (kages_load / kages_save / kages_public_head);
+// The write path speaks the rpc protocol (kages_load2 / kages_save2 / kages_public_head);
 // this fake backend implements the same CAS + delta semantics as the SQL functions.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,7 +21,7 @@ function fixture(workspace:string){const s=new Store({workspace});s.create('r',s
 type Kages={name:string;versions:VersionRecord[]}[];
 type Backend={rev:number;meta:Record<string,unknown>;kages:Kages};
 function backendOf(s:Store):Backend{const {kages,...meta}=s.snapshot() as StoreSnapshot&Record<string,unknown>;return {rev:1,meta,kages:structuredClone(kages) as Kages};}
-// Mirrors kages_save: CAS on rev, then apply the per-kage deltas.
+// Mirrors kages_save2's version part: CAS on rev, then apply the per-kage deltas (the gallery lives in meta).
 function applySave(stored:Backend,b:any):boolean{
  if(b.p_expected_rev!==stored.rev)return false;
  stored.rev++;stored.meta=b.p_meta;
@@ -53,8 +53,8 @@ test('concurrent cross-workspace votes retry against committed state without los
  const s=fixture('owner-space'),uuid=s.head('doc')!.uuid,stored=backendOf(s);let conflicts=0;
  globalThis.fetch=async(input,init)=>{
   const path=new URL(String(input)).pathname;const body=init?.body?JSON.parse(String(init.body)):{};
-  if(path.endsWith('/rpc/kages_load')){assert.equal(body.p_ws,'owner-space');return Response.json(structuredClone(stored));}
-  if(path.endsWith('/rpc/kages_save')){const ok=applySave(stored,body);if(!ok)conflicts++;return Response.json(ok);}
+  if(/\/rpc\/kages_load2$/.test(path)){assert.equal(body.p_ws,'owner-space');return Response.json(structuredClone(stored));}
+  if(/\/rpc\/kages_save2$/.test(path)){const ok=applySave(stored,body);if(!ok)conflicts++;return Response.json(ok);}
   if(path.endsWith('/rpc/kages_public_head'))return Response.json(publicHead(stored,body.p_uuid));
   throw new Error('unexpected call: '+path);
  };
@@ -75,7 +75,7 @@ test('failed CAS attempts never report a vote as saved',async()=>{
  const s=fixture('busy-space'),uuid=s.head('doc')!.uuid,stored=backendOf(s);
  globalThis.fetch=async(input,_init)=>{
   const path=new URL(String(input)).pathname;
-  if(path.endsWith('/rpc/kages_load'))return Response.json(structuredClone(stored));
+  if(/\/rpc\/kages_load2$/.test(path))return Response.json(structuredClone(stored));
   return Response.json(false); // every save loses its CAS
  };
  const result=await mutateStore('busy-space',store=>({result:dispatch({store,author:{principal:'user:voter'}},'vote_gallery_kage',{uuid,value:1})}));

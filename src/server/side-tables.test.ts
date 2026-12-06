@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { Store } from "../store/store.ts";
 import { dispatch } from "../adapters/operations.ts";
 import { casSave, loadSnapshotRev } from "./persistence.ts";
-import { getReadStore, mutateStore } from "./store-instance.ts";
+import { getReadStore, getStore, mutateStore } from "./store-instance.ts";
 import { closePool, pool } from "./pg.ts";
 import { sampleKage } from "../test-support/fixtures.ts";
 
@@ -33,8 +33,14 @@ async function workspace() {
   assert.ok(store.publish("c", owner, "workspace").ok);
   assert.ok(store.publish("d", owner, "link").ok);
   assert.equal(await casSave(ws, store.snapshot(), null), true);
-  return { ws, uuid: store.head("a")!.uuid, store };
+  // The first read of any workspace backfills the shipped examples; let that commit before comparing.
+  await getStore(ws);
+  const full = Store.restore((await loadSnapshotRev(ws, { logs: true }))!.snapshot);
+  return { ws, uuid: store.head("a")!.uuid, store: full };
 }
+
+// What a response carries over JSON: an event's `data: undefined` is no key at all.
+const wire = (v: unknown) => JSON.parse(JSON.stringify(v));
 
 const run = async (ws: string, op: string, params: Record<string, unknown>, author: typeof owner) =>
   dispatch({ store: await getReadStore(ws, op, params), author }, op, params);
@@ -122,7 +128,7 @@ test("a workspace whose comments, audit, events and designs are still in meta re
     assert.equal(row.meta_moved.comments.length, snap.comments.length, "the moved copy is kept for rollback");
     for (let i = 0; i < cases.length; i++) {
       const [op, params] = cases[i];
-      assert.deepEqual(await run(ws, op, params, owner), expected[i], `pass ${pass}: ${op} ${JSON.stringify(params)}`);
+      assert.deepEqual(wire(await run(ws, op, params, owner)), wire(expected[i]), `pass ${pass}: ${op} ${JSON.stringify(params)}`);
     }
     const audit = (await pool().query("select count(*)::int as n from kage_audit where workspace_id = $1", [ws])).rows[0].n;
     assert.equal(audit, snap.audit.length, `pass ${pass}: audit copied once`);
