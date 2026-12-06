@@ -2,6 +2,7 @@ import { test } from "node:test";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { readSharedDoc } from "./shared-doc.ts";
+import { sharesEnabled } from "./public-shares.ts";
 import { mutateStore } from "./store-instance.ts";
 import { dispatch } from "../adapters/operations.ts";
 import { sampleKage } from "../test-support/fixtures.ts";
@@ -40,7 +41,10 @@ async function publishAs(owner: ReturnType<typeof viewer>, id: string, visibilit
   return mutateStore(owner.workspace, store => ({ result: dispatch({ store, author: owner.author }, "publish_kage", { name: id, visibility }) }));
 }
 
-test("workspace visibility stays inside the workspace; link and public open to everyone; the owner always reads", async () => {
+// Anonymous reads cross workspaces only through the share storage; in memory they see the "acme" store alone.
+const crossWorkspace = { skip: sharesEnabled() ? false : "needs DATABASE_URL or Supabase share storage" };
+
+test("workspace visibility stays inside the workspace; link and public open to everyone; the owner always reads", crossWorkspace, async () => {
   for (const [visibility, open] of [["workspace", false], ["link", true], ["public", true]] as const) {
     const { owner, uuid } = await privateKage("vis", `vis-${visibility}`);
     assert.ok((await publishAs(owner, `vis-${visibility}`, visibility)).ok);
@@ -53,7 +57,7 @@ test("workspace visibility stays inside the workspace; link and public open to e
   }
 });
 
-test("a revoked link stops on the next read", async () => {
+test("a revoked link stops on the next read", crossWorkspace, async () => {
   const { owner, uuid } = await privateKage("rev", "revoked");
   assert.ok((await publishAs(owner, "revoked", "link")).ok);
   assert.equal((await readSharedDoc(uuid)).ok, true);
