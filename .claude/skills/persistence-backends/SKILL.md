@@ -75,7 +75,7 @@ memory, `store.json`, Supabase and Postgres with no backend change. Checklist be
 
 ## Workspace members (not in the snapshot)
 
-`workspace_members` and `workspace_invites` (migration `20261206000000_workspace_members.sql`) are plain
+`workspace_members` and `workspace_invites` (migration `20261206000100_workspace_members.sql`) are plain
 tables beside the snapshot, read through `src/server/members.ts` (`inviteStore()`: memory, pg or rpc, the
 same SQL functions for both SQL backends). Membership is looked up on every request and never cached, so a
 removal applies on the next read. Invite tokens are stored as sha256 hashes; accept is one locked

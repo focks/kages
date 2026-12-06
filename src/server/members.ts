@@ -10,7 +10,7 @@
 // Every access decision asks `inviteStore().role(...)` per request. Nothing here caches membership: a cached
 // "yes" is exactly the revoked-member-still-reads bug. Three backends with one behaviour: in memory (tests,
 // plain `npm run dev`), Postgres via DATABASE_URL, Supabase via PostgREST rpc. Both SQL backends call the same
-// functions (supabase/migrations/20261206000000_workspace_members.sql), so they cannot diverge; the memory
+// functions (supabase/migrations/20261206000100_workspace_members.sql), so they cannot diverge; the memory
 // backend mirrors them and the shared test suite runs against whichever is configured.
 
 import { createHash, randomBytes, randomUUID } from "node:crypto";
