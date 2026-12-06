@@ -11,9 +11,9 @@ gallery, projects, brief), `kages` (identity + `head_seq` pointer + the list `ca
 documents live), and the side tables `kage_comments`, `kage_designs` (one row each)
 and `kage_audit`, `kage_events` (append-only, `seq` counts the whole history).
 All load/save/lookup logic lives in SQL functions (`kages_load2`, `kages_load_heads2`,
-`kages_load_kage2`, `kages_load_cards`, `kages_save2`, `kages_public_head`, `kages_repo_rows` —
-see `supabase/migrations/20261024000000_normalized_model.sql` and
-`20261207000000_side_tables_and_cards.sql`); the plain-pg backend
+`kages_load_kage2`, `kages_load_cards`, `kages_load_write`, `kages_save2`, `kages_public_head`, `kages_repo_rows` —
+see `supabase/migrations/20261024000000_normalized_model.sql`,
+`20261207000000_side_tables_and_cards.sql` and `20261208000000_kage_scoped_writes.sql`); the plain-pg backend
 runs `select fn(...)` and the Supabase backend calls the same functions through
 PostgREST rpc, so the two cannot diverge. `kages_state`/`public_shares` are
 legacy rollback copies, backfilled from at migration time and no longer read.
@@ -37,6 +37,16 @@ no-op when none is configured, so tests and plain `npm run dev` stay in-memory:
   log entries and the small meta blob travel; `kages_save2` writes them in the same
   transaction after the rev check, so the CAS covers them. Without a baseline `casSave`
   falls back to a full replace (p_replace), which is correct but bigger.
+- **Writes load what the op needs, too.** `writeScope(op, params)` names the one Kage a
+  write is about (patch, create, lifecycle, delete, comment ops, designs) and how much of
+  it: head (+ the patch's baseVersion), history (delete), a stub head with no document or
+  signatures (comment ops), or none (designs). `kages_load_write` returns that plus the
+  full write meta. The CAS is still `workspaces.rev`: every write changes workspace meta
+  (op counters, documentChars), so writes to different Kages serialize and the loser
+  retries, now at the cost of one Kage. The scoped baseline makes `casSave` refuse any
+  Kage but the target (and any Kage from a stub), compute seq from version numbers, and
+  put back gallery entries whose heads it did not load. Ops that span Kages (clone,
+  generate, share_repo, brief, projects, gallery, claims) keep `kages_load2`.
 - **Never keep a growing collection in `meta`.** jsonb is detoasted whole: one big key
   makes every read and write of the workspace pay for it. Give it a table, as the side
   tables do, and keep it out of the meta casSave sends.
