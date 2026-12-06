@@ -1,13 +1,10 @@
 # Report Kages
 
-Example: [review-brief](../../kages/reference/examples/review-brief.kage.json).
-
 The default suggested Kage is a compact reading brief: a plain verdict, a few
 useful facts, findings with evidence and fixes, a concrete next action, verified
-working parts, an ordered work list and an evidence-limits footer. Start from
-`review-brief` through `get_authoring_guide` at
-`reference/examples/review-brief.kage.json`. Adapt and omit regions that do not
-serve the reader; a calculator or a handbook can earn a different shape.
+working parts, an ordered work list and an evidence-limits footer, in that
+order. Omit regions that do not serve the reader; a calculator or a handbook can
+earn a different shape.
 
 Use `page` at `width:reading`, `gap:8`; sections at `inset:0`, with an ordinary
 level-1 opening and level-2 topics. Tables carry comparisons, not prose spread
@@ -16,9 +13,9 @@ An alert marks a real urgent condition. Add code only for an exact, verified
 command or quoted evidence, with its effect explained. Avoid a hero, a tinted
 opening, a diagram or navigation unless the content gives it a specific job.
 
-This follows the maintainer-approved production-review format. The shipped
-example uses synthetic evidence; never copy another workspace's claims,
-identifiers or operator commands into a new artifact.
+This follows the maintainer-approved production-review format. Never copy
+another workspace's claims, identifiers or operator commands into a new
+artifact.
 
 When the user asks for a Kage without a more specific format, recommend this
 brief. Creating a Kage still requires a request for an artifact; an ordinary
@@ -39,7 +36,9 @@ almost always broken. The default for every block is the resting state:
   report itself makes — a scenario toggle that re-filters the same chart, an
   audience choice that re-emphasises sections (never silently hides their
   evidence). One such control per report is usually the honest maximum.
-- A stepper is for content that *is* a sequence. Numbered markers on
+- A `stepper` is an interactive current-step control: one step is current
+  and the rest render muted. Never use it to show a static plan or an order of
+  work; that is a numbered `table`, `list` or `timeline`. Numbered markers on
   non-sequential sections are decoration, and decoration lies.
 
 The test: print the resting render to a PNG. If the report still does its

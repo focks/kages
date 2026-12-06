@@ -1,6 +1,6 @@
 ---
 name: kages
-description: "Build Kages, versioned interactive pages assembled from design-system blocks: sign-in, systems, authoring rules, catalog and examples. Use for any Kages task, before the other kages-* skills."
+description: "Build Kages, versioned interactive pages assembled from design-system blocks: sign-in, systems, authoring rules and the block catalog. Use for any Kages task, before the other kages-* skills."
 ---
 
 # Kages
@@ -17,7 +17,7 @@ A Kage is a signed, versioned document of declared design-system blocks; you nev
 
 Read the chosen system's reference before authoring: its named rules (lint checks them), tokens, contrast and every block's props.
 
-Set the document's `system` to the pin; examples are pinned to `core@1`. Sign-in help: [login](reference/login.md).
+Set the document's `system` to the pin. Sign-in help: [login](reference/login.md).
 
 ## Design before choosing blocks
 
@@ -50,7 +50,6 @@ Use installed types and declared props only; Kages are data, never HTML, CSS or 
 ## References
 
 - [Authoring reference](reference/authoring.md): expressions, actions, bindings, repeats and compositions.
-- [Examples index](reference/examples.md): start with review-brief; open only the JSON you need.
 - Other skills: `kages-design` (look and copy), `kages-visuals` (figures), `kages-page-forms` (page shapes), `kages-convert` (existing sources) and `kages-review` (render and fix).
 
 Without local files: get_authoring_guide with system:"<id>" and a listed path, or name:"<skill>" and path for another skill. Also `kages://guide/<id>/` and `kages pack <id> -o <dir>`.

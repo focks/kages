@@ -1,6 +1,6 @@
-# Full example library
+# All sample Kages
 
-For the recommended defaults, return to [Recommended examples](examples.md). These additional examples demonstrate capabilities; inclusion does not make every layout a recommended default.
+Capability demonstrations the app seeds and the tests check. They are not templates; build from the rules in the kages-* skills.
 
 - [Present the evidence](examples/block-presentation.kage.json) — experience
 - [Field notes — a reading page](examples/field-notes.kage.json) — read

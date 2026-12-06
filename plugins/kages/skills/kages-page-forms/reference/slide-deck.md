@@ -1,7 +1,5 @@
 # Slide decks
 
-Example: [block-presentation](../../kages/reference/examples/block-presentation.kage.json), [platform-review-deck](../../kages/reference/examples/platform-review-deck.kage.json).
-
 ## Whole-Kage slides (new presentations)
 
 Use document `kind:"slides"` with root block id `slides`, a `slides` block with
@@ -50,8 +48,7 @@ native fullscreen: the browser test uses real trusted input for that.
 Use the `deck` block (core 1.20+, ledger 2.17+, atelier 1.16+). It shows one
 slide on a fixed-ratio stage with Previous and Next, a rail of slide buttons,
 arrow, Page, Home and End keys, and optional speaker notes. The shown slide is
-the public output `index`, so a progress label can bind to it. Start from the
-`platform-review-deck` example through `get_authoring_guide`.
+the public output `index`, so a progress label can bind to it.
 
 ## Choose it only for a presentation
 

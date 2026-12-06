@@ -48,13 +48,14 @@ Agents never write SVG here. The blocks below draw it; these rules keep the
 result as deliberate as a hand-drawn figure.
 
 - **Pick the block by how much you must place.** `diagram` places nodes
-  itself: flows read left to right when every rank fits the column and top to
-  bottom otherwise, and each node can carry a mono `detail` line. Use it for
-  pipelines, state machines and graphs. `boundary-diagram` is authored: zones,
-  cards, ports and routed edges at coordinates you choose. Use it when
-  boundaries, nested endpoints or a precise layout carry the meaning. `scene` is
-  for custom geometry. A sequence of six or more steps on a reading page is
-  often clearer as `stepper` or a `timeline` than as boxes.
+  itself: flows read left to right when every rank fits the column (about 260px
+  a rank) and top to bottom otherwise, and each node can carry a mono `detail`
+  line. Use it for short pipelines, state machines and graphs; never force
+  `layout:"vertical"` on a flow. `boundary-diagram` is authored: zones, cards,
+  ports and routed edges at coordinates you choose. Use it when boundaries,
+  tables, lanes or a flow longer than the column holds carry the meaning.
+  `scene` is for custom geometry. A plan or order of work is a numbered `table`
+  or `timeline`, never a `stepper` (see `diagram-authoring`).
 
 - **Size the canvas to the page, then let it fit.** A `boundary-diagram`
   centres in its column and scales down to fit, to no less than 72%; below that
@@ -74,6 +75,22 @@ result as deliberate as a hand-drawn figure.
   set `header: true` to shade the title row, start its lines at y 74, step 22
   per row, make the card `64 + 22 × rows` tall, and put a type or value column
   on lines with `align: "end"` so it sits against the right edge.
+
+- **A table is a header card (ERD).** One card per table, `header: true`,
+  the table name as `title`. One mono line per column, the name at the left and
+  the type on a second line at the same `y` with `align: "end"`; mark keys in
+  the name (`id  PK`, `workspace_id  FK`). Start at y 74, step 22, height
+  `64 + 22 × columns`. Put the column that carries the point in `emphasis:
+  "accent"`. Draw each foreign key as an edge from the child card's side, with
+  `fromPort` at that column's row `(y − 6) / height`, to the parent's key row,
+  and label it with the cardinality (`n:1`). Place tables in reading order of
+  the joins, parent on the left.
+
+- **Lanes for sequences and before/after.** For who-calls-whom, or today
+  against target, give each lane one horizontal band (a zone, or a row of
+  cards at one `y`), the same card width and gap in every lane, and the parties
+  in the same left-to-right order. Steps that exist in only one lane leave a
+  visible gap in the other, so the reader sees what was removed.
 
 - **Theme through palettes, never literals.** Colour comes from a card's or
   edge's `palette` (ocean, mint, violet, amber, rose) and the system's tokens,
@@ -116,9 +133,10 @@ result as deliberate as a hand-drawn figure.
   page, never `full`, so the figure, its caption and the prose around it share
   one centred column (see `kage-design`).
 
-- **Check once, then stop.** Render with `kages screenshot` at the page's
-  desktop width and at 390, in light and dark. Fix what the render check reports
-  and anything that overlaps, then publish. One pass, not a loop.
+- **Render and review.** Render with `kages screenshot` at the page's
+  desktop width and at 390, in light and dark, and run the diagram review in
+  `diagram-authoring`. Repair at most twice, then simplify instead.
 
-For a sketch before you build, an installed Archify can settle the nodes and
-edges; then carry them into these blocks (`diagram-authoring`).
+The method behind these mechanics (choosing the type from the question,
+tracing evidence, direction, one accent, the review checklist) is in
+`diagram-authoring`.
