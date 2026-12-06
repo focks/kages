@@ -47,7 +47,8 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
     method: "POST", headers: headers(), body: JSON.stringify(args),
     cache: "no-store", signal: AbortSignal.timeout(REST_TIMEOUT_MS),
   });
-  if (!res.ok) throw Object.assign(new Error(`workspace storage returned ${res.status}`), { status: res.status });
+  // The body names a retired function (see callNewer); callers wrap this, so it never reaches a client.
+  if (!res.ok) throw Object.assign(new Error(`workspace storage returned ${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}`), { status: res.status });
   return (await res.json()) as T;
 }
 
@@ -73,7 +74,13 @@ async function callNewer<T>(newer: [string, Array<[string, unknown]>], older: [s
     return await call<T>(...newer);
   } catch (e) {
     if (!missingFunction(e)) throw e;
-    return call<T>(...older);
+  }
+  try {
+    return await call<T>(...older);
+  } catch (e) {
+    // The migration committed between the two calls and retired the old function: the newer one exists now.
+    if (/is retired/.test(String((e as Error)?.message))) return call<T>(...newer);
+    throw e;
   }
 }
 

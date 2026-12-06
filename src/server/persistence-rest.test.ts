@@ -122,3 +122,16 @@ test("a REST list read asks for cards and stores the cards a pre-card row lacked
   await new Promise((r) => setTimeout(r, 0));
   assert.equal((puts[0] as { p_cards: Array<{ name: string; card: { card: { title: string } } }> }).p_cards[0].card.card.title, "K");
 });
+
+test("a save that falls back just as the migration commits retries the new save instead of failing", async () => {
+  const calls: string[] = [];
+  let migrated = false;
+  globalThis.fetch = async (url) => {
+    const fn = String(url).split("/rpc/")[1];
+    calls.push(fn);
+    if (fn === "kages_save2") { if (!migrated) { migrated = true; return new Response(null, { status: 404 }); } return Response.json(true); }
+    return Response.json({ message: "kages_save is retired by 20261207000000_side_tables_and_cards" }, { status: 400 });
+  };
+  assert.equal(await casSave("w", new Store().snapshot(), 1), true);
+  assert.deepEqual(calls, ["kages_save2", "kages_save", "kages_save2"]);
+});

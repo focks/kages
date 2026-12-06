@@ -220,7 +220,7 @@ begin
   for u in select * from jsonb_array_elements(p_upserts) loop
     insert into public.kages (workspace_id, name, head_seq, card, title, state, visibility, updated_at)
       values (p_ws, u->>'name', (u->>'base')::bigint + jsonb_array_length(u->'versions') - 1,
-              u->'card', u->'card'->'card'->>'title', u->'card'->>'state', u->'card'->>'visibility', now())
+              nullif(u->'card', 'null'::jsonb), u->'card'->'card'->>'title', u->'card'->>'state', u->'card'->>'visibility', now())
       on conflict (workspace_id, name) do update set head_seq = excluded.head_seq, card = excluded.card,
         title = excluded.title, state = excluded.state, visibility = excluded.visibility, updated_at = excluded.updated_at;
     delete from public.kage_versions
