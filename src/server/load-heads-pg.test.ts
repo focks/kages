@@ -1,11 +1,11 @@
 // The heads-only read must agree with the full load on everything a list or a latest-version
 // fetch can see. Needs a disposable Postgres with migrations applied.
 import { test, after } from "node:test";
-import { closePool } from "./pg.ts";
+import { closePool, pool } from "./pg.ts";
 import assert from "node:assert/strict";
 import { Store } from "../store/store.ts";
 import { dispatch } from "../adapters/operations.ts";
-import { casSave, baselineOf, headsSuffice, loadHeadsSnapshot, loadSnapshotRev } from "./persistence.ts";
+import { casSave, baselineOf, headsSuffice, loadHeadsSnapshot, loadKageSnapshot, loadSnapshotRev } from "./persistence.ts";
 
 const url = process.env.KAGES_TEST_DATABASE_URL;
 after(async () => { if (url) await closePool(); });
@@ -41,4 +41,19 @@ test("heads load matches the full load at the latest version", { skip: !url, tim
   const got = dispatch(ctx(Store.restore(heads!)), "get_kage", { name: "heads" });
   assert.ok(got.ok && (got.data as { title: string }).title === "Two");
   assert.equal(baselineOf(full!.snapshot).get("heads")?.n, 2);
+});
+
+test("a Kage row with no versions is left out of the heads and one-Kage loads, not returned as null", { skip: !url, timeout: 30000 }, async () => {
+  process.env.DATABASE_URL = url;
+  const ws = "heads-empty-" + Date.now(), author = { principal: "alice" };
+  const store = new Store({ workspace: ws });
+  assert.ok(store.create("kages", doc as never, author).ok);
+  assert.equal(await casSave(ws, store.snapshot(), null), true);
+  await pool().query("insert into public.kages (workspace_id, name, head_seq) values ($1, 'hollow', -1)", [ws]);
+  const heads = await loadHeadsSnapshot(ws);
+  assert.deepEqual(heads!.kages.map((k) => k.name), ["heads"]);
+  const one = await loadKageSnapshot(ws, { name: "hollow", uuid: null, history: false, version: null });
+  assert.deepEqual(one!.kages, [{ name: "hollow", versions: [] }]);
+  assert.equal(dispatch({ store: Store.restore(one!), author }, "get_kage", { name: "hollow" }).ok, false);
+  await pool().query("delete from public.workspaces where id = $1", [ws]);
 });
