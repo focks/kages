@@ -21,6 +21,7 @@
 
 import type { StoreSnapshot } from "../store/store.ts";
 import type { VersionRecord } from "../store/types.ts";
+import type { GallerySnapshot } from "../store/gallery.ts";
 import { cardRecord } from "../store/card.ts";
 import { pgEnabled, pool } from "./pg.ts";
 
@@ -104,16 +105,27 @@ export type Baseline = {
   designs: Map<string, string>;
   audit: number;
   events: number;
+  /** Set when the load was Kage-scoped (loadWriteSnapshot): what the save may touch. */
+  scope?: SavedScope;
 };
+/** What a Kage-scoped load lets its save touch. `target` is the only Kage whose rows may change, and only when
+ *  its real versions were loaded (`stub` false). Gallery entries are projected from heads at save time, so an
+ *  entry whose head was not loaded (or is a stub) keeps the projection it was loaded with. */
+type SavedScope = { target: string | null; stub: boolean; gallery: Map<string, GallerySnapshot> };
 const keyOf = (v: VersionRecord | undefined) => (v ? `${v.digest}|${v.state}|${v.visibility}` : undefined);
 const logTotal = (entries: unknown[] | undefined, offset: number | undefined) => (offset ?? 0) + (entries?.length ?? 0);
-export function baselineOf(snap: StoreSnapshot): Baseline {
+export function baselineOf(snap: StoreSnapshot, scope?: WriteScope): Baseline {
   return {
     kages: new Map((snap.kages ?? []).map((k) => [k.name, { n: k.versions.length, last: keyOf(k.versions.at(-1)) }])),
     comments: new Map((snap.comments ?? []).map((c) => [c.id, JSON.stringify(c)])),
     designs: new Map((snap.designs ?? []).map((d) => [d.id, JSON.stringify(d)])),
     audit: logTotal(snap.audit, snap.auditOffset),
     events: logTotal(snap.events, snap.eventOffset),
+    ...(scope ? { scope: {
+      target: scope.name ?? snap.kages[0]?.name ?? null,
+      stub: scope.versions === "stub" || scope.versions === "none",
+      gallery: new Map((snap.gallery ?? []).map((g) => [g.uuid, structuredClone(g)])),
+    } } : {}),
   };
 }
 
@@ -209,6 +221,60 @@ export async function loadKageSnapshot(workspace: string, scope: ReadScope): Pro
   }
 }
 
+/** What a write about one Kage must load (kages_load_write): the Kage by name, or the Kage a comment id is on,
+ *  and how much of it. `head` is the head plus the patch's baseVersion; `history` every version (delete
+ *  subtracts each one's size from documentChars); `stub` the head without document content or signatures,
+ *  enough for a comment's gates (ref, v, state, visibility, block ids); `none` no Kage (designs).
+ *  Null means the op needs the whole workspace: clone_kage and generate_kage (the new name is not known before
+ *  the op runs), share_repo (every Kage in a project), set_brief, create_project, set_kage_projects,
+ *  claim/release, the gallery and migrate/polish/embed ops, and anything not listed. They keep kages_load2. */
+export type WriteScope = { name: string | null; comment: string | null; versions: "head" | "history" | "stub" | "none"; version: number | null };
+const LIFECYCLE_OPS = new Set(["publish_kage", "share_kage", "unpublish_kage", "submit_for_review", "deprecate_kage", "archive_kage", "restore_kage"]);
+const COMMENT_ID_OPS = new Set(["edit_comment", "delete_comment", "resolve_comment", "vote_comment"]);
+export function writeScope(op: string, params: Record<string, unknown> = {}): WriteScope | null {
+  const one = (name: unknown, versions: WriteScope["versions"], version: number | null = null): WriteScope | null =>
+    str(name) ? { name: str(name), comment: null, versions, version } : null;
+  if (op === "patch_kage") {
+    // A base that is not a positive integer finds no version on either path; loading none keeps that answer.
+    const base = Number(params.baseVersion);
+    // Above the int range of p_version the SQL call would fail as an outage; no such version exists anyway.
+    return one(params.name, "head", params.baseVersion !== undefined && Number.isInteger(base) && base > 0 && base <= 2_147_483_647 ? base : null);
+  }
+  if (LIFECYCLE_OPS.has(op)) return one(params.name, "head");
+  if (op === "delete_kage") return one(params.name, "history");
+  if (op === "create_kage") return one((params.doc as { id?: unknown } | undefined)?.id, "head");
+  if (op === "comment") return one(params.kage, "stub");
+  if (COMMENT_ID_OPS.has(op)) return str(params.id) ? { name: null, comment: str(params.id), versions: "stub", version: null } : null;
+  if (op === "set_design" || op === "delete_design") return { name: null, comment: null, versions: "none", version: null };
+  return null;
+}
+
+/** The workspace as one write about one Kage needs it (kages_load_write): the full write meta (keys, limits,
+ *  grants, designs, gallery) plus that Kage's rows and comments. Its store is saved through casSave with the
+ *  scoped baseline, which refuses to touch any other Kage. Null means take the full load: persistence is off,
+ *  the workspace is absent (the full path seeds it), the database predates the function, or the rows are not
+ *  in the shape a delta computed from version numbers needs (documentChars cached, every loaded version has a
+ *  uuid, the head's version v stored at seq v-1). Each of those fallbacks is the old, always-correct path. */
+export async function loadWriteSnapshot(workspace: string, scope: WriteScope): Promise<{ snapshot: StoreSnapshot; rev: number } | null> {
+  if (!persistenceEnabled()) return null;
+  type WriteRow = { rev: number; meta: Record<string, unknown>; kages: { name: string; headSeq: number; versions: VersionRecord[] }[] } | null;
+  let row: WriteRow;
+  try {
+    row = await call<WriteRow>("kages_load_write", [["p_ws", workspace], ["p_name", scope.name], ["p_comment", scope.comment], ["p_versions", scope.versions], ["p_version", scope.version]]);
+  } catch (e) {
+    if (missingFunction(e)) return null;
+    throw new Error("workspace storage unavailable", { cause: e });
+  }
+  if (!row || !Number.isSafeInteger(row.meta.documentChars)) return null;
+  for (const k of row.kages) {
+    const head = k.versions.at(-1);
+    if (!head || k.versions.some((v) => !v.uuid) || Number(k.headSeq) !== head.v - 1) return null;
+    // The base version is fetched by seq (v-1); a row there holding another version means seq and v disagree.
+    if (k.versions.slice(0, -1).some((v) => scope.versions === "head" && v.v !== scope.version)) return null;
+  }
+  return { snapshot: toSnapshot({ ...row, kages: row.kages.map(({ name, versions }) => ({ name, versions })) }), rev: row.rev };
+}
+
 /** Initialization never overwrites a workspace created by another instance. */
 export async function saveSnapshot(workspace: string, snap: StoreSnapshot): Promise<void> {
   await casSave(workspace, snap, null);
@@ -244,6 +310,12 @@ export async function casSave(
   if (!persistenceEnabled()) return true;
   const { kages = [], ...meta } = snap as StoreSnapshot & Record<string, unknown>;
   const replace = prev == null;
+  const scope = prev?.scope;
+  // The partial-store rule for scoped writes: the save may change only the Kage it loaded for real. Anything
+  // else would be computed against rows it never saw (a stub head, or a Kage it did not load at all).
+  const touch = (name: string) => {
+    if (scope && (scope.stub || name !== scope.target)) throw new Error(`refusing to save Kage '${name}' from a write scoped to ${scope.stub ? "no Kage versions" : `'${scope.target}'`}`);
+  };
   const upserts: { name: string; base: number; versions: VersionRecord[]; card: unknown }[] = [];
   const deletions: string[] = [];
   for (const k of kages as StoreSnapshot["kages"]) {
@@ -264,12 +336,22 @@ export async function casSave(
       }
     } else if (old && old.n === 0 && k.versions.length === 0) continue;
     const head = k.versions.at(-1);
-    upserts.push({ name: k.name, base: from, versions: k.versions.slice(from), card: head ? cardRecord(head) : null });
+    touch(k.name);
+    // A scoped load may hold the head (and a base version) without the history before it, so the array index
+    // is not the stored seq. Version v is stored at seq v-1 (loadWriteSnapshot checked that for the head).
+    const base = scope ? (k.versions[from]?.v ?? from + 1) - 1 : from;
+    upserts.push({ name: k.name, base, versions: k.versions.slice(from), card: head ? cardRecord(head) : null });
   }
-  if (prev) for (const name of prev.kages.keys()) if (!kages.some((k: { name: string }) => k.name === name)) deletions.push(name);
+  if (prev) for (const name of prev.kages.keys()) if (!kages.some((k: { name: string }) => k.name === name)) { touch(name); deletions.push(name); }
 
   const { comments = [], designs = [], audit, events, eventOffset, auditOffset, ...core } = meta as Partial<StoreSnapshot> & Record<string, unknown>;
   const c = rowDelta(comments, prev?.comments ?? null), d = rowDelta(designs, prev?.designs ?? null);
+  // snapshot() projects each gallery entry from its Kage's head; a scoped store lacks the heads it did not load
+  // (or holds a stub), so those entries go back exactly as they were loaded. The store cannot have changed them:
+  // a gallery change needs the Kage's real head, which only the target has.
+  const saveMeta = scope && Array.isArray(core.gallery)
+    ? { ...core, gallery: (core.gallery as GallerySnapshot[]).map((g) => (!scope.stub && g.name === scope.target ? g : scope.gallery.get(g.uuid) ?? g)) }
+    : core;
   const side = {
     comments: c.upserts.map((x) => ({ id: x.id, kage: x.kage, ord: commentOrd(x.id, comments.indexOf(x)), record: x })),
     commentDeletions: c.deletions,
@@ -280,8 +362,11 @@ export async function casSave(
     eventOffset: eventOffset ?? 0,
   };
   try {
-    const ok = await callNewer<boolean>(
-      ["kages_save2", [["p_ws", workspace], ["p_expected_rev", expectedRev], ["p_meta", core], ["p_upserts", upserts], ["p_deletions", deletions], ["p_replace", replace], ["p_side", side]]],
+    const save2: [string, Array<[string, unknown]>] = ["kages_save2", [["p_ws", workspace], ["p_expected_rev", expectedRev], ["p_meta", saveMeta], ["p_upserts", upserts], ["p_deletions", deletions], ["p_replace", replace], ["p_side", side]]];
+    // A scoped load exists only where kages_load_write does, which needs the 20261207 tables, so its save is
+    // always kages_save2. Never the old save: it would write this store's partial comments over meta.
+    const ok = scope ? await call<boolean>(...save2) : await callNewer<boolean>(
+      save2,
       // Before the migration the whole meta, comments and logs included, travels as it always did.
       ["kages_save", [["p_ws", workspace], ["p_expected_rev", expectedRev], ["p_meta", meta], ["p_upserts", upserts], ["p_deletions", deletions], ["p_replace", replace]]],
     );

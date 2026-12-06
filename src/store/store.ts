@@ -831,7 +831,8 @@ export class Store {
     doc = prepared.doc;
     const { design, validation: v } = prepared;
     const kage = this.kages.get(doc.id) ?? { name: doc.id, versions: [] };
-    const vn = kage.versions.length + 1;
+    // From the head's number, not the array length: a store loaded for one write may hold only the head.
+    const vn = kage.versions.length ? kage.versions[kage.versions.length - 1].v + 1 : 1;
     // The Kage's uuid is minted once (first version) and carried forward, so the
     // share link is stable across edits and never reveals the name.
     const uuid = kage.versions[0]?.uuid ?? randomUUID();

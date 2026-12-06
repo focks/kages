@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Store } from "../store/store.ts";
 import { toGenerated, fromGenerated } from "../engine/generate.ts";
-import { loadSnapshotRev, loadHeadsSnapshot, loadKageSnapshot, loadCardsSnapshot, CARD_OPS, readScope, headsSuffice, casSave, baselineOf, persistenceEnabled } from "./persistence.ts";
+import { loadSnapshotRev, loadHeadsSnapshot, loadKageSnapshot, loadCardsSnapshot, loadWriteSnapshot, writeScope, CARD_OPS, readScope, headsSuffice, casSave, baselineOf, persistenceEnabled } from "./persistence.ts";
 import type { StoreSnapshot } from "../store/store.ts";
 import { introKages } from "./intro-kages.ts";
 import { recommendedExamples } from "../packs/curated-examples.ts";
@@ -90,10 +90,16 @@ export async function getReadStore(workspace: string, op: string, params: Record
  *  applies the op to it, and commits only if the revision hasn't moved — retrying
  *  on conflict — so a stale serverless instance can neither lose a write nor
  *  resurrect a deleted Kage. `apply` returns the op result plus an optional
- *  `after` hook (public-share sync) that runs only once the write is committed. */
+ *  `after` hook (public-share sync) that runs only once the write is committed.
+ *
+ *  `request` names the op so a write about one Kage loads only that Kage and the meta (writeScope); without it,
+ *  or for an op that reads across Kages, each attempt loads the whole workspace. Either way the commit is the
+ *  same workspace-rev CAS: every write also changes workspace-wide meta (the hourly op counters at least), so
+ *  writes to different Kages still serialize, and a scoped retry reloads one Kage instead of the workspace. */
 export async function mutateStore(
   workspace: string,
   apply: (store: Store) => { result: OpResult; after?: () => Promise<void> },
+  request?: { op: string; params?: Record<string, unknown> },
 ): Promise<OpResult> {
   if (!persistenceEnabled()) {
     const store = await getStore(workspace);
@@ -101,11 +107,14 @@ export async function mutateStore(
     if (result.ok && after) await after();
     return result;
   }
+  const scope = request ? writeScope(request.op, request.params ?? {}) : null;
   for (let attempt = 0; attempt < 5; attempt++) {
-    const loaded = await loadSnapshotRev(workspace);
+    const scoped = scope ? await loadWriteSnapshot(workspace, scope) : null;
+    const loaded = scoped ?? await loadSnapshotRev(workspace);
     // Capture the committed baseline before evaluating the candidate; reads
     // and restored stores are detached so callers cannot mutate signed history.
-    const baseline = loaded ? baselineOf(loaded.snapshot) : null;
+    // A scoped baseline also tells casSave which one Kage it may write.
+    const baseline = loaded ? baselineOf(loaded.snapshot, scoped ? scope! : undefined) : null;
     const store = loaded ? Store.restore(loaded.snapshot) : buildSeeded(workspace);
     const { result, after } = apply(store);
     if (!result.ok) return result; // a failed op changed nothing → nothing to commit

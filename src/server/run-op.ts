@@ -50,7 +50,7 @@ export async function executeOp(
       return dispatch({ store, author, adapter, connection, galleryEntries, adviceLog: sink }, op, params);
     }
 
-    return await mutateStore(workspace, (store) => ({ result: dispatch({ store, author, adapter, connection, adviceLog: sink }, op, params) }));
+    return await mutateStore(workspace, (store) => ({ result: dispatch({ store, author, adapter, connection, adviceLog: sink }, op, params) }), { op, params });
   } catch (e) {
     console.error("workspace operation failed:", e);
     return failureResult(e);
