@@ -25,6 +25,7 @@ async function workspace() {
   const ws = `scoped-${process.pid}-${Math.random().toString(36).slice(2)}`;
   const store = new Store({ workspace: ws });
   for (const id of ["a", "b", "c"]) assert.ok(store.create("work", sampleKage({ id }), owner).ok);
+  assert.ok(store.patch("a", [{ op: "replace", path: "/title", value: "A between" }], owner).ok);
   assert.ok(store.patch("a", [{ op: "replace", path: "/title", value: "A two" }], owner).ok);
   assert.ok(store.addComment("a", owner, { text: "on a" }).ok);
   assert.ok(store.addComment("b", owner, { text: "on b" }).ok);
@@ -40,11 +41,11 @@ test("a store built from a partial load cannot be saved", () => {
 });
 
 test("only single-Kage reads are scoped, and only versioned or history reads load history", () => {
-  assert.deepEqual(readScope("get_kage", { name: "a" }), { name: "a", uuid: null, history: false });
-  assert.deepEqual(readScope("get_kage", { uuid: "u", version: 2 }), { name: null, uuid: "u", history: true });
-  assert.deepEqual(readScope("list_versions", { name: "a" }), { name: "a", uuid: null, history: true });
-  assert.deepEqual(readScope("list_comments", { kage: "a" }), { name: "a", uuid: null, history: false });
-  assert.deepEqual(readScope("list_designs", {}), { name: null, uuid: null, history: false });
+  assert.deepEqual(readScope("get_kage", { name: "a" }), { name: "a", uuid: null, history: false, version: null });
+  assert.deepEqual(readScope("get_kage", { uuid: "u", version: 2 }), { name: null, uuid: "u", history: false, version: 2 });
+  assert.deepEqual(readScope("list_versions", { name: "a" }), { name: "a", uuid: null, history: true, version: null });
+  assert.deepEqual(readScope("list_comments", { kage: "a" }), { name: "a", uuid: null, history: false, version: null });
+  assert.deepEqual(readScope("list_designs", {}), { name: null, uuid: null, history: false, version: null });
   for (const op of ["list_kages", "search_kages", "list_projects", "comment"]) assert.equal(readScope(op, {}), null, op);
 });
 
@@ -60,12 +61,14 @@ test("owner get_kage reads only that Kage's rows, by name and by uuid", { skip }
   }
 });
 
-test("list_versions and versioned get_kage load one Kage's history, not other Kages", { skip }, async () => {
+test("list_versions loads one Kage's history; a versioned get_kage loads the head and that version", { skip }, async () => {
   const { ws } = await workspace();
   const store = await getReadStore(ws, "list_versions", { name: "a" });
   assert.deepEqual(store.list().map((v) => v.name), ["a"]);
-  assert.equal(store.versions("a").length, 2);
-  const old = dispatch({ store: await getReadStore(ws, "get_kage", { name: "a", version: 1 }), author: owner }, "get_kage", { name: "a", version: 1 });
+  assert.equal(store.versions("a").length, 3);
+  const pinned = await getReadStore(ws, "get_kage", { name: "a", version: 1 });
+  assert.deepEqual(pinned.versions("a").map((v) => v.v), [1, 3]);
+  const old = dispatch({ store: pinned, author: owner }, "get_kage", { name: "a", version: 1 });
   assert.ok(old.ok && (old.data as { title: string }).title === "Sample a");
 });
 
@@ -73,7 +76,7 @@ test("scoped reads answer exactly what the full load answers, for the owner and 
   const { ws, uuid } = await workspace();
   const full = Store.restore((await loadSnapshotRev(ws))!.snapshot);
   const cases: Array<[string, Record<string, unknown>]> = [
-    ["get_kage", { name: "a" }], ["get_kage", { uuid }], ["get_kage", { name: "a", version: 1 }], ["get_kage", { name: "a", version: 9 }],
+    ["get_kage", { name: "a" }], ["get_kage", { uuid }], ["get_kage", { name: "a", version: 1 }], ["get_kage", { name: "a", version: 9 }], ["get_kage", { uuid, version: 2 }],
     ["get_kage", { name: "missing" }], ["get_kage", { uuid: "no-such-uuid" }], ["describe_kage", { name: "a" }], ["preview_kage", { name: "b" }],
     ["list_versions", { name: "a" }], ["list_versions", { name: "c" }], ["list_comments", { kage: "a" }], ["list_comments", { kage: "b" }],
     ["list_designs", {}],

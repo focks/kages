@@ -104,15 +104,16 @@ export async function loadHeadsSnapshot(workspace: string): Promise<StoreSnapsho
 /** What a single-Kage read must load: the Kage (by name, else uuid) and whether it looks behind the
  *  head. Null means the op reads across Kages and needs the heads or full load. `list_designs` names no
  *  Kage: it reads the workspace meta and grants only. */
-export type ReadScope = { name: string | null; uuid: string | null; history: boolean };
+export type ReadScope = { name: string | null; uuid: string | null; history: boolean; version: number | null };
 const str = (v: unknown) => (typeof v === "string" && v ? v : null);
 export function readScope(op: string, params: Record<string, unknown> = {}): ReadScope | null {
   switch (op) {
-    case "get_kage": return { name: str(params.name), uuid: str(params.name) ? null : str(params.uuid), history: !!params.version };
-    case "describe_kage": case "preview_kage": return { name: str(params.name), uuid: null, history: false };
-    case "list_versions": return { name: str(params.name), uuid: null, history: true };
-    case "list_comments": return { name: str(params.kage), uuid: null, history: false };
-    case "list_designs": return { name: null, uuid: null, history: false };
+    // A versioned read loads the head plus that version: the gate checks both, nothing else.
+    case "get_kage": return { name: str(params.name), uuid: str(params.name) ? null : str(params.uuid), history: false, version: Number.isInteger(Number(params.version)) && params.version ? Number(params.version) : null };
+    case "describe_kage": case "preview_kage": return { name: str(params.name), uuid: null, history: false, version: null };
+    case "list_versions": return { name: str(params.name), uuid: null, history: true, version: null };
+    case "list_comments": return { name: str(params.kage), uuid: null, history: false, version: null };
+    case "list_designs": return { name: null, uuid: null, history: false, version: null };
     default: return null;
   }
 }
@@ -126,8 +127,8 @@ export async function loadKageSnapshot(workspace: string, scope: ReadScope): Pro
   let row: LoadedRow;
   try {
     row = pgEnabled()
-      ? ((await pool().query("select public.kages_load_kage($1, $2, $3, $4) as row", [workspace, scope.name, scope.uuid, scope.history])).rows[0]?.row as LoadedRow) ?? null
-      : await rpc<LoadedRow>("kages_load_kage", { p_ws: workspace, p_name: scope.name, p_uuid: scope.uuid, p_history: scope.history });
+      ? ((await pool().query("select public.kages_load_kage($1, $2, $3, $4, $5) as row", [workspace, scope.name, scope.uuid, scope.history, scope.version])).rows[0]?.row as LoadedRow) ?? null
+      : await rpc<LoadedRow>("kages_load_kage", { p_ws: workspace, p_name: scope.name, p_uuid: scope.uuid, p_history: scope.history, p_version: scope.version });
   } catch {
     return null;
   }

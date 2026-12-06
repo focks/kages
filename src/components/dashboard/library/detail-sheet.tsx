@@ -39,6 +39,8 @@ interface Props {
   describe: string;
   comments: CommentsApi;
   workspace: string;
+  /** The workspace's projects, already loaded by the library; the picker reuses them. */
+  projects: string[];
   onClose: () => void;
   onFullscreen: () => void;
   onShare: () => void;
@@ -49,8 +51,8 @@ interface Props {
 }
 
 /** Change the Kage's design later. It saves a new version, which pins the design as it is right now. */
-function DesignPicker({ name, current, pinned, onChanged }: { name: string; current: string; pinned?: string; onChanged: () => Promise<void> }) {
-  const designs = useDesigns(true);
+function DesignPicker({ name, current, pinned, ready, onChanged }: { name: string; current: string; pinned?: string; ready: boolean; onChanged: () => Promise<void> }) {
+  const designs = useDesigns(ready);
   const [busy, setBusy] = useState(false);
   if (!designs || (designs.designs.length === 0 && !current)) return null;
   async function apply(id: string) {
@@ -72,16 +74,10 @@ function DesignPicker({ name, current, pinned, onChanged }: { name: string; curr
  *  member (it is the Kage's signed identity and cannot be toggled off here); every other known
  *  project is a checkbox. Toggling saves the new membership with set_kage_projects — purely
  *  organizational, so it grants nobody access and does not create a new version. */
-function ProjectPicker({ name, repo, projects, onChanged }: { name: string; repo: string; projects: string[]; onChanged: () => Promise<void> }) {
-  const [all, setAll] = useState<string[] | null>(null);
+function ProjectPicker({ name, repo, projects, all, onChanged }: { name: string; repo: string; projects: string[]; all: string[]; onChanged: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let live = true;
-    op<{ projects: { project: string }[] }>("list_projects").then((r) => { if (live) setAll(r.projects.map((p) => p.project)); }).catch(() => { if (live) setAll([]); });
-    return () => { live = false; };
-  }, []);
   // The home repo is shown even if the registry never listed it (a repo is a project), and always first.
-  const options = [...new Set([repo, ...(all ?? []), ...projects])].sort((a, b) => (a === repo ? -1 : b === repo ? 1 : a.localeCompare(b)));
+  const options = [...new Set([repo, ...all, ...projects])].sort((a, b) => (a === repo ? -1 : b === repo ? 1 : a.localeCompare(b)));
   const member = new Set(projects);
   async function toggle(project: string) {
     if (project === repo) return; // home repo is implicit; never toggled
@@ -136,7 +132,7 @@ function ItemActions({ name, state, onChanged, onDeleted }: { name: string; stat
 
 const overline = "font-mono text-[11px] leading-[14px] font-medium uppercase tracking-[0.06em] text-muted-foreground";
 
-export function DetailSheet({ card, doc, versions, describe, comments, workspace, onClose, onFullscreen, onShare, onDuplicate, onExport, onChanged, onDeleted }: Props) {
+export function DetailSheet({ card, doc, versions, describe, comments, workspace, projects, onClose, onFullscreen, onShare, onDuplicate, onExport, onChanged, onDeleted }: Props) {
   // Tabs are controlled so the Discussion tab can send you to the page: clicking
   // a comment's @block chip switches to Preview and flashes that block.
   const [tab, setTab] = useState("preview");
@@ -165,9 +161,9 @@ export function DetailSheet({ card, doc, versions, describe, comments, workspace
                 <Button size="sm" variant="outline" onClick={() => onExport(card.name)}><Download /> Export</Button>
                 <ItemActions name={card.name} state={card.state} onChanged={onChanged} onDeleted={onDeleted} />
               </div>
-              <DesignPicker name={card.name} current={doc?.design ?? ""} pinned={doc?.resolved?.design?.name} onChanged={onChanged} />
+              <DesignPicker name={card.name} current={doc?.design ?? ""} pinned={doc?.resolved?.design?.name} ready={!!doc} onChanged={onChanged} />
               {doc && <PolishPanel name={card.name} doc={doc} onChanged={onChanged} />}
-              <ProjectPicker name={card.name} repo={card.repo} projects={card.projects?.length ? card.projects : [card.repo]} onChanged={onChanged} />
+              <ProjectPicker name={card.name} repo={card.repo} projects={card.projects?.length ? card.projects : [card.repo]} all={projects} onChanged={onChanged} />
             </SheetHeader>
 
             <Tabs value={tab} onValueChange={(v) => setTab(String(v))} className="p-5">

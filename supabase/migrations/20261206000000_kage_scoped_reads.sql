@@ -3,13 +3,14 @@
 -- Additive: no table or data changes, and the app falls back to the older loads while a
 -- database lacks this migration.
 
--- One Kage in the store's snapshot shape: its head (or, with p_history, every version) plus the
+-- One Kage in the store's snapshot shape: its head, plus every version with p_history or just version
+-- p_version (a pinned thumbnail or old-version read; authorizeRead also needs the head), plus the
 -- workspace meta the read gates need. Grants stay whole so authorizeRead decides exactly as before;
 -- comments are cut to this Kage; audit, events, signer keys and rate-limit counters are dropped.
 -- The result is a partial snapshot: the caller must never save a store built from it.
 -- Addressed by name, or by uuid when p_name is null. A miss returns the workspace with no Kages,
 -- so the gate answers "not found" exactly as the full load would; null means no workspace.
-create or replace function public.kages_load_kage(p_ws text, p_name text, p_uuid text, p_history boolean)
+create or replace function public.kages_load_kage(p_ws text, p_name text, p_uuid text, p_history boolean, p_version int)
 returns jsonb language sql stable as $$
   with target as (
     select k.name, k.head_seq from public.kages k
@@ -28,7 +29,7 @@ returns jsonb language sql stable as $$
       select jsonb_build_array(jsonb_build_object('name', t.name, 'versions', (
         select jsonb_agg(v.record order by v.seq) from public.kage_versions v
         where v.workspace_id = p_ws and v.name = t.name
-          and (p_history or v.seq = t.head_seq))))
+          and (p_history or v.seq = t.head_seq or (v.record->>'v')::int = p_version))))
       from target t), '[]'::jsonb))
   from public.workspaces w where w.id = p_ws
 $$;
