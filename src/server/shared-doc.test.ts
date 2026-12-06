@@ -2,6 +2,7 @@ import { test } from "node:test";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { readSharedDoc } from "./shared-doc.ts";
+import { sharesEnabled } from "./public-shares.ts";
 import { mutateStore } from "./store-instance.ts";
 import { dispatch } from "../adapters/operations.ts";
 import { sampleKage } from "../test-support/fixtures.ts";
@@ -34,4 +35,37 @@ test("a private Kage stays a 404 for an anonymous reader and for another signed-
     assert.equal(!r.ok && r.status, 404);
     assert.ok(!JSON.stringify(r).includes("Secret draft"));
   }
+});
+
+async function publishAs(owner: ReturnType<typeof viewer>, id: string, visibility: string) {
+  return mutateStore(owner.workspace, store => ({ result: dispatch({ store, author: owner.author }, "publish_kage", { name: id, visibility }) }));
+}
+
+// Anonymous reads cross workspaces only through the share storage; in memory they see the "acme" store alone.
+const crossWorkspace = { skip: sharesEnabled() ? false : "needs DATABASE_URL or Supabase share storage" };
+
+test("workspace visibility stays inside the workspace; link and public open to everyone; the owner always reads", crossWorkspace, async () => {
+  for (const [visibility, open] of [["workspace", false], ["link", true], ["public", true]] as const) {
+    const { owner, uuid } = await privateKage("vis", `vis-${visibility}`);
+    assert.ok((await publishAs(owner, `vis-${visibility}`, visibility)).ok);
+    assert.equal((await readSharedDoc(uuid, owner)).ok, true, `${visibility}: owner`);
+    for (const who of [undefined, viewer("stranger")]) {
+      const r = await readSharedDoc(uuid, who);
+      assert.equal(r.ok, open, `${visibility}: ${who ? "stranger" : "anonymous"}`);
+      if (!r.ok) assert.equal(r.status, 404);
+    }
+  }
+});
+
+test("a revoked link stops on the next read", crossWorkspace, async () => {
+  const { owner, uuid } = await privateKage("rev", "revoked");
+  assert.ok((await publishAs(owner, "revoked", "link")).ok);
+  assert.equal((await readSharedDoc(uuid)).ok, true);
+  const r = await mutateStore(owner.workspace, store => ({ result: dispatch({ store, author: owner.author }, "unpublish_kage", { name: "revoked" }) }));
+  assert.ok(r.ok, JSON.stringify(r));
+  for (const who of [undefined, viewer("stranger")]) {
+    const after = await readSharedDoc(uuid, who);
+    assert.equal(!after.ok && after.status, 404);
+  }
+  assert.equal((await readSharedDoc(uuid, owner)).ok, true, "the owner still reads their now-private Kage");
 });

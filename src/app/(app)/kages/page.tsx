@@ -56,7 +56,7 @@ function HomeInner() {
   const [describe, setDescribe] = useState("");
   // Which Kage the Share control is open for; the tile and the detail sheet both set it.
   const [shareName, setShareName] = useState<string | null>(null);
-  const comments = useComments(openName);
+  const comments = useComments(doc ? openName : null);
   const [text, setText] = useState(query.q);
   const searchRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -112,14 +112,19 @@ function HomeInner() {
     });
   }, []);
 
-  // Detail loads only for the open Kage: the document, history and text view.
+  // Detail loads only for the open Kage. The preview goes first; history and the text view (and the
+  // comments and designs, keyed on `doc`) follow it, so the slowest read never holds the page back.
   useEffect(() => {
     setDoc(null); setVersions([]); setDescribe("");
     if (!openName) return;
     let live = true;
-    Promise.all([op<KageDoc>("get_kage", { name: openName }), op<VersionMeta[]>("list_versions", { name: openName }), op<string>("describe_kage", { name: openName })])
-      .then(([d, v, desc]) => { if (live) { setDoc(d); setVersions(v); setDescribe(desc); } })
-      .catch((e) => { if (live) toast.error(String((e as Error).message)); });
+    const fail = (e: unknown) => { if (live) toast.error(String((e as Error).message)); };
+    op<KageDoc>("get_kage", { name: openName }).then((d) => {
+      if (!live) return;
+      setDoc(d);
+      return Promise.all([op<VersionMeta[]>("list_versions", { name: openName }), op<string>("describe_kage", { name: openName })])
+        .then(([v, desc]) => { if (live) { setVersions(v); setDescribe(desc); } });
+    }).catch(fail);
     return () => { live = false; };
   }, [openName]);
 
@@ -254,7 +259,7 @@ function HomeInner() {
         ))}
       </div>
 
-      <DetailSheet card={current} doc={doc} versions={versions} describe={describe} comments={comments} workspace={workspace}
+      <DetailSheet card={current} doc={doc} versions={versions} describe={describe} comments={comments} workspace={workspace} projects={projects}
         onClose={() => open(null)} onFullscreen={() => current && window.open(`/k/${current.uuid}`, "_blank", "noopener")}
         onShare={() => current && setShareName(current.name)} onDuplicate={duplicateKage} onExport={exportJson}
         onChanged={async () => { await refresh(); }} onDeleted={async () => { open(null); await refresh(); }} />

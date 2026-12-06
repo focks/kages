@@ -101,6 +101,42 @@ export async function loadHeadsSnapshot(workspace: string): Promise<StoreSnapsho
   return row ? ({ ...row.meta, kages: row.kages } as StoreSnapshot) : null;
 }
 
+/** What a single-Kage read must load: the Kage (by name, else uuid) and whether it looks behind the
+ *  head. Null means the op reads across Kages and needs the heads or full load. `list_designs` names no
+ *  Kage: it reads the workspace meta and grants only. */
+export type ReadScope = { name: string | null; uuid: string | null; history: boolean; version: number | null };
+const str = (v: unknown) => (typeof v === "string" && v ? v : null);
+export function readScope(op: string, params: Record<string, unknown> = {}): ReadScope | null {
+  // A present but non-string reference (an agent sending 5) is left to the wider load, which coerces it.
+  if (["name", "kage", "uuid"].some((k) => params[k] !== undefined && typeof params[k] !== "string")) return null;
+  switch (op) {
+    // A versioned read loads the head plus that version: the gate checks both, nothing else.
+    case "get_kage": return { name: str(params.name), uuid: str(params.name) ? null : str(params.uuid), history: false, version: Number.isInteger(Number(params.version)) && params.version ? Number(params.version) : null };
+    case "describe_kage": case "preview_kage": return { name: str(params.name), uuid: null, history: false, version: null };
+    case "list_versions": return { name: str(params.name), uuid: null, history: true, version: null };
+    case "list_comments": return { name: str(params.kage), uuid: null, history: false, version: null };
+    case "list_designs": return { name: null, uuid: null, history: false, version: null };
+    default: return null;
+  }
+}
+
+/** One Kage's rows plus the workspace meta its read gates need (kages_load_kage), so opening a Kage
+ *  costs that Kage, not the workspace. Partial: audit, events, keys and other Kages are absent, so a
+ *  store built from it must never be saved (store-instance's partialStore enforces that). Null means
+ *  use another load: persistence is off, the workspace is absent, or the database predates the migration. */
+export async function loadKageSnapshot(workspace: string, scope: ReadScope): Promise<StoreSnapshot | null> {
+  if (!persistenceEnabled()) return null;
+  let row: LoadedRow;
+  try {
+    row = pgEnabled()
+      ? ((await pool().query("select public.kages_load_kage($1, $2, $3, $4, $5) as row", [workspace, scope.name, scope.uuid, scope.history, scope.version])).rows[0]?.row as LoadedRow) ?? null
+      : await rpc<LoadedRow>("kages_load_kage", { p_ws: workspace, p_name: scope.name, p_uuid: scope.uuid, p_history: scope.history, p_version: scope.version });
+  } catch {
+    return null;
+  }
+  return row ? ({ ...row.meta, kages: row.kages } as StoreSnapshot) : null;
+}
+
 /** Initialization never overwrites a workspace created by another instance. */
 export async function saveSnapshot(workspace: string, snap: StoreSnapshot): Promise<void> {
   await casSave(workspace, snap, null);
