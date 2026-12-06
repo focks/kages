@@ -47,6 +47,7 @@ test("only single-Kage reads are scoped, and only versioned or history reads loa
   assert.deepEqual(readScope("list_comments", { kage: "a" }), { name: "a", uuid: null, history: false, version: null });
   assert.deepEqual(readScope("list_designs", {}), { name: null, uuid: null, history: false, version: null });
   for (const op of ["list_kages", "search_kages", "list_projects", "comment"]) assert.equal(readScope(op, {}), null, op);
+  assert.equal(readScope("get_kage", { name: 5 }), null, "a non-string name takes the wider load");
 });
 
 test("owner get_kage reads only that Kage's rows, by name and by uuid", { skip }, async () => {
@@ -93,4 +94,12 @@ test("a workspace that does not exist yet falls back to the seeding path", { ski
   const store = await getReadStore(ws, "get_kage", { name: "nothing" });
   assert.ok(store instanceof Store);
   await pool().query("delete from workspaces where id = $1", [ws]);
+});
+
+test("a scoped miss on a shipped example's name falls through to the backfilling heads path", { skip }, async () => {
+  const { ws } = await workspace();
+  const { recommendedExamples } = await import("../packs/curated-examples.ts");
+  const id = recommendedExamples()[0].id;
+  const store = await getReadStore(ws, "get_kage", { name: id });
+  assert.ok(store.list().length > 1, "not the one-Kage store");
 });

@@ -67,12 +67,13 @@ export async function getHeadsStore(workspace = "acme"): Promise<Store> {
 
 /** The smallest store a read op can be answered from: one Kage for a single-Kage read, else every head,
  *  else the whole workspace. Every level answers through the same store gates (authorizeRead), so the
- *  access decision does not move. The one-Kage path skips the example backfill: that runs on the list
- *  reads, which come first, and a missing workspace still falls through to seeding. */
+ *  access decision does not move. A one-Kage miss on a shipped example's name, or a
+ *  missing workspace, falls through to the wider loads that backfill and seed. */
 export async function getReadStore(workspace: string, op: string, params: Record<string, unknown> = {}): Promise<Store> {
   const scope = readScope(op, params);
   const one = scope && await loadKageSnapshot(workspace, scope);
-  if (one) return partialStore(one);
+  // A miss on a shipped example's name may be one the workspace predates: the heads path backfills it.
+  if (one && (one.kages.length || !recommendedExamples().some((d) => d.id === scope.name))) return partialStore(one);
   return headsSuffice(op, params) ? getHeadsStore(workspace) : getStore(workspace);
 }
 

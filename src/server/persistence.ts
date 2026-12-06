@@ -107,6 +107,8 @@ export async function loadHeadsSnapshot(workspace: string): Promise<StoreSnapsho
 export type ReadScope = { name: string | null; uuid: string | null; history: boolean; version: number | null };
 const str = (v: unknown) => (typeof v === "string" && v ? v : null);
 export function readScope(op: string, params: Record<string, unknown> = {}): ReadScope | null {
+  // A present but non-string reference (an agent sending 5) is left to the wider load, which coerces it.
+  if (["name", "kage", "uuid"].some((k) => params[k] !== undefined && typeof params[k] !== "string")) return null;
   switch (op) {
     // A versioned read loads the head plus that version: the gate checks both, nothing else.
     case "get_kage": return { name: str(params.name), uuid: str(params.name) ? null : str(params.uuid), history: false, version: Number.isInteger(Number(params.version)) && params.version ? Number(params.version) : null };
