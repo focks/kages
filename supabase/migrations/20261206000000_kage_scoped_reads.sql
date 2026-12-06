@@ -26,26 +26,33 @@ returns jsonb language sql stable as $$
              select jsonb_agg(c) from jsonb_array_elements(coalesce(w.meta->'comments', '[]'::jsonb)) c
              where c->>'kage' = (select name from target)), '[]'::jsonb)),
     'kages', coalesce((
-      select jsonb_build_array(jsonb_build_object('name', t.name, 'versions', (
+      select jsonb_build_array(jsonb_build_object('name', t.name, 'versions', coalesce((
         select jsonb_agg(v.record order by v.seq) from public.kage_versions v
         where v.workspace_id = p_ws and v.name = t.name
-          and (p_history or v.seq = t.head_seq or (v.record->>'v')::int = p_version))))
+          and (p_history or v.seq = t.head_seq or (v.record->>'v')::int = p_version)), '[]'::jsonb)))
       from target t), '[]'::jsonb))
   from public.workspaces w where w.id = p_ws
 $$;
 
--- Heads through the kages.head_seq pointer and the version primary key, instead of sorting every
--- version of every Kage. Same result shape as before.
+-- Heads through the kages.head_seq pointer: one primary-key lookup per Kage instead of sorting every
+-- version of every Kage. A correlated scalar subquery on purpose: a plain join is planned from table
+-- statistics, and right after a burst of inserts (stale statistics) it chose a nested loop that scanned
+-- every version per Kage, 92 ms against 0.8 ms on a 206 x 15 workspace. The subquery is always the PK
+-- lookup. Same result shape as before.
 create or replace function public.kages_load_heads(p_ws text) returns jsonb
 language sql stable as $$
   select jsonb_build_object(
     'rev', w.rev,
     'meta', w.meta,
     'kages', coalesce((
-      select jsonb_agg(jsonb_build_object('name', k.name, 'versions', jsonb_build_array(v.record)) order by k.name)
-      from public.kages k
-      join public.kage_versions v on v.workspace_id = k.workspace_id and v.name = k.name and v.seq = k.head_seq
-      where k.workspace_id = p_ws), '[]'::jsonb))
+      select jsonb_agg(jsonb_build_object('name', h.name, 'versions', jsonb_build_array(h.record)) order by h.name)
+      from (
+        select k.name, (select v.record from public.kage_versions v
+                        where v.workspace_id = k.workspace_id and v.name = k.name and v.seq = k.head_seq) as record
+        from public.kages k where k.workspace_id = p_ws
+      ) h
+      -- A Kage saved with no versions has no head row; the old queries never listed it either.
+      where h.record is not null), '[]'::jsonb))
   from public.workspaces w where w.id = p_ws
 $$;
 
