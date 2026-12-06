@@ -370,3 +370,12 @@ test("project: share is stable, link reads it back, unshare kills it", async () 
   assert.equal((await cli([...ws, "project", "unshare", "kages", "--local"])).code, 1, "a second unshare is not_found");
   assert.equal((await cli([...ws, "project", "bogus", "kages", "--local"])).code, 1);
 });
+
+test("members: a local workspace says a server manages members; bad usage exits 1", async () => {
+  const dir = tmpWorkspace();
+  const list = await cli(["members", "-C", dir, "--local"]);
+  assert.equal(list.code, 1);
+  assert.match(list.err, /unavailable: Workspace members are managed on a Kages server/);
+  assert.equal((await cli(["members", "invite", "-C", dir, "--local"])).code, 1);
+  assert.match((await cli(["help"])).out, /members invite <email>/);
+});

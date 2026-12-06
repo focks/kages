@@ -21,6 +21,7 @@ import type { KageDoc } from "@/engine/types";
 import { op, type KageCard } from "./kage-ui";
 import { LEVELS, currentLevel, galleryPlan, isLinkable, levelLabel, levelPlan, type Level, type Step } from "./share-model";
 import { ProjectLink } from "./library/project-link";
+import { MembersPanel } from "./members-panel";
 
 async function run(steps: Step[]) {
   // Sequential on purpose: each step's precondition is the previous step's result.
@@ -159,9 +160,11 @@ export function ShareSheet({ card, open, onOpenChange, onChanged }: {
               <TabsList variant="line" className="w-full justify-start gap-4 border-b">
                 <TabsTrigger value="access" className="flex-none">Access</TabsTrigger>
                 <TabsTrigger value="embed" className="flex-none">Embed</TabsTrigger>
+                <TabsTrigger value="people" className="flex-none">People</TabsTrigger>
               </TabsList>
               <TabsContent value="access" className="mt-4"><Access card={card} onChanged={onChanged} /></TabsContent>
               <TabsContent value="embed" className="mt-4"><Embed card={card} onChanged={onChanged} /></TabsContent>
+              <TabsContent value="people" className="mt-4"><MembersPanel /></TabsContent>
             </Tabs>
           </>
         )}

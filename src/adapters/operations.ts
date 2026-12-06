@@ -663,6 +663,17 @@ export const OPERATIONS: OpSpec[] = [
   { name: "resolve_comment", summary: "Resolve or reopen a thread by its first comment", params: ["id", "resolved?"], write: true, run: (c, p) => cres(c.store.resolveComment(p.id, c.author, p.resolved !== false)) },
 
   { name: "vote_comment", summary: "Upvote (1), downvote (-1) or clear (0) another person's comment", params: ["id", "value"], write: true, run: (c, p) => cres(c.store.voteComment(p.id, c.author, Number(p.value))) },
+
+  // Workspace members live in the server's database, not in a workspace store, so a Kages server answers these
+  // (src/server/members.ts, intercepted in executeOp before dispatch). Listed here so MCP, REST, OpenAPI and
+  // the CLI expose them from the one table; a local CLI workspace has no members and gets the stub's answer.
+  ...([
+    { name: "invite_member", summary: "Invite someone into your workspace by email (owner only). Returns a single-use link, valid 7 days, that only that Google account can accept. Kages does not send email: give the person the link. role: viewer (default) opens Kages shared with workspace visibility and can comment; private Kages stay yours", params: ["email", "role?"], write: true },
+    { name: "list_members", summary: "Members of your workspace and pending invites (owner only)", params: [] },
+    { name: "remove_member", summary: "Remove a member from your workspace (owner only); they lose access on their next request. user is the userId from list_members", params: ["user"], write: true },
+    { name: "list_workspaces", summary: "Workspaces you can open: your own (role owner) and each one you were invited into, with your role and who invited you. Signed-in only", params: [] },
+    { name: "cancel_invite", summary: "Cancel a pending invite so its link stops working (owner only). id is from list_members", params: ["id"], write: true },
+  ] as Omit<OpSpec, "run">[]).map((o): OpSpec => ({ ...o, run: () => fail("unavailable", "Workspace members are managed on a Kages server. Sign in (kages auth login) and run this against your cloud workspace.") })),
 ];
 
 /** A free Kage id derived from a base string (the source title, usually). */

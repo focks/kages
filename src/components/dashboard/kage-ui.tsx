@@ -139,9 +139,11 @@ export interface KageCard {
   gallery?: boolean;
 }
 
-/** The shared fetch for the one operation set over REST — UI is an adapter client. */
+/** The shared fetch for the one operation set over REST — UI is an adapter client. A `?ws=` in the page's URL
+ *  (the workspace switcher) is sent as X-Kages-Workspace; the server checks the membership on each request. */
 export async function op<T = unknown>(name: string, params: Record<string, unknown> = {}): Promise<T> {
-  const res = await fetch(`/api/${name}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(params) });
+  const ws = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("ws") : null;
+  const res = await fetch(`/api/${name}`, { method: "POST", headers: { "content-type": "application/json", ...(ws ? { "x-kages-workspace": ws } : {}) }, body: JSON.stringify(params) });
   const data = await res.json();
   if (!res.ok) throw new Error((data as { error?: { msg?: string } })?.error?.msg || res.statusText);
   return data as T;

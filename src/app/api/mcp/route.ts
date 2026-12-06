@@ -10,11 +10,15 @@ import { handleMcpMessage } from "@/adapters/mcp.ts";
 import { executeOp } from "@/server/run-op.ts";
 import { MAX_MCP_BATCH, runMcpBatch } from "@/server/mcp-batch.ts";
 import { resolveIdentity } from "@/server/identity.ts";
+import { actingFor } from "@/server/acting.ts";
 import { MAX_REQUEST_BYTES, readJsonCapped } from "@/server/body-limit.ts";
 
 export async function POST(req: Request) {
-  const { author, workspace } = await resolveIdentity(req, true); // bearer-only
-  const exec = (op: string, params: Record<string, unknown>) => executeOp(workspace, author, op, params, "mcp", new URL(req.url).origin);
+  const identity = await resolveIdentity(req, true); // bearer-only
+  const exec = async (op: string, params: Record<string, unknown>) => {
+    const acting = await actingFor(identity, req, op, params);
+    return acting.ok ? executeOp(acting.workspace, acting.author, op, params, "mcp", new URL(req.url).origin, identity.email) : acting;
+  };
 
   const read = await readJsonCapped(req);
   if (read.tooLarge)

@@ -13,6 +13,7 @@ import { anonWriteBlocked } from "./identity.ts";
 import type { Provenance } from "../store/types.ts";
 import { chooseSink } from "../cli/advice-sinks.ts";
 import { failureResult } from "./op-failure.ts";
+import { MEMBER_OPS, runMemberOp } from "./members.ts";
 
 // Hosted deployments have no durable disk, so only "stdout" is honoured there; anything else is
 // reported once and the log stays off.
@@ -27,12 +28,15 @@ export async function executeOp(
   params: Record<string, unknown>,
   adapter: "rest" | "mcp" = "rest",
   origin?: string,
+  email?: string,
 ): Promise<OpResult> {
   try {
     const connection = { mode: authMode() === "local" ? "local" as const : "cloud" as const, origin };
     const write = isWriteOp(op, params);
     if (anonWriteBlocked(author, write))
       return { ok: false, error: { code: "unauthorized", msg: "Sign in to write. Call get_setup for login, workspace and MCP authentication instructions; anonymous access is read-only" } };
+
+    if (MEMBER_OPS.has(op)) return await runMemberOp({ author, workspace, email }, op, params ?? {}, origin);
 
     // Only these UUID operations cross workspace boundaries. The selected
     // store still enforces public gallery membership inside the transaction.

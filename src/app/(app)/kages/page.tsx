@@ -29,6 +29,7 @@ import { activeChips, filterCards, groupCards, parsePins, parseQuery, serializeQ
 import { NPX } from "@/onboarding/steps";
 import type { KageDoc } from "@/engine/types";
 import { filterOptions, filterPatch, filterValue } from "./home-filter";
+import { WorkspaceSwitcher } from "@/components/dashboard/workspace-switcher";
 
 const PINS_KEY = "kages.pins";
 const overline = "font-mono text-[11px] leading-[14px] font-medium uppercase tracking-[0.06em] text-muted-foreground";
@@ -43,6 +44,8 @@ function HomeInner() {
   const paramString = params.toString();
   const query = useMemo(() => parseQuery(new URLSearchParams(paramString)), [paramString]);
   const openName = params.get("id");
+  // Another workspace you are a member of (the switcher); absent means your own. op() sends it as a header.
+  const ws = params.get("ws");
 
   const [cards, setCards] = useState<KageCard[] | null>(null);
   const [workspace, setWorkspace] = useState("workspace");
@@ -62,8 +65,13 @@ function HomeInner() {
   // Filters replace history (a filter tweak is not a place you navigate back to);
   // opening a Kage pushes it, so Back closes the panel the way people expect.
   const go = useCallback((next: URLSearchParams, push = false) => {
+    if (ws) next.set("ws", ws);
     const qs = next.toString();
     (push ? router.push : router.replace)(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [pathname, router, ws]);
+  const switchWorkspace = useCallback((to: string | null) => {
+    setCards(null);
+    router.push(to ? `${pathname}?ws=${encodeURIComponent(to)}` : pathname, { scroll: false });
   }, [pathname, router]);
   const setQuery = useCallback((patch: Partial<Query>) => {
     const next = serializeQuery({ ...query, ...patch });
@@ -92,7 +100,7 @@ function HomeInner() {
       const [k, r] = await Promise.all([op<KageCard[]>("list_kages"), op<{ workspace: string; projects: { project: string }[] }>("list_projects")]);
       setCards(k); setWorkspace(r.workspace); setProjects(r.projects.map((p) => p.project));
     } catch (e) { toast.error(String((e as Error).message)); }
-  }, []);
+  }, [ws]); // ws is not read here: op() takes it from the URL, and listing it re-fetches on a switch
   useEffect(() => { refresh(); }, [refresh]);
 
   useEffect(() => { try { setPins(parsePins(localStorage.getItem(PINS_KEY))); } catch { /* storage unavailable: pins last for the session */ } }, []);
@@ -180,6 +188,7 @@ function HomeInner() {
               <kbd aria-hidden className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-sm border px-1.5 font-mono text-[11px] text-muted-foreground">/</kbd>
             )}
           </div>
+          <WorkspaceSwitcher current={ws} onChange={switchWorkspace} />
           <Select value={value} onValueChange={(v) => v && setQuery(filterPatch(v))}>
             <SelectTrigger className="w-40" aria-label="Show"><SelectValue>{options.find((o) => o.value === value)?.label ?? "All"}</SelectValue></SelectTrigger>
             <SelectContent>
@@ -210,7 +219,14 @@ function HomeInner() {
           <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-4">{[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-56 rounded-xl" />)}</div>
         )}
 
-        {empty && (
+        {empty && ws && (
+          <div className="mx-auto mt-16 max-w-lg">
+            <WorkspaceSwitcher current={ws} onChange={switchWorkspace} />
+            <h2 className="mt-4 font-display text-lg font-[650]">Nothing shared with you here yet</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Kages the owner shares with “Workspace” appear here.</p>
+          </div>
+        )}
+        {empty && !ws && (
           <div className="mx-auto mt-16 max-w-lg">
             <h2 className="font-display text-lg font-[650]">No Kages yet</h2>
             <p className="mt-1 text-sm text-muted-foreground">Your agent makes Kages, and they appear here. Connect it to Kages once from your terminal:</p>

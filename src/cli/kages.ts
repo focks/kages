@@ -116,6 +116,11 @@ manage  (your CLOUD workspace when signed in, else the local ./.kages; --local f
   reply <name> <comment-id> <text>
   resolve <comment-id> [--reopen]   resolve (or reopen) a thread
   vote <comment-id> up|down|clear
+  members [list]                your workspace's members and pending invites (cloud, owner only)
+  members invite <email>        a single-use invite link for that Google account (viewer; 7 days)
+  members remove <user-id>      remove a member; they lose access on their next request
+  members cancel <invite-id>    cancel a pending invite
+  members workspaces            the workspaces you can open (yours and those you were invited into)
 
 inspect & migrate
   context [name] [--json] [--full] [-s sys]
@@ -785,6 +790,25 @@ async function run(cmd: string, rest: string[], flags: ParsedArgs["flags"], ctx:
         if (all) out(`published ${r.published?.length ?? 0} Kage(s) with a link${r.skipped?.length ? `; skipped ${r.skipped.map((x) => `${x.name} (${x.reason})`).join(", ")}` : ""}`);
         else out(`it lists the Kages in ${repo} that are published with a public link, nothing else (add --all to publish everything in it)`);
       });
+    }
+    case "members": {
+      // Thin translation of the member operations; a server answers them (a local workspace has no members).
+      const [sub = "list", arg] = rest;
+      const usage = "usage: kages members [list] | invite <email> | remove <user-id> | cancel <invite-id> | workspaces";
+      if (sub === "list") return report(await op("list_members", {}), (d) => {
+        const r = d as { members: { userId: string; email: string; role: string }[]; invites: { id: string; email: string; expiresAt: string }[] };
+        if (!r.members.length && !r.invites.length) out("no members yet (kages members invite <email>)");
+        for (const m of r.members) out(`${m.role.padEnd(8)} ${m.email || "-"}  ${m.userId}`);
+        for (const i of r.invites) out(`invited  ${i.email}  until ${i.expiresAt.slice(0, 10)}  (cancel: kages members cancel ${i.id})`);
+      });
+      if (sub === "workspaces") return report(await op("list_workspaces", {}), (d) => {
+        for (const w of d as { workspace: string; role: string; inviterEmail: string }[]) out(`${w.role.padEnd(8)} ${w.workspace}${w.inviterEmail ? `  (invited by ${w.inviterEmail})` : ""}`);
+      });
+      if (!arg) throw new Error(usage);
+      if (sub === "invite") return report(await op("invite_member", { email: arg, role: flag<string>(flags, "role") ?? "viewer" }, true), (d) => { const r = d as { link: string; note: string }; out(r.link); out(r.note); });
+      if (sub === "remove") return report(await op("remove_member", { user: arg }, true), () => out(`removed ${arg}`));
+      if (sub === "cancel") return report(await op("cancel_invite", { id: arg }, true), () => out(`cancelled invite ${arg}`));
+      throw new Error(usage);
     }
     case "config": return configCmd(rest, flags, ctx.dir);
     case "gitignore": return gitignoreCmd(flags, process.cwd());
