@@ -17,8 +17,8 @@ export async function createClient() {
           return cookieStore.getAll();
         },
         setAll(cookiesToSet) {
-          // Server Components can't set cookies; the middleware refreshes the
-          // session, so swallowing here is safe.
+          // Route handlers write the refreshed session here (the middleware skips /api/*). Server
+          // Components can't set cookies; for pages the middleware refreshes the session, so swallowing is safe.
           try {
             for (const { name, value, options } of cookiesToSet) cookieStore.set(name, value, options);
           } catch {

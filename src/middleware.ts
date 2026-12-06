@@ -5,6 +5,9 @@
 //    EXCEPT the public surfaces (/login, /auth/*, /docs/*, /k/* Kage links, /r/* shared projects, /render
 //    which only shows a document it is handed, /api/* which gate themselves). /k is public here because the
 //    store decides who reads which Kage, including the owner of a private one.
+//  • /api/* skips the session refresh: each route verifies the session itself (server/identity), and running
+//    Supabase's getUser here as well cost a second auth round trip (about 70 ms) on every API call. The route's
+//    server client writes a refreshed cookie, so the session still stays fresh.
 //  • `/` is the landing page for everyone (a route, not a middleware choice); the dashboard is /kages. Old
 //    `/?id=` deep links 308 there.
 //  • An OAuth `?code=` that Supabase dropped on the wrong path (its Site URL, when the callback URL is not on
@@ -33,7 +36,7 @@ export async function middleware(request: NextRequest) {
   const home = homeRedirect(request.nextUrl);
   if (home) return NextResponse.redirect(home, 308);
 
-  if (!authEnabled()) return NextResponse.next();
+  if (!authEnabled() || path.startsWith("/api/")) return NextResponse.next();
 
   const { response, user } = await updateSession(request);
   const callback = authCodeRedirect(request.nextUrl, !!user);

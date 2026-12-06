@@ -34,7 +34,11 @@ export default function SharedKagePage({ params }: { params: Promise<{ id: strin
   useEffect(() => {
     readerState.current = undefined;
     setPrintView(new URL(location.href).searchParams.get("print") === "1");
-    fetch(`/api/shared/${encodeURIComponent(id)}`)
+    // The layout's inline script usually started this request with the HTML; take it once, for this id only.
+    const w = window as { __kagesShared?: { id: string; res: Promise<Response> } };
+    const early = w.__kagesShared?.id === id ? w.__kagesShared.res : null;
+    delete w.__kagesShared;
+    (early ?? fetch(`/api/shared/${encodeURIComponent(id)}`))
       .then(async (r) => { const d = await r.json(); if (!r.ok) throw new Error(d?.error?.msg || r.statusText); return d as KageDoc; })
       .then((d) => setDoc(d))
       .catch((e) => setErr(String((e as Error).message || e)));
