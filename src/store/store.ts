@@ -78,6 +78,8 @@ export interface StoreSnapshot {
   audit: AuditEntry[];
   events: KageEvent[];
   eventOffset?: number;
+  /** Audit entries trimmed so far; lets persistence tell which entries a write appended. */
+  auditOffset?: number;
   comments: Comment[];
   /** At most one record; optional so snapshots from before briefs existed still load. */
   briefs?: WorkspaceBriefRecord[];
@@ -109,6 +111,8 @@ export class Store {
   private documentChars = 0;
   /** Events trimmed so far. `subscribe` cursors count the whole history, so they stay valid after a trim. */
   private eventOffset = 0;
+  /** Audit entries trimmed so far, like eventOffset: persistence appends only what came after its load. */
+  private auditOffset = 0;
   private kages = new Map<string, Kage>();
   private grants = new Map<string, Set<Grant>>(); // `${principal}@${repo}` -> grants
   private keys = new Map<string, SigningKey>(); // principal -> signing key
@@ -167,6 +171,7 @@ export class Store {
       audit: this.audit,
       events: this.events,
       ...(this.eventOffset ? { eventOffset: this.eventOffset } : {}),
+      ...(this.auditOffset ? { auditOffset: this.auditOffset } : {}),
       comments: this.comments.dump(),
       ...(this.comments.sequence ? { commentSequence: this.comments.sequence } : {}),
       briefs: this.brief ? [JSON.parse(JSON.stringify(this.brief))] : [],
@@ -214,10 +219,12 @@ export class Store {
       : [...store.kages.values()].reduce((n, k) => n + k.versions.reduce((m, v) => m + JSON.stringify(v.doc).length, 0), 0);
     for (const [key, grants] of snap.grants) store.grants.set(key, new Set(grants));
     for (const [p, sk] of snap.keys) store.keys.set(p, importKey(sk));
-    store.audit = snap.audit;
-    store.events = snap.events;
+    // Absent from a meta row saved by kages_save2, which keeps these in their own tables.
+    store.audit = snap.audit ?? [];
+    store.events = snap.events ?? [];
     store.eventOffset = snap.eventOffset ?? 0;
-    store.comments.load(snap.comments, snap.commentSequence);
+    store.auditOffset = snap.auditOffset ?? 0;
+    store.comments.load(snap.comments ?? [], snap.commentSequence);
     store.brief = snap.briefs?.[0] ? JSON.parse(JSON.stringify(snap.briefs[0])) : null;
     for (const d of snap.designs ?? []) store.designs.set(d.id, JSON.parse(JSON.stringify(d)));
     for (const name of snap.projects ?? []) store.projects.add(name);
@@ -384,7 +391,7 @@ export class Store {
   private record(principal: string, action: string, ref: string): void {
     this.audit.push({ at: new Date(this.clock()).toISOString(), principal, action, ref });
     // The whole log is rewritten on every commit, so an untrimmed one slows each write forever.
-    if (this.audit.length > MAX_LOG_ENTRIES) this.audit.splice(0, this.audit.length - MAX_LOG_ENTRIES);
+    if (this.audit.length > MAX_LOG_ENTRIES) { const drop = this.audit.length - MAX_LOG_ENTRIES; this.audit.splice(0, drop); this.auditOffset += drop; }
   }
 
   /** Rows that reference a Kage which no longer exists (a snapshot edited by hand, or a delete that
