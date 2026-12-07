@@ -38,6 +38,10 @@ and links are the Kage's own, and it is listed on /kages with a generated cover 
   published to the workspace; the id is kept, so references keep resolving. If the id is an ordinary Kage's
   name the Kage is `<id>-design`. Persistence loads the legacy books for that op only (store-instance).
 - **No authoring UI.** The app views, finds, shares and discusses; it has no editor, picker or form for designs.
+- **Agents build them.** The shipped `kages-design-systems` skill (source `.claude/skills/design-systems`, packed
+  by build:form-skills) takes an agent from a codebase to tokens.json + README, `import_design`, the card and the
+  `/k` page; the `kages` skill picks one at creation from `designSystems`. Change import, roles, fonts or the card
+  and that skill must still be true: re-run its Aalo walk-through.
 
 ## The rules that keep it safe
 

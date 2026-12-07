@@ -42,11 +42,11 @@ test("parseArgs: a repeated flag collects into an array; single use stays scalar
   assert.equal(parseArgs(["--harness", "codex"]).flags.harness, "codex");
 });
 
-test("setup skills installs the six shipped skills into the harness dir", () => {
+test("setup skills installs the seven shipped skills into the harness dir", () => {
   const home = mkdtempSync(join(tmpdir(), "kages-home-"));
   process.env.HOME = home; // homedir() reads $HOME
   assert.equal(setupSkills(["claude"]), 0);
-  for (const name of ["kages", "kages-design", "kages-visuals", "kages-page-forms", "kages-convert", "kages-review"]) assert.match(readFileSync(join(home, ".claude/skills", name, "SKILL.md"), "utf8"), new RegExp(`name: ${name}\n`));
+  for (const name of ["kages", "kages-design", "kages-design-systems", "kages-visuals", "kages-page-forms", "kages-convert", "kages-review"]) assert.match(readFileSync(join(home, ".claude/skills", name, "SKILL.md"), "utf8"), new RegExp(`name: ${name}\n`));
   assert.ok(readFileSync(join(home, ".claude/skills/kages/reference/systems/ledger.md"), "utf8").includes("Ledger"));
 });
 

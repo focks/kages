@@ -4,6 +4,10 @@ Expressions (closed set): $state, $block, $self, $event, $data, $item, $not, $eq
 Actions: set, toggle, setLocal, call, log, ask, agent, fetch, emit
 An expression is a JSON object whose first key is an operator; anything else is a literal.
 
+## Advanced connected tasks
+
+For advanced connected tasks, use the full example library on demand. Bind source-status to real fetch outcomes. Public viewer state is session-only unless the host supplies persistence. meta.shareState may opt in existing non-sensitive top-level scalar state keys; never share private inputs. Controlled embeds require exact website origins in set_embed_policy before publication.
+
 - Call get_context first, once per session (add `kage` when working on one). Follow its directives, and treat the workspace brief it returns as binding product truth: never invent audience, customers, numbers or quotes it lists under `absent`.
 - Declare what the visitor is trying to do with brief.mode (read, operate, persuade or experience) when you create a Kage; it selects which checks apply.
 - Before choosing blocks, identify the reader's task, the main takeaway and its supporting evidence. Add a visual or control only when it serves that task. Record the intent in brief.job, brief.primaryAction and brief.notes; do not force a dashboard shape onto a story.

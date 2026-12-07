@@ -17,8 +17,8 @@ test('named guides are discoverable and identical through tools, prompts, resour
  const rpc=async(method:string,params?:any)=>(await handleMcpMessage(exec,{id:1,method,params}) as any).result;
  const prompts=await rpc('prompts/list'),resources=await rpc('resources/list');
  const context=await exec('get_context',{});assert.ok(context.ok);
- const current=['kages-design','kages-visuals','kages-page-forms','kages-convert','kages-review'];
- assert.deepEqual((context.data as any).authoring.conversionSkills.map((s:any)=>s.name),current,'get_context preloads the five task skills, never the old names');
+ const current=['kages-design','kages-design-systems','kages-visuals','kages-page-forms','kages-convert','kages-review'];
+ assert.deepEqual((context.data as any).authoring.conversionSkills.map((s:any)=>s.name),current,'get_context preloads the six task skills, never the old names');
  const guides=conversionSkills();
  assert.deepEqual(guides.filter(g=>!g.movedTo).map(g=>g.name),current);
  assert.deepEqual(guides.filter(g=>g.movedTo).map(g=>g.name),Object.keys(RENAMED).filter(n=>!/^kages-(core|ledger|atelier)$/.test(n)),'old names stay reachable; per-system names keep their own prompt');

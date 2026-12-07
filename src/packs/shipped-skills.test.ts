@@ -1,4 +1,4 @@
-// The six shipped skills are only useful if every path an agent is handed resolves: a link in a
+// The seven shipped skills are only useful if every path an agent is handed resolves: a link in a
 // SKILL.md, a reference the MCP server lists, an old skill name an agent remembers. These tests
 // walk all of them, so a renamed or dropped file fails here instead of in someone's session.
 import { test } from "node:test";
@@ -16,7 +16,7 @@ const dirsUnder = (paths: string[], root: string) => [...new Set(paths.filter((p
 // Tokens that look like skill names but name something else (a frontmatter key, the hook launcher, frame events).
 const NOT_SKILLS = new Set(["kages-version", "kages-hook", "kages-navigate", "kages-location"]);
 
-test("every harness and installer ships exactly the six skills", () => {
+test("every harness and installer ships exactly the shipped skills", () => {
   const want = [...SHIPPED].sort();
   for (const t of generatePlugins().targets) assert.deepEqual(dirsUnder(Object.keys(t.files), "skills/"), want, t.id);
   for (const provider of ["claude", "codex"] as const) {
@@ -60,7 +60,7 @@ test("the link walker reports a deliberately missing file", () => {
   assert.ok(brokenLinks(without).some((b) => b.includes(victim)), "a missing reference must be reported");
 });
 
-test("every skill named in shipped text is one of the six", () => {
+test("every skill named in shipped text is a shipped skill", () => {
   const tree = skillTree(shippedSkills());
   const named = new Set<string>();
   for (const [p, c] of Object.entries(tree)) if (p.endsWith(".md")) for (const m of c.matchAll(/\bkages-[a-z]+(?:-[a-z]+)*\b/g)) named.add(m[0]);
