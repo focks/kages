@@ -103,3 +103,26 @@ test('the curated calculator changes its result and resets its assumptions', asy
   assert.equal(session.read('result')?.value, baseline);
   assert.ok(!doc.blocks.diagram, 'the result chart already explains the projection');
 });
+
+// The choice of brand design system must reach agents however they load the entry guide: the shipped skill,
+// the per-system guide get_context and get_authoring_guide {system} return, and `kages pack <system>`.
+test("every entry guide carries the design-system choice policy", async () => {
+  const { dispatch } = await import("../adapters/operations.ts");
+  const { Store } = await import("../store/store.ts");
+  const { pack } = await import("./packs.ts");
+  const exec = (name: string, args: Record<string, unknown>) => dispatch({ store: new Store({ workspace: "test" }), author: { principal: "anon" } }, name, args);
+  const policy = (text: string, where: string) => {
+    for (const re of [/designSystems/, /One: build on it/, /Several: ask the user which/, /None and a brand or product look wanted: build one first with the kages-design-systems skill/, /Pass its id as `design` to create_kage, generate_kage or outline_to_kage, and say which you used/]) assert.match(text, re, where);
+  };
+  policy(kagesSkillFiles()["SKILL.md"], "shipped kages skill");
+  for (const system of ["core", "ledger", "atelier"]) {
+    policy(skillMd(system), `skillMd(${system})`);
+    policy(pack(system)["SKILL.md"], `pack(${system})`);
+    const ctx = exec("get_context", { system });
+    assert.ok(ctx.ok);
+    policy((ctx.data as { authoring: { skill: string } }).authoring.skill, `get_context(${system})`);
+    const guide = exec("get_authoring_guide", { system, path: "SKILL.md" });
+    assert.ok(guide.ok);
+    policy((guide.data as { content: string }).content, `get_authoring_guide(${system})`);
+  }
+});

@@ -92,7 +92,7 @@ kages designs import tokens.json --readme README.md --id acme --name "Acme"
 
 Over MCP: `import_design {files: {"tokens.json": "…", "README.md": "…", "pages.md": "…"}, id?, name?, base?, roles?}`.
 Importing needs workspace admin. The first import creates the design-system Kage (private); each later
-import is its next version. The result has `notes` (roles source and coverage, missing usage notes),
+import with the same id is its next version (see Updating). The result has `notes` (roles source and coverage, missing usage notes),
 `dropped` (every value not kept, with its path and reason) and `warnings` (contrast). Fix the source files
 for each one and import again; never leave a dropped value unexplained. The CLI prints `not kept` and `!`
 warning lines only when there are any (add `--json` for the full result); no lines means nothing dropped.
@@ -118,11 +118,16 @@ publishes the design to the workspace. To build on it now, follow the `kages` sk
 ## Updating and re-syncing
 
 The source files are the truth, not Kages. When the product's tokens change, re-read the sources, update
-tokens.json and README.md, and import again: a new version of the same Kage. Edit the files, not the stored
-Kage. Kages already built on it keep the values they pinned until their next version (`set_kage_design`
-re-applies). `export_design {id}` (`kages designs export <id> -o <dir>`) writes the folder back out with the
-roles in `meta.kages`, so a system made elsewhere round-trips; the README's generated "Consuming this system"
-section is dropped again on import.
+tokens.json and README.md, and import again **with the existing id**:
+`kages designs import <folder> --id <existing-id>` or `import_design {id: "<existing-id>", files}`. That
+writes the next version of the same design-system Kage. Without an id, import derives one from the name in
+tokens.json, so a renamed brand or a first import made with `--id` turns into a second design system and the
+Kages built on the first never see the update. Find the id in `designSystems` or `kages designs list`. If the first import set `--name`, pass it again too;
+otherwise the name is read from tokens.json.
+Edit the files, not the stored Kage. Kages already built on it keep the values they pinned until their next
+version (`set_kage_design` re-applies). `export_design {id}` (`kages designs export <id> -o <dir>`) writes the
+folder back out with base and roles in `meta.kages`, but not the id: pass `--id` again when you re-import it.
+The README's generated "Consuming this system" section is dropped again on import.
 
 ## Worked example
 
