@@ -1,6 +1,6 @@
 {
   "name": "kages",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Author interactive Kages from an agent: authoring skills, improvement playbooks, MCP tools and an edit hook.",
   "author": {
     "name": "Kages"
