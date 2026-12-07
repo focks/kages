@@ -8,7 +8,7 @@
 import { FONTS, designContrast, designCss, paletteFromBrand, resolveDesign, type DesignDef } from "../engine/design.ts";
 import { importDesign, exportDesign } from "../engine/design-system/interop.ts";
 import { compactCard, contrastReport, designCard } from "../engine/design-system/report.ts";
-import type { TokenIssue } from "../engine/design-system/tokens.ts";
+import { allTokens, type TokenIssue } from "../engine/design-system/tokens.ts";
 import type { OpContext, OpResult, OpSpec } from "./operations.ts";
 
 type Params = Record<string, any>;
@@ -22,7 +22,7 @@ export const designRow = (r: Row) => {
   const snap = resolveDesign(r.def);
   const pick = (p: Record<string, string>) => [p.paper, p.surface, p.ink, p.accent];
   const t = r.def.tokens;
-  const count = t ? t.color.tokens.length + t.type.groups.reduce((n, g) => n + g.styles.length, 0) + Object.values(t).reduce<number>((n, f) => n + (f && typeof f === "object" && Array.isArray((f as { tokens?: unknown[] }).tokens) && f !== t.color ? (f as { tokens: unknown[] }).tokens.length : 0), 0) : 0;
+  const count = t ? allTokens(t).length : 0;
   const source = t?.meta && typeof t.meta.source === "string" ? t.meta.source : undefined;
   return {
     id: r.id, name: r.def.name, ...(r.def.description ? { description: r.def.description } : {}), base: r.def.base, revision: r.revision, default: !!r.default, updatedAt: r.updatedAt, updatedBy: r.updatedBy,

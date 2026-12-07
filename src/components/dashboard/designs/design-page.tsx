@@ -6,6 +6,7 @@
 // look exactly as a Kage in this design will.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -16,12 +17,14 @@ import { op, relTime } from "@/components/dashboard/kage-ui";
 import { KageRenderer } from "@/runtime/KageRenderer";
 import { FONTS, googleFontsUrl, type DesignDef, type DesignSnapshot } from "@/engine/design";
 import { leadFamily } from "@/engine/design-system/system";
+import { allTokens } from "@/engine/design-system/tokens";
 import { DesignEditor } from "./design-editor";
 import { brandBookDoc, colourRows, componentsDoc, coverOf, scaleRows, typeRows } from "./design-page-model";
 
 interface Loaded { def: DesignDef; snapshot: DesignSnapshot; revision: number; isDefault: boolean; updatedAt: string; updatedBy: string }
 interface PairRow { theme: string; text: string; on: string; ratio: number; min: number; ok: boolean; source: string; role: string }
 
+const TABS = [["overview", "Overview"], ["book", "Brand book"], ["colours", "Colours"], ["type", "Type"], ["scales", "Spacing and radius"], ["components", "Components"], ["source", "Source and history"]] as const;
 const overline = "font-mono text-[11px] leading-[14px] font-medium uppercase tracking-[0.06em] text-muted-foreground";
 
 export function DesignPage({ id }: { id: string }) {
@@ -29,6 +32,10 @@ export function DesignPage({ id }: { id: string }) {
   const [pairs, setPairs] = useState<PairRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  // The open tab lives in the URL (?tab=colours), so a tab is a link and Back returns to the previous one.
+  const router = useRouter(), search = useSearchParams();
+  const tab = TABS.some(([v]) => v === search.get("tab")) ? search.get("tab")! : "overview";
+  const setTab = (v: string) => router.push(v === "overview" ? `?` : `?tab=${v}`, { scroll: false });
   const load = useCallback(async () => {
     try {
       const [g, card] = await Promise.all([
@@ -65,9 +72,9 @@ export function DesignPage({ id }: { id: string }) {
         <Button size="sm" variant="outline" onClick={() => setEditing(true)}><Pencil /> Edit</Button>
       </header>
 
-      <Tabs defaultValue="overview">
+      <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
         <TabsList variant="line" className="w-full justify-start gap-4 overflow-x-auto border-b">
-          {[["overview", "Overview"], ["book", "Brand book"], ["colours", "Colours"], ["type", "Type"], ["scales", "Spacing and radius"], ["components", "Components"], ["source", "Source and history"]].map(([v, l]) => (
+          {TABS.map(([v, l]) => (
             <TabsTrigger key={v} value={v} className="flex-none">{l}</TabsTrigger>
           ))}
         </TabsList>
@@ -92,7 +99,7 @@ function Overview({ d, failing }: { d: Loaded; failing: number }) {
   const cover = useMemo(() => coverOf(d.def, d.snapshot), [d]);
   const t = d.def.tokens;
   const facts: Array<[string, string]> = [
-    ["Tokens", t ? String(t.color.tokens.length + t.type.groups.reduce((n, g) => n + g.styles.length, 0) + t.spacing.tokens.length + t.radius.tokens.length + (t.shadow?.tokens.length ?? 0)) : "palette only"],
+    ["Tokens", t ? String(allTokens(t).length) : "palette only"],
     ["Themes", t ? t.color.themes.map((x) => x.name).join(", ") : "Light, Dark"],
     ["Roles mapped", String(Object.keys(d.def.roles ?? {}).length)],
     ["Contrast", failing ? `${failing} failing pair${failing === 1 ? "" : "s"}` : "every pair passes"],
@@ -101,8 +108,8 @@ function Overview({ d, failing }: { d: Loaded; failing: number }) {
     <div className="space-y-4">
       {/* The cover: flat blocks of the design's own colours and its name in its display role. No gradients. */}
       <Card className="gap-0 overflow-hidden p-0" aria-label={`${cover.name} cover`}>
-        <div className="grid grid-cols-4 sm:grid-cols-6">
-          {cover.blocks.map((b) => <div key={b.label + b.color} className="h-16 sm:h-24" style={{ background: b.color }} title={b.label} />)}
+        <div className="flex h-16 sm:h-28">
+          {cover.blocks.map((b) => <div key={b.label + b.color} className="min-w-0 flex-1" style={{ background: b.color }} title={b.label} />)}
         </div>
         <div className="p-5" style={{ background: d.snapshot.light.paper, color: d.snapshot.light.ink }}>
           <div className="font-display text-3xl font-[650] tracking-[-0.01em]">{cover.name}</div>
@@ -120,7 +127,9 @@ function Overview({ d, failing }: { d: Loaded; failing: number }) {
 function BrandBook({ d }: { d: Loaded }) {
   if (!d.def.readme && !d.def.sections?.length) return <Card className="p-5 text-sm text-muted-foreground">This design has no brand book. Agents building in it are told to use only its tokens and never invent a palette.</Card>;
   const doc = brandBookDoc(d.def.base, d.def.readme ?? "", d.def.sections ?? []);
-  return <Card className="gap-0 overflow-hidden p-0"><KageRenderer doc={doc} design={d.snapshot} /></Card>;
+  // The brand book follows the app's theme, so a reader in dark mode reads it in the design's dark theme.
+  const dark = typeof document !== "undefined" && document.documentElement.classList.contains("dark");
+  return <Card className="gap-0 overflow-hidden p-0"><KageRenderer doc={doc} design={d.snapshot} dark={dark} /></Card>;
 }
 
 function Colours({ def, failing }: { def: DesignDef; failing: PairRow[] }) {
