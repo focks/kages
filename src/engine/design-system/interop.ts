@@ -87,8 +87,7 @@ function stripGenerated(text: string): string | undefined {
 /** README.md + tokens.json (+ one file per section), the shape an Artifacts Design System folder has. A design
  *  without tokens exports its resolved roles as tokens, so even an old palette-only design round-trips. */
 export function exportDesign(def: DesignDef): Record<string, string> {
-  const tokens = def.tokens ?? tokensFromPalette(def);
-  const roles = def.tokens ? def.roles ?? {} : Object.fromEntries(COLOR_ROLES.map((r) => [r, r]));
+  const { tokens, roles } = asSystem(def);
   const meta = { ...(tokens.meta ?? {}), kages: { base: def.base, roles } };
   const out: Record<string, string> = {
     "README.md": (def.readme ? def.readme + (def.readme.endsWith("\n") ? "" : "\n") + "\n" : "") + GENERATED_MARK + "\n\n" + consuming(def, tokens, roles),
@@ -96,6 +95,12 @@ export function exportDesign(def: DesignDef): Record<string, string> {
   };
   for (const s of def.sections ?? []) out[`${s.name}.md`] = s.markdown;
   return out;
+}
+
+/** A design as a system: its own tokens and roles, or for an old palette-only design, tokens named after the
+ *  Kages roles holding its resolved values, each role pointing at its namesake. */
+export function asSystem(def: DesignDef): { tokens: Tokens; roles: Roles } {
+  return def.tokens ? { tokens: def.tokens, roles: def.roles ?? {} } : { tokens: tokensFromPalette(def), roles: Object.fromEntries(COLOR_ROLES.map((r) => [r, r])) };
 }
 
 /** The generated "Consuming this system" section: how an agent uses the system, and an index of what it holds. */

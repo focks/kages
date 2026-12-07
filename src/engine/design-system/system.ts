@@ -155,11 +155,11 @@ export function roleColors(sys: SnapshotSystem): { light: Record<string, string>
 
 // --- splitting a definition for storage -------------------------------------------------------------------------
 
-/** Tokens as a snapshot needs them: values, families and type metrics, without usage notes, samples or meta. */
+/** Tokens as a snapshot needs them: values, families and type metrics, without usage notes or samples. `meta`
+ *  (provenance, at most 8 KB) stays so a design list can say where a system came from without its book. */
 export function liteTokens(t: Tokens): Tokens {
   const strip = <T extends { usage?: string; sample?: string }>(x: T) => { const { usage: _u, sample: _s, ...rest } = x; return rest as T; };
   const out: Tokens = { ...t, color: { themes: t.color.themes, tokens: t.color.tokens.map(strip) }, type: { ...t.type, groups: t.type.groups.map((g) => ({ ...g, styles: g.styles.map(strip) as TypeStyle[] })) } };
-  delete out.meta;
   for (const k of Object.keys(out)) {
     const fam = out[k] as { tokens?: unknown[] };
     if (k !== "color" && fam && typeof fam === "object" && Array.isArray(fam.tokens)) out[k] = { tokens: (fam.tokens as { usage?: string }[]).map(strip) };
