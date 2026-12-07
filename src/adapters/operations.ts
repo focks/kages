@@ -386,7 +386,7 @@ export const OPERATIONS: OpSpec[] = [
       systemId = systemId ?? r.record.resolved.system.split("@")[0];
       const g = inferMode(doc);
       kage = {
-        name: String(p.kage), version: r.record.v, state: r.record.state, blocks: Object.keys(doc.blocks).length,
+        name: String(p.kage), version: r.record.v, state: r.record.state, blocks: Object.keys(doc.blocks).length, kind: doc.kind ?? "page",
         brief: doc.brief, modeGuess: { mode: g.mode, confidence: g.confidence },
         validation: { errors: review_.errors.length, warnings: review_.warnings.length },
         findings: lintFindings,

@@ -19,6 +19,8 @@ export interface ContextInputs {
   system?: { id: string; version: string; summary: string; rules: ContextRule[]; tokensDigest: string; cardRef: string };
   kage?: {
     name: string; version: number; state: string; blocks: number;
+    /** The document kind. A design system has no brief or mode, so the mode directive does not apply to it. */
+    kind?: string;
     brief?: KageBrief; modeGuess: { mode: Mode; confidence: "low" | "medium" };
     validation: { errors: number; warnings: number };
     findings: Advice[];
@@ -58,7 +60,7 @@ export function directivesFor(i: ContextInputs): Directive[] {
   if (b?.inferred?.length) out.push({ code: "BRIEF_UNCONFIRMED", severity: "info", message: `These brief fields were filled in by an agent and are unconfirmed: ${b.inferred.join(", ")}. Ask the owner to confirm them.`, command: "kages brief show" });
   const k = i.kage;
   if (k) {
-    if (!k.brief?.mode) out.push({ code: "NO_MODE", severity: "info", message: `This Kage declares no mode; it looks like "${k.modeGuess.mode}" (${k.modeGuess.confidence} confidence). Declare it so mode-aware checks apply.`, command: `set_kage_brief {"name":"${k.name}","brief":{"mode":"${k.modeGuess.mode}"}}` });
+    if (!k.brief?.mode && k.kind !== "design-system") out.push({ code: "NO_MODE", severity: "info", message: `This Kage declares no mode; it looks like "${k.modeGuess.mode}" (${k.modeGuess.confidence} confidence). Declare it so mode-aware checks apply.`, command: `set_kage_brief {"name":"${k.name}","brief":{"mode":"${k.modeGuess.mode}"}}` });
     if (k.validation.errors > 0) out.push({ code: "VALIDATION_ERRORS", severity: "warn", message: `${k.validation.errors} validation error(s); the Kage cannot be published.`, command: `kages validate ${k.name}` });
     const count = (s: "P0" | "P1") => k.findings.filter((f) => f.severity === s).length;
     for (const s of ["P0", "P1"] as const) {
@@ -88,8 +90,10 @@ export function buildContext(i: ContextInputs): Context {
     const n = (s: keyof typeof SEV) => k.findings.filter((f) => (f.severity ?? "P3") === s).length;
     ctx.kage = { name: k.name, version: k.version, state: k.state, blocks: k.blocks, validation: k.validation, findings: { P0: n("P0"), P1: n("P1"), P2: n("P2"), P3: n("P3"), top: sorted.slice(0, 5) }, comments: k.comments };
     ctx.brief.kage = k.brief ?? null;
-    ctx.brief.mode = k.brief?.mode ?? k.modeGuess.mode;
-    ctx.brief.modeSource = k.brief?.mode ? "declared" : "inferred";
+    if (k.kind !== "design-system") {
+      ctx.brief.mode = k.brief?.mode ?? k.modeGuess.mode;
+      ctx.brief.modeSource = k.brief?.mode ? "declared" : "inferred";
+    }
   }
   return i.full ? finish(ctx, false) : fitToBudget(ctx, CONTEXT_BUDGET);
 }

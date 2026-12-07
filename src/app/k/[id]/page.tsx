@@ -17,6 +17,7 @@ import { PublishedActions } from "@/components/dashboard/published-actions";
 import { SlidesPrint } from "@/components/dashboard/slides-print";
 import { KageRenderer } from "@/runtime/SandboxedKage";
 import { DesignPage } from "@/components/dashboard/designs/design-page";
+import { ShareFeedback } from "@/components/dashboard/share-feedback";
 import { Palette } from "lucide-react";
 
 export default function SharedKagePage({ params }: { params: Promise<{ id: string }> }) {
@@ -103,6 +104,9 @@ function DesignSystemView({ doc, uuid }: { doc: KageDoc; uuid: string }) {
         <span className="min-w-0 flex-1 truncate font-display text-[15px] font-[650] tracking-[-0.01em]">{doc.title}</span>
         <KageUsage name={doc.id} uuid={uuid} placement="header" className="basis-full sm:basis-auto" />
       </header>
+      {/* Whole-Kage feedback for whoever opened the link: a design system has no blocks to pin a note to, so this is
+          the same "Give feedback" control any shared Kage has, posting to its guest feedback API. */}
+      <ShareFeedback uuid={uuid} doc={doc} />
       {/* The page keeps its open tab in ?tab=, and useSearchParams needs a Suspense boundary. */}
       <Suspense><DesignPage doc={doc} uuid={uuid} /></Suspense>
     </div>
