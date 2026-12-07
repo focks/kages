@@ -71,12 +71,18 @@ export async function getHeadsStore(workspace = "acme"): Promise<Store> {
  *  access decision does not move. A one-Kage miss on a shipped example's name, or a
  *  missing workspace, falls through to the wider loads that backfill and seed. */
 export async function getReadStore(workspace: string, op: string, params: Record<string, unknown> = {}): Promise<Store> {
-  const store = await readStore(workspace, op, params);
+  let store = await readStore(workspace, op, params);
+  // A design read loaded the Kage named like the design id; a design whose Kage has another name (a migration
+  // found the id taken) needs the heads.
+  const designKage = typeof params.id === "string" && DESIGN_READS.has(op) ? store.designKage(params.id) : undefined;
+  if (designKage && !store.head(designKage)) store = await getHeadsStore(workspace);
   // Loads never read brand books; the few reads that show one fetch just the books they name.
   const ids = designBookIds(op, params, store);
   if (ids.length) store.attachDesignBooks(await loadDesignBooks(workspace, ids));
   return store;
 }
+
+const DESIGN_READS = new Set(["get_design", "get_design_card", "export_design"]);
 
 /** The designs whose brand book an op shows: the one it names, or for get_context the Kage's design (else the
  *  workspace default), whose README the agent is given. Already-loaded books (memory, inline) are skipped. */
@@ -133,6 +139,9 @@ export async function mutateStore(
     // A scoped baseline also tells casSave which one Kage it may write.
     const baseline = loaded ? baselineOf(loaded.snapshot, scoped ? scope! : undefined) : null;
     const store = loaded ? Store.restore(loaded.snapshot) : buildSeeded(workspace);
+    // The migration moves brand books into design-system Kages, so it needs every legacy design's book. `ids` also
+    // marks the designs that have none, so a design without a README still migrates.
+    if (request?.op === "migrate_designs") { const ids = store.legacyDesignIds(); store.attachDesignBooks(await loadDesignBooks(workspace, ids), ids); }
     const { result, after } = apply(store);
     if (!result.ok) return result; // a failed op changed nothing → nothing to commit
     const committed = await casSave(workspace, store.snapshot(), loaded ? loaded.rev : null, baseline);

@@ -185,7 +185,7 @@ export async function loadSnapshotRev(workspace: string, opts: { logs?: boolean 
 }
 
 // The hottest reads, none of which look behind a Kage's latest version.
-const HEADS_ONLY = new Set(["list_kages", "list_repos", "list_projects", "search_kages", "get_kage", "describe_kage", "preview_kage", "get_state", "lint_kage", "export_kage"]);
+const HEADS_ONLY = new Set(["list_designs", "list_kages", "list_repos", "list_projects", "search_kages", "get_kage", "describe_kage", "preview_kage", "get_state", "lint_kage", "export_kage"]);
 export const headsSuffice = (op: string, params: Record<string, unknown>) => HEADS_ONLY.has(op) && !params?.version && !(op === "export_kage" && params?.format === "card");
 
 /** The snapshot with only each Kage's latest version, for reads that never look further
@@ -229,7 +229,7 @@ export async function loadCardsSnapshot(workspace: string): Promise<StoreSnapsho
 
 /** What a single-Kage read must load: the Kage (by name, else uuid) and whether it looks behind the
  *  head. Null means the op reads across Kages and needs the heads or full load. `list_designs` names no
- *  Kage: it reads the workspace meta and grants only. */
+ *  Kage; the design reads load the design system's Kage, whose name is its design id. */
 export type ReadScope = { name: string | null; uuid: string | null; history: boolean; version: number | null };
 const str = (v: unknown) => (typeof v === "string" && v ? v : null);
 export function readScope(op: string, params: Record<string, unknown> = {}): ReadScope | null {
@@ -241,7 +241,9 @@ export function readScope(op: string, params: Record<string, unknown> = {}): Rea
     case "describe_kage": case "preview_kage": return { name: str(params.name), uuid: null, history: false, version: null };
     case "list_versions": return { name: str(params.name), uuid: null, history: true, version: null };
     case "list_comments": return { name: str(params.kage), uuid: null, history: false, version: null };
-    case "list_designs": case "get_design": case "get_design_card": case "export_design": return { name: null, uuid: null, history: false, version: null };
+    // A design system is a Kage: load it (named by its design id, which is its name unless a migration had to pick
+    // another; store-instance widens the load then). A record from before migration needs only the meta.
+    case "get_design": case "get_design_card": case "export_design": return { name: str(params.id), uuid: null, history: false, version: null };
     default: return null;
   }
 }
@@ -285,7 +287,6 @@ export function writeScope(op: string, params: Record<string, unknown> = {}): Wr
   if (op === "create_kage") return one((params.doc as { id?: unknown } | undefined)?.id, "head");
   if (op === "comment") return one(params.kage, "stub");
   if (COMMENT_ID_OPS.has(op)) return str(params.id) ? { name: null, comment: str(params.id), versions: "stub", version: null } : null;
-  if (op === "set_design" || op === "delete_design") return { name: null, comment: null, versions: "none", version: null };
   return null;
 }
 

@@ -17,9 +17,13 @@ export function setupInfo(c: OpContext) {
     origin: c.connection?.origin ?? null,
     publishing: mode === 'local' ? 'Local versions only; no hosted share URL. Sign in to create in the cloud.' : 'Publish with link visibility only when sharing is requested; project permissions still apply.',
     brief: { status: !brief?.ok ? 'unavailable' : brief.value.record ? 'configured' : 'missing', requiredForCreation: false },
+    // The design systems the caller may build on, as Claude asks which design system to build a deck on: pass one
+    // as `design` to create_kage/generate_kage (none = the workspace default) and tell the user which you used.
+    designSystems: ready ? c.store.designSystems(c.author) : [],
     next: ready ? [
       'Call get_context with your design system. It includes the authoring skill and workspace context.',
       'If the brief is missing, use the user’s supplied task; set_brief can save confirmed audience and purpose without inventing facts.',
+      'Ask which design system to build on when designSystems lists more than one (default marks the workspace default); pass its id as design, and say which you used.',
       'Choose a project (repo). create_project organizes it; create_kage creates the artifact. Workspace provisioning is automatic after cloud authentication.',
       'Read relevant references with get_authoring_guide, validate, create, inspect, then publish only if requested.',
     ] : [

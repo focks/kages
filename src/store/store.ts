@@ -24,7 +24,9 @@ import assets from "../../public/ds/assets.json" with { type: "json" };
 import { htmlAffected } from "../runtime/html-security.ts";
 import { htmlBlocks } from "../engine/html.js";
 import { mergeBrief, validateBrief, type WorkspaceBriefRecord } from "./brief.ts";
-import { resolveDesign, validateDesign, readSnapshot, type DesignSnapshot } from "../engine/design.ts";
+import { resolveDesign, validateDesign, readSnapshot, type DesignDef, type DesignSnapshot } from "../engine/design.ts";
+import { checkDesignSystemDoc, coverOf, defOfDoc, docOfDef, isDesignSystemDoc, type DesignCover } from "../engine/design-system/kage.ts";
+import { liteDef } from "../engine/design-system/system.ts";
 import { MAX_DESIGNS, joinDesign, splitDesign, type DesignBookRow, type DesignRecord, type StoredDesignRecord } from "./designs.ts";
 import type { TokenIssue } from "../engine/design-system/tokens.ts";
 import { PROJECT_NAME, type ProjectCount } from "./projects.ts";
@@ -32,6 +34,12 @@ import { repoListing, repoOfRef, type RepoListing, type RepoShare, type ShareHea
 import type {
   VersionRecord, Provenance, Grant, LifecycleState, Visibility, AuditEntry, KageEvent, WriteResult,
 } from "./types.ts";
+
+/** A design-system document's validation as a block document's would read (dry runs report it the same way). */
+function designValidation(doc: KageDoc): ValidateResult {
+  const c = checkDesignSystemDoc(doc as unknown as Record<string, unknown>);
+  return c.ok ? { ok: true, errors: [], warnings: c.warnings, system: c.doc.system } : { ok: false, errors: c.errors, warnings: [], system: String(doc.system ?? "") };
+}
 
 type Clock = () => number; // injected so versions/claims/quotas are deterministic in tests
 
@@ -455,40 +463,112 @@ export class Store {
     return { ok: true, value: { record: JSON.parse(JSON.stringify(record)), warnings: checked.warnings } };
   }
 
-  // --- workspace designs ---------------------------------------------------
+  // --- design systems --------------------------------------------------------
+  // A design system is a Kage of kind "design-system" (engine/design-system/kage.ts): its versions, visibility,
+  // comments and lifecycle are the Kage's. `designs` is only its render index, one record per design id, written
+  // by every version of the Kage: the lite definition a referencing Kage pins, the Kage's name, and the default
+  // flag. Every load reads the index (persistence meta), so a write about one Kage still resolves the design it
+  // references without loading the design-system Kage. A record with no `kage` predates all this (#61): it keeps
+  // its def and book until migrateDesigns turns it into a Kage, and reads exactly as before meanwhile.
 
-  /** Members read designs (a Kage in the workspace renders with one); admins write them, as for the brief. */
-  listDesigns(author: Provenance): BriefResult<{ designs: DesignRecord[] }> {
-    if (!this.workspaceAllows(author)) return berr("forbidden", `${author.principal} has no access to this workspace`);
-    return { ok: true, value: { designs: [...this.designs.values()].sort((a, b) => a.id.localeCompare(b.id)).map((d) => JSON.parse(JSON.stringify(d))) } };
+  /** The design-system Kage a record indexes, when this store holds its document. */
+  private designHead(rec: DesignRecord): VersionRecord | undefined {
+    const h = rec.kage ? this.mutableHead(rec.kage) : undefined;
+    return h?.doc && isDesignSystemDoc(h.doc) ? h : undefined;
   }
 
+  /** Using a design (pinning its render values) takes workspace membership; seeing it (its page, README, card,
+   *  listing) takes read access to its Kage, so a private design system stays private. A record from before
+   *  migration is seen by members, as in #61. */
+  private canSeeDesign(rec: DesignRecord, author: Provenance): boolean {
+    if (!rec.kage) return this.workspaceAllows(author);
+    const h = this.mutableHead(rec.kage);
+    return !!h && this.canAccess(h, author);
+  }
+
+  /** The record, whole: a Kage-backed one gets its definition (brand book included) from the Kage's head. */
+  private fullDesign(rec: DesignRecord): DesignRecord {
+    const head = this.designHead(rec);
+    const checked = head ? validateDesign({ ...defOfDoc(head.doc), id: rec.id }) : undefined;
+    return JSON.parse(JSON.stringify(checked?.ok ? { ...rec, def: checked.design } : rec));
+  }
+
+  private designFor(ref: string): DesignRecord | undefined {
+    return this.designs.get(ref) ?? [...this.designs.values()].find((d) => d.kage === ref);
+  }
+
+  /** The design systems this caller may see, whole. */
+  listDesigns(author: Provenance): BriefResult<{ designs: DesignRecord[] }> {
+    return { ok: true, value: { designs: [...this.designs.values()].filter((d) => this.canSeeDesign(d, author)).sort((a, b) => a.id.localeCompare(b.id)).map((d) => this.fullDesign(d)) } };
+  }
+
+  /** One design system by its id (or its Kage's name). One the caller may not see reads as missing. */
   getDesign(id: string, author: Provenance): BriefResult<{ record: DesignRecord }> {
-    if (!this.workspaceAllows(author)) return berr("forbidden", `${author.principal} has no access to this workspace`);
-    const rec = this.designs.get(id);
-    return rec ? { ok: true, value: { record: JSON.parse(JSON.stringify(rec)) } } : berr("not_found", `no design '${id}'`);
+    const rec = this.designFor(id);
+    if (rec && !rec.kage && !this.workspaceAllows(author)) return berr("forbidden", `${author.principal} has no access to this workspace`);
+    return rec && this.canSeeDesign(rec, author) ? { ok: true, value: { record: this.fullDesign(rec) } } : berr("not_found", `no design '${id}'`);
+  }
+
+  /** The name of the Kage behind a design id, for loaders that fetch that one Kage. */
+  designKage(id: string): string | undefined {
+    return this.designFor(id)?.kage;
+  }
+
+  /** Records from before design systems were Kages, which migrateDesigns has yet to turn into Kages. */
+  legacyDesignIds(): string[] {
+    return [...this.designs.values()].filter((d) => !d.kage).map((d) => d.id);
   }
 
   /** Brand books loaded after the records (persistence fetches them only for design reads). A book for a design
-   *  this store does not hold is ignored: it was deleted since. */
-  attachDesignBooks(rows: DesignBookRow[]): void {
+   *  this store does not hold is ignored: it was deleted since. `ids` marks designs asked for that had no book. */
+  attachDesignBooks(rows: DesignBookRow[], ids: string[] = []): void {
     for (const { id, ...book } of rows) {
       const rec = this.designs.get(id);
-      if (!rec) continue;
+      if (!rec || rec.kage) continue;
       this.designs.set(id, joinDesign(rec, book));
       this.designBooks.add(id);
     }
+    for (const id of ids) if (this.designs.has(id)) this.designBooks.add(id);
   }
 
-  /** Whether a design's brand book is in memory. A store loaded for a write or a list does not load books. */
+  /** Whether a design's brand book is in memory. A Kage-backed design's book is its Kage. */
   hasDesignBook(id: string): boolean {
-    return this.designBooks.has(id);
+    return this.designBooks.has(id) || !!this.designs.get(id)?.kage;
   }
 
-  /** Create or replace a design. `baseRevision` (0 = must not exist yet) makes it optimistic, like the brief.
-   *  Making one the default clears the flag on the rest, so there is never more than one. `via` and `note` go into
-   *  the design's lastChange (which op, CLI or import changed it). */
-  setDesign(input: unknown, author: Provenance, opts: { baseRevision?: number; default?: boolean; via?: string; note?: string } = {}): BriefResult<{ record: DesignRecord; snapshot: DesignSnapshot; issues: TokenIssue[] }> {
+  /** A free Kage name for a design id: the id, else `<id>-design[-n]` when an ordinary Kage already has it. */
+  private freeDesignName(id: string): string {
+    if (!this.kages.has(id)) return id;
+    for (let n = 1; ; n++) {
+      const name = `${id.slice(0, 30)}-design${n > 1 ? `-${n}` : ""}`;
+      if (!this.kages.has(name)) return name;
+    }
+  }
+
+  /** A project this principal may write to, preferring "kages". */
+  private writableRepo(principal: string): string | undefined {
+    const repos = [...this.grants.keys()].filter((k) => k.startsWith(principal + "@")).map((k) => k.slice(principal.length + 1)).sort();
+    return ["kages", ...repos].find((r) => this.has(principal, r, "write"));
+  }
+
+  /** Write a design definition as the next version of its design-system Kage, creating the Kage on first write.
+   *  A record from before migration gets its Kage now (the record keeps its id). */
+  private writeDesignKage(def: DesignDef, author: Provenance, repo: string, change: Omit<VersionRecord["change"], "ops" | "blocksTouched">): WriteResult {
+    const rec = this.designs.get(def.id);
+    const head = rec ? this.designHead(rec) : undefined;
+    const name = head ? head.name : this.freeDesignName(def.id);
+    if (rec && !rec.kage) rec.kage = name; // indexDesign finds the record by this, keeping its id and default
+    const doc = { ...docOfDef(def), id: name };
+    const r = head
+      ? this.writeVersion(Store.repoOfRef(head.ref), doc, author, head.ref, { ...change, ops: 1, blocksTouched: [] })
+      : this.create(repo, doc, author, change);
+    if (!r.ok && rec && !head) delete rec.kage;
+    return r;
+  }
+
+  /** The import_design / set_design path: validate, stamp lastChange, write the design-system Kage. Admins only,
+   *  as in #61 (a design system is what the whole workspace builds on). `baseRevision` is the Kage's version. */
+  setDesign(input: unknown, author: Provenance, opts: { baseRevision?: number; default?: boolean; via?: string; note?: string; repo?: string } = {}): BriefResult<{ record: DesignRecord; snapshot: DesignSnapshot; issues: TokenIssue[]; version: VersionRecord }> {
     if (!this.workspaceAllows(author, "admin")) return berr("forbidden", `${author.principal} needs admin on a project to edit workspace designs`);
     const { lastChange: _ignored, ...rest } = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
     const checked = validateDesign(input && typeof input === "object" ? { ...rest, lastChange: { by: author.principal, at: new Date(this.clock()).toISOString(), via: (opts.via ?? "set_design").slice(0, 40), ...(opts.note ? { note: opts.note.slice(0, 200) } : {}) } } : input);
@@ -498,28 +578,89 @@ export class Store {
     if (opts.baseRevision !== undefined && opts.baseRevision !== (current?.revision ?? 0))
       return berr("conflict", `design '${def.id}' is at revision ${current?.revision ?? 0}, not ${opts.baseRevision}`);
     if (!current && this.designs.size >= MAX_DESIGNS) return berr("limit_reached", `a workspace holds at most ${MAX_DESIGNS} designs`);
-    const makeDefault = opts.default !== undefined ? opts.default : !!current?.default;
-    if (makeDefault) for (const d of this.designs.values()) d.default = false;
-    const record: DesignRecord = { id: def.id, def, revision: (current?.revision ?? 0) + 1, ...(makeDefault ? { default: true } : {}), updatedAt: new Date(this.clock()).toISOString(), updatedBy: author.principal };
-    this.designs.set(def.id, record);
-    // A set replaces the whole design, brand book included, so the book is always written with it (empty when
-    // the definition has none). That is what clears an old README without having loaded it first.
-    this.designBooks.add(def.id);
-    const ref = `kages://${this.workspace}/designs/${def.id}`;
-    this.record(author.principal, "design.set", ref);
-    this.emit("workspace.design.updated", ref, { revision: record.revision });
-    return { ok: true, value: { record: JSON.parse(JSON.stringify(record)), snapshot: resolveDesign(def), issues: checked.issues ?? [] } };
+    const w = this.writeDesignKage(def, author, opts.repo ?? this.writableRepo(author.principal) ?? "kages", { summary: (opts.via ?? "set_design").slice(0, 40) });
+    if (!w.ok) return berr(w.error!.code, w.error!.msg);
+    if (opts.default !== undefined) { const d = this.setDefaultDesign(opts.default ? def.id : "", author); if (!d.ok) return d; }
+    return { ok: true, value: { record: this.fullDesign(this.designs.get(def.id)!), snapshot: resolveDesign(def), issues: checked.issues ?? [], version: this.mutableHead(w.version!.name) ? clone(this.mutableHead(w.version!.name)!) : w.version! } };
   }
 
-  /** Kages keep the snapshot their version pinned, so deleting a design never breaks one; it only stops being offered. */
+  /** delete_design: deleting a design system is deleting its Kage. A record from before migration has no Kage
+   *  and is dropped alone. Kages built on it keep the snapshot their version pinned either way. */
   deleteDesign(id: string, author: Provenance): BriefResult<{ id: string }> {
+    const rec = this.designFor(id);
+    if (rec?.kage && this.kages.has(rec.kage)) {
+      const r = this.remove(rec.kage, author);
+      return r.ok ? { ok: true, value: { id: rec.id } } : berr(r.error!.code, r.error!.msg);
+    }
     if (!this.workspaceAllows(author, "admin")) return berr("forbidden", `${author.principal} needs admin on a project to delete workspace designs`);
-    if (!this.designs.delete(id)) return berr("not_found", `no design '${id}'`);
-    this.designBooks.delete(id);
-    const ref = `kages://${this.workspace}/designs/${id}`;
+    if (!rec || !this.designs.delete(rec.id)) return berr("not_found", `no design '${id}'`);
+    this.designBooks.delete(rec.id);
+    const ref = `kages://${this.workspace}/designs/${rec.id}`;
     this.record(author.principal, "design.delete", ref);
     this.emit("workspace.design.updated", ref, { deleted: true });
-    return { ok: true, value: { id } };
+    return { ok: true, value: { id: rec.id } };
+  }
+
+  /** Point the workspace default at a design system ("" clears it). Admins only. The default dresses every
+   *  member's new Kages, so a private design-system Kage is published to the workspace on the way. */
+  setDefaultDesign(id: string, author: Provenance): BriefResult<{ id: string | null; published?: boolean }> {
+    if (!this.workspaceAllows(author, "admin")) return berr("forbidden", `${author.principal} needs admin on a project to set the default design`);
+    const rec = id ? this.designFor(id) : undefined;
+    if (id && (!rec || !this.canSeeDesign(rec, author))) return berr("not_found", `no design '${id}'`);
+    let published = false;
+    const head = rec?.kage ? this.mutableHead(rec.kage) : undefined;
+    if (head && head.visibility === "private") {
+      const r = head.state === "published" ? this.share(head.name, author, "workspace") : this.publish(head.name, author, "workspace");
+      if (!r.ok) return berr(r.error!.code, r.error!.msg);
+      published = true;
+    }
+    for (const d of this.designs.values()) delete d.default;
+    if (rec) rec.default = true;
+    const ref = `kages://${this.workspace}/designs/${rec?.id ?? ""}`;
+    this.record(author.principal, "design.default", ref);
+    this.emit("workspace.design.updated", ref, { default: true });
+    return { ok: true, value: { id: rec?.id ?? null, ...(published ? { published } : {}) } };
+  }
+
+  /** Turn every record from before design systems were Kages into a design-system Kage: one version, written as
+   *  the design's last author (provenance kind "migration"), private, except the default, which is published to
+   *  the workspace so members keep building on it. The record keeps its id, so `design` references keep
+   *  resolving. A record whose brand book is not loaded is skipped (it would lose its README); idempotent. */
+  migrateDesigns(author: Provenance): BriefResult<{ migrated: Array<{ id: string; kage: string }>; skipped: Array<{ id: string; reason: string }> }> {
+    if (!this.workspaceAllows(author, "admin")) return berr("forbidden", `${author.principal} needs admin on a project to migrate workspace designs`);
+    const migrated: Array<{ id: string; kage: string }> = [], skipped: Array<{ id: string; reason: string }> = [];
+    for (const rec of [...this.designs.values()].filter((d) => !d.kage)) {
+      if (!this.designBooks.has(rec.id)) { skipped.push({ id: rec.id, reason: "brand book not loaded" }); continue; }
+      const ownRepo = this.writableRepo(rec.updatedBy);
+      const writer: Provenance = ownRepo ? { principal: rec.updatedBy, runtime: { adapter: "migration" }, run: `migrate_designs:${author.principal}` } : author;
+      const r = this.writeDesignKage(rec.def, writer, ownRepo ?? this.writableRepo(author.principal) ?? "kages", { summary: `migrated from workspace design ${rec.id}`, kind: "migration" });
+      if (!r.ok) { skipped.push({ id: rec.id, reason: r.error!.msg }); continue; }
+      const head = this.mutableHead(r.version!.name)!;
+      if (this.designs.get(rec.id)?.default) { head.state = "published"; head.visibility = "workspace"; }
+      this.designBooks.delete(rec.id);
+      this.record(author.principal, "design.migrate", head.ref);
+      migrated.push({ id: rec.id, kage: head.name });
+    }
+    return { ok: true, value: { migrated, skipped } };
+  }
+
+  /** After a design-system Kage version is written: its index record (lite definition, version, Kage name). */
+  private indexDesign(head: VersionRecord, def: DesignDef): void {
+    const prev = this.designFor(head.name);
+    const id = prev && (prev.kage === head.name || !prev.kage) ? prev.id : head.name;
+    this.designs.set(id, {
+      id, def: liteDef({ ...def, id }), revision: head.v, ...(prev?.default ? { default: true } : {}),
+      updatedAt: head.createdAt, updatedBy: head.author.principal, kage: head.name,
+    });
+    this.designBooks.delete(id);
+  }
+
+  /** The design systems a caller may build on, for get_context and get_setup: what an agent needs to choose one
+   *  and tell the user which it used. */
+  designSystems(author: Provenance): Array<{ id: string; name: string; kage: string | null; uuid: string | null; default: boolean; cover: DesignCover }> {
+    return [...this.designs.values()].filter((d) => this.canSeeDesign(d, author)).sort((a, b) => a.id.localeCompare(b.id)).map((d) => ({
+      id: d.id, name: d.def.name, kage: d.kage ?? null, uuid: (d.kage && this.mutableHead(d.kage)?.uuid) || null, default: !!d.default, cover: coverOf(d.def),
+    }));
   }
 
   /** The design new Kages start in, if the workspace has one. */
@@ -699,7 +840,7 @@ export class Store {
 
   /** Create the first version of a Kage. Validates, signs, records provenance,
    *  emits kage.version.created. Private by default. Authorized before any work. */
-  create(repo: string, doc: KageDoc, author: Provenance): WriteResult {
+  create(repo: string, doc: KageDoc, author: Provenance, change?: Pick<VersionRecord["change"], "summary" | "kind">): WriteResult {
     // First-creator-owns-the-project: creating into an UNCLAIMED repo makes you
     // its admin, the way opening a new namespace works elsewhere. A repo that
     // already has grants is governed by them — you can't create into someone
@@ -719,7 +860,7 @@ export class Store {
     // Roll back namespace claiming on every failure, including thrown validation errors.
     let committed = false;
     try {
-      const result = this.writeVersion(repo, doc, author, null, { summary: "create", ops: blockIds.length, blocksTouched: blockIds });
+      const result = this.writeVersion(repo, doc, author, null, { summary: "create", ops: blockIds.length, blocksTouched: blockIds, ...change });
       committed = result.ok;
       return result;
     } finally { if (claiming && !committed) this.grants.delete(`${author.principal}@${repo}`); }
@@ -826,16 +967,17 @@ export class Store {
       return { ok: false, head: head.v, claims, error };
     }
     const doc = planned.doc;
-    const validation = validateDocument(doc);
+    const validation = isDesignSystemDoc(doc) ? designValidation(doc) : validateDocument(doc);
     if (!error && !this.underQuota(author.principal)) error = { code: "rate_limited", msg: `${author.principal} exceeded ${this.quota} versions/hour` };
     if (!error) { const prepared = this.prepareVersion(doc); if (!("doc" in prepared)) error = prepared.error; }
     return { ok: !error, head: head.v, ...(error ? {} : { wouldCreate: head.v + 1 }), merged: planned.merged, candidate: doc, previous: clone(head.doc), validation, claims, ...(error ? { error } : {}) };
   }
 
   /** Prepare once so dry runs and committed writes reject the same candidate. */
-  private prepareVersion(doc: KageDoc): { ok: true; doc: KageDoc; design?: DesignSnapshot; validation: ValidateResult } | WriteResult {
+  private prepareVersion(doc: KageDoc): { ok: true; doc: KageDoc; design?: DesignSnapshot; designDef?: DesignDef; validation: ValidateResult } | WriteResult {
     const bad = contentError(JSON.stringify(doc));
     if (bad) return err(bad.code, bad.msg);
+    if (isDesignSystemDoc(doc)) return this.prepareDesignSystem(doc);
 
     const v = validateDocument(doc);
     if (!v.ok) return { ok: false, validation: v, error: { code: "invalid_content", msg: `${v.errors.length} validation errors` } };
@@ -848,14 +990,31 @@ export class Store {
     else if (doc.design === undefined && !kage.versions.length) { const d = this.defaultDesignId(); if (d) doc = { ...doc, design: d }; }
     // Pin the design as the version is made: later edits to the design reach this Kage only through a new version.
     // A design deleted since keeps the snapshot its previous version pinned, so editing such a Kage still works.
+    // A reference may name the design system's Kage instead of its id; it is stored as the id.
     let design: DesignSnapshot | undefined;
     if (doc.design) {
-      const rec = this.designs.get(doc.design);
+      const rec = this.designFor(doc.design);
       const prior = kage.versions.length ? readSnapshot(kage.versions[kage.versions.length - 1].doc.resolved?.design) : undefined;
-      if (rec) design = resolveDesign(rec.def);
+      if (rec) { design = resolveDesign(rec.def); if (rec.id !== doc.design) doc = { ...doc, design: rec.id }; }
       else if (prior && prior.id === doc.design) design = prior;
       else return err("not_found", `no design '${doc.design}' in this workspace`);
     }
+    return this.fitsWorkspace(doc, design, v);
+  }
+
+  /** A design-system Kage is validated as a design (validateDesign and the #61 limits), not as blocks. Its id must
+   *  not be another design system's id, or the index would point one id at two Kages. */
+  private prepareDesignSystem(doc: KageDoc): ReturnType<Store["prepareVersion"]> {
+    const checked = checkDesignSystemDoc(doc as unknown as Record<string, unknown>);
+    const system = typeof doc.system === "string" ? doc.system : "";
+    if (!checked.ok) return { ok: false, validation: { ok: false, errors: checked.errors, warnings: [], system }, error: { code: "invalid_content", msg: checked.errors.map((e) => e.msg).join("; ") } };
+    const taken = this.designs.get(doc.id);
+    if (taken?.kage && taken.kage !== doc.id) return err("conflict", `design id '${doc.id}' belongs to the design system in Kage '${taken.kage}'`);
+    const prepared = this.fitsWorkspace(checked.doc, undefined, { ok: true, errors: [], warnings: checked.warnings, system: checked.doc.system });
+    return "doc" in prepared ? { ...prepared, designDef: checked.def } : prepared;
+  }
+
+  private fitsWorkspace(doc: KageDoc, design: DesignSnapshot | undefined, v: ValidateResult): { ok: true; doc: KageDoc; design?: DesignSnapshot; validation: ValidateResult } | WriteResult {
     const pinned = { ...doc, resolved: { system: systemOf(doc) + "@" + (systems[systemOf(doc)]?.version ?? ""), blocks: lockfile(doc), assets, ...(design ? { design } : {}) } };
     if (this.storedChars() + JSON.stringify(pinned).length > this.maxChars) return err("rate_limited", "this workspace is full; delete Kages it no longer needs");
     return { ok: true, doc, design, validation: v };
@@ -868,7 +1027,7 @@ export class Store {
     const prepared = this.prepareVersion(doc);
     if (!("doc" in prepared)) return prepared;
     doc = prepared.doc;
-    const { design, validation: v } = prepared;
+    const { design, designDef, validation: v } = prepared;
     const kage = this.kages.get(doc.id) ?? { name: doc.id, versions: [] };
     // From the head's number, not the array length: a store loaded for one write may hold only the head.
     const vn = kage.versions.length ? kage.versions[kage.versions.length - 1].v + 1 : 1;
@@ -895,6 +1054,7 @@ export class Store {
     this.documentChars += JSON.stringify(stored).length;
     kage.versions.push(record);
     this.kages.set(doc.id, kage);
+    if (designDef) this.indexDesign(record, designDef);
     this.withdrawGallery(uuid);
     this.tickQuota(author.principal);
     this.record(author.principal, parent ? "patch" : "create", ref);
@@ -997,6 +1157,7 @@ export class Store {
     this.claims.releaseAll(name);
     this.comments.purge(name);
     this.memberships.delete(name); // a later Kage reusing this name must not inherit stale project tags
+    for (const d of [...this.designs.values()]) if (d.kage === name) this.designs.delete(d.id); // its design system goes with it
     this.record(author.principal, "delete", head.ref);
     this.emit("kage.deleted", head.ref, { uuid: head.uuid });
     return { ok: true, version: clone(head) };

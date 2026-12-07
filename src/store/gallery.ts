@@ -5,7 +5,7 @@ import type { VersionRecord, Provenance } from './types.ts';
 
 export interface GallerySummary {
   uuid: string; title: string; description: string; system: string;
-  docKind?: "page" | "slides"; slideCount?: number; kinds: string[]; version: number; publishedAt: string;
+  docKind?: "page" | "slides" | "design-system"; slideCount?: number; kinds: string[]; version: number; publishedAt: string;
 }
 export interface GalleryRecord {
   uuid: string; name: string; listed: boolean; publishedAt: string;

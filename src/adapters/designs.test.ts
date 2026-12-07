@@ -113,10 +113,12 @@ test("designs survive a snapshot round trip; a snapshot from before designs rest
   assert.equal((Store.restore(JSON.parse(JSON.stringify(legacy)) as StoreSnapshot).snapshot() as { designs?: unknown }).designs, undefined, "an empty set adds nothing to a snapshot");
 });
 
-test("a design is a member-readable record: anonymous callers see none", () => {
+// The model moved (design systems are Kages): a design is as visible as its Kage, and one the caller may not
+// read is missing rather than forbidden, so its existence does not leak (as for any private Kage).
+test("a design follows its Kage's read gate: anonymous callers see none", () => {
   const c = ctx();
   dispatch(c, "set_design", { definition: BRAND });
   const anon: OpContext = { store: c.store, author: { principal: "anon" } };
-  assert.equal(code(dispatch(anon, "list_designs", {})), "forbidden");
-  assert.equal(code(dispatch(anon, "get_design", { id: "brand" })), "forbidden");
+  assert.deepEqual((dispatch(anon, "list_designs", {}) as { data: { designs: unknown[] } }).data.designs, []);
+  assert.equal(code(dispatch(anon, "get_design", { id: "brand" })), "not_found");
 });

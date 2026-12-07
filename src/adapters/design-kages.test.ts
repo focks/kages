@@ -7,6 +7,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { Store, type StoreSnapshot } from "../store/store.ts";
 import { dispatch, type OpContext } from "./operations.ts";
 import { sampleKage } from "../test-support/fixtures.ts";
+import { toGenerated } from "../engine/generate.ts";
 
 const dir = new URL("../engine/design-system/__fixtures__/aalo/", import.meta.url);
 const text = (f: string) => readFileSync(new URL(f, dir), "utf8");
@@ -32,7 +33,7 @@ test("a design system is created as a Kage and listed with every other Kage, wit
   assert.equal(ds.docKind, "design-system");
   assert.equal(ds.visibility, "private");
   assert.equal(ds.cover.light[3], "#0b5fff");
-  assert.ok(ds.cover.dark.length === 4 && ds.cover.fonts.body);
+  assert.ok(ds.cover.dark.length === 4 && typeof ds.cover.fonts === "object");
   assert.equal(rows.find((r: any) => r.name === "page-one").docKind, "page");
   // The kind filter.
   assert.deepEqual(data(dispatch(c, "list_kages", { kind: "design-system" })).map((r: any) => r.name), ["brandy"]);
@@ -53,10 +54,10 @@ test("import_design creates the design-system Kage, then versions it; it reads b
   assert.equal(first.kage.version, 1);
   const second = data(dispatch(c, "import_design", { files: files() }));
   assert.equal(second.kage.version, 2);
-  const kage = data(dispatch(c, "get_kage", { name: "aalo" }));
-  assert.equal(kage.doc.kind, "design-system");
-  assert.equal(kage.doc.designSystem.readme, text("README.md"));
-  assert.equal(kage.doc.designSystem.lastChange.via, "import_design");
+  const doc = data(dispatch(c, "get_kage", { name: "aalo" }));
+  assert.equal(doc.kind, "design-system");
+  assert.equal(doc.designSystem.readme, text("README.md"));
+  assert.equal(doc.designSystem.lastChange.via, "import_design");
   assert.equal(data(dispatch(c, "list_versions", { name: "aalo" })).length, 2);
 });
 
@@ -112,7 +113,7 @@ test("generate_kage and outline_to_kage accept a design system", () => {
   data(dispatch(c, "create_kage", { doc: designDoc() }));
   const o = data(dispatch(c, "outline_to_kage", { markdown: "# Hi\n\nSome text here.", design: "brandy" }));
   assert.equal(o.doc.design, "brandy");
-  const g = data(dispatch(c, "generate_kage", { system: "core", text: "# Hello\n\nA line of prose for a page.", design: "brandy" }));
+  const g = data(dispatch(c, "generate_kage", { system: "core", envelope: toGenerated(sampleKage({ id: "gen" }), "core"), design: "brandy" }));
   assert.equal(g.version.doc.design, "brandy");
 });
 

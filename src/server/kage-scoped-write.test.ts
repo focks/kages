@@ -210,7 +210,10 @@ test("a revocation racing a write is never undone by it", { skip }, async () => 
 // commentSequence differs on purpose: a scoped store sees one Kage's comments, so the id high-water mark is
 // not implied by what it holds and it stores it; the full store leaves it implicit. Both mint the same ids.
 const volatile = new Set(["at", "signature", "provenanceSignature", "uuid", "limits", "keys", "commentSequence"]);
-const normal = (v: unknown): unknown => JSON.parse(JSON.stringify(v), (k, x) => (volatile.has(k) || k.endsWith("At") ? undefined : x));
+// A share path embeds the uuid, which is minted per workspace.
+// A design system's document carries lastChange.at (when it was written), so its digest differs between runs.
+const designDigest = (holder: any, k: string) => k === "digest" && (holder?.doc?.kind === "design-system" || holder?.kind === "design-system");
+const normal = (v: unknown): unknown => JSON.parse(JSON.stringify(v), function (this: unknown, k, x) { return volatile.has(k) || k.endsWith("At") || (k === "path" && /^\/k\//.test(String(x))) || designDigest(this, k) ? undefined : x; });
 
 test("scoped writes commit exactly what full-workspace writes commit", { skip }, async () => {
   const w = await workspace();
@@ -256,7 +259,7 @@ test("scoped writes commit exactly what full-workspace writes commit", { skip },
     snapshot: normal((await loadSnapshotRev(ws, { logs: true }))!.snapshot),
     keyHolders: (await loadSnapshotRev(ws))!.snapshot.keys.map(([p]) => p).sort(),
     kages: normal((await pool().query("select name, head_seq, card, title, state, visibility from kages where workspace_id = $1 order by name", [ws])).rows),
-    versions: (await pool().query("select name, seq, (record->>'v')::int as v, state, visibility, record->'digest' as digest from kage_versions where workspace_id = $1 order by name, seq", [ws])).rows,
+    versions: normal((await pool().query("select name, seq, (record->>'v')::int as v, state, visibility, record->'digest' as digest, record->'doc'->>'kind' as kind from kage_versions where workspace_id = $1 order by name, seq", [ws])).rows),
     comments: normal((await pool().query("select id, kage, ord, record from kage_comments where workspace_id = $1 order by id", [ws])).rows),
   });
   assert.deepEqual(await state(w.ws), await state(twin));

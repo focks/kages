@@ -44,9 +44,9 @@ test("only single-Kage writes are scoped, each to what it reads", () => {
   assert.deepEqual(writeScope("comment", { kage: "a", text: "x" }), { name: "a", comment: null, versions: "stub", version: null });
   for (const op of ["edit_comment", "delete_comment", "resolve_comment", "vote_comment"])
     assert.deepEqual(writeScope(op, { id: "c1" }), { name: null, comment: "c1", versions: "stub", version: null }, op);
-  for (const op of ["set_design", "delete_design"]) assert.deepEqual(writeScope(op, {}), { name: null, comment: null, versions: "none", version: null }, op);
-  // Writes that read or touch more than one Kage, or whose target is not known before they run, stay whole.
-  for (const op of ["clone_kage", "generate_kage", "share_repo", "set_brief", "create_project", "set_kage_projects", "publish_to_gallery", "vote_gallery_kage", "claim_blocks", "migrate_kage"])
+  // Writes that read or touch more than one Kage, or whose target is not known before they run, stay whole. The
+  // design-system wrappers write a Kage whose name the design record holds, so they load the workspace too.
+  for (const op of ["set_design", "delete_design", "import_design", "set_default_design", "migrate_designs", "clone_kage", "generate_kage", "share_repo", "set_brief", "create_project", "set_kage_projects", "publish_to_gallery", "vote_gallery_kage", "claim_blocks", "migrate_kage"])
     assert.equal(writeScope(op, { name: "a", kage: "a" }), null, op);
   assert.deepEqual(writeScope("patch_kage", { name: "a", baseVersion: 3_000_000_000 }), { name: "a", comment: null, versions: "head", version: null }, "beyond int: no such version, and no SQL range error");
   assert.equal(writeScope("patch_kage", { name: 5 }), null, "a non-string name takes the full load");
