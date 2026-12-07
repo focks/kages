@@ -87,8 +87,8 @@ small and sideways overflow.
 decides. Colour comes only from tokens: the system's, a workspace design
 (`set_design`, `set_kage_design`) or a region `palette`. No prop takes a
 literal colour. A custom design must keep text at 4.5:1 and control edges at
-3:1 in both themes. `set_design` warns about every pair that falls short and
-`get_design` lists them; fix each one before you use the design.
+3:1 in every theme. `set_design` warns about every pair that falls short and
+`get_design_card` lists them; fix each one before you use the design.
 
 **Identity**: `id` is 1 to 128 letters, digits, dots, dashes or underscores. It
 never changes after creation, because a patch cannot change a Kage's identity.
@@ -116,6 +116,12 @@ Record the reader's task in `brief.mode` (`read`, `operate`, `persuade`,
 what must not be invented, and `list_designs` for the workspace design.
 Precedence is the user's own words, then the workspace brief and design, then
 your choices. Dress the page with `set_kage_design`; do not invent a palette.
+
+**Read the design system first.** `get_context` returns the workspace or Kage
+design system's README brand book and token card; `get_design_card {id}` has
+every token's usage note and the contrast report. Follow the README by token
+name (`color-fg-primary` on `color-bg-secondary`), never by value, and add no
+colour, type size or spacing it lacks. No README: use only its tokens.
 
 **Ground it in the subject.** Name one concrete subject, its audience and the
 page's single job. Include at least one detail only this subject has, such as

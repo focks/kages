@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Store } from "../store/store.ts";
 import { toGenerated, fromGenerated } from "../engine/generate.ts";
-import { loadSnapshotRev, loadHeadsSnapshot, loadKageSnapshot, loadCardsSnapshot, loadWriteSnapshot, writeScope, CARD_OPS, readScope, headsSuffice, casSave, baselineOf, persistenceEnabled } from "./persistence.ts";
+import { loadDesignBooks, loadSnapshotRev, loadHeadsSnapshot, loadKageSnapshot, loadCardsSnapshot, loadWriteSnapshot, writeScope, CARD_OPS, readScope, headsSuffice, casSave, baselineOf, persistenceEnabled } from "./persistence.ts";
 import type { StoreSnapshot } from "../store/store.ts";
 import { introKages } from "./intro-kages.ts";
 import { recommendedExamples } from "../packs/curated-examples.ts";
@@ -71,6 +71,23 @@ export async function getHeadsStore(workspace = "acme"): Promise<Store> {
  *  access decision does not move. A one-Kage miss on a shipped example's name, or a
  *  missing workspace, falls through to the wider loads that backfill and seed. */
 export async function getReadStore(workspace: string, op: string, params: Record<string, unknown> = {}): Promise<Store> {
+  const store = await readStore(workspace, op, params);
+  // Loads never read brand books; the few reads that show one fetch just the books they name.
+  const ids = designBookIds(op, params, store);
+  if (ids.length) store.attachDesignBooks(await loadDesignBooks(workspace, ids));
+  return store;
+}
+
+/** The designs whose brand book an op shows: the one it names, or for get_context the Kage's design (else the
+ *  workspace default), whose README the agent is given. Already-loaded books (memory, inline) are skipped. */
+export function designBookIds(op: string, params: Record<string, unknown>, store: Store): string[] {
+  let id: unknown;
+  if (op === "get_design" || op === "get_design_card" || op === "export_design") id = params.id;
+  else if (op === "get_context") id = (typeof params.kage === "string" ? store.head(params.kage)?.doc.design : undefined) ?? store.defaultDesign();
+  return typeof id === "string" && id && !store.hasDesignBook(id) ? [id] : [];
+}
+
+async function readStore(workspace: string, op: string, params: Record<string, unknown>): Promise<Store> {
   if (CARD_OPS.has(op)) {
     const cards = await loadCardsSnapshot(workspace);
     // ponytail: a missing shipped example sends the list to the heads path, which backfills it; an example

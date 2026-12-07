@@ -25,7 +25,8 @@ import { htmlAffected } from "../runtime/html-security.ts";
 import { htmlBlocks } from "../engine/html.js";
 import { mergeBrief, validateBrief, type WorkspaceBriefRecord } from "./brief.ts";
 import { resolveDesign, validateDesign, readSnapshot, type DesignSnapshot } from "../engine/design.ts";
-import { MAX_DESIGNS, type DesignRecord } from "./designs.ts";
+import { MAX_DESIGNS, joinDesign, splitDesign, type DesignBookRow, type DesignRecord, type StoredDesignRecord } from "./designs.ts";
+import type { TokenIssue } from "../engine/design-system/tokens.ts";
 import { PROJECT_NAME, type ProjectCount } from "./projects.ts";
 import { repoListing, repoOfRef, type RepoListing, type RepoShare, type ShareHead } from "./repo-share.ts";
 import type {
@@ -83,8 +84,10 @@ export interface StoreSnapshot {
   comments: Comment[];
   /** At most one record; optional so snapshots from before briefs existed still load. */
   briefs?: WorkspaceBriefRecord[];
-  /** Workspace designs; optional so snapshots from before designs existed still load. */
-  designs?: DesignRecord[];
+  /** Workspace designs; optional so snapshots from before designs existed still load. Render data only. */
+  designs?: StoredDesignRecord[];
+  /** The brand books of the designs this snapshot loaded or wrote (persistence loads them only for design reads). */
+  designBooks?: DesignBookRow[];
   /** The project registry — names that exist even with no Kage in them. Optional so
    *  snapshots from before projects existed still load (they restore an empty registry). */
   projects?: string[];
@@ -125,6 +128,8 @@ export class Store {
   readonly comments = new CommentThread();
   private brief: WorkspaceBriefRecord | null = null;
   private designs = new Map<string, DesignRecord>();
+  /** Designs whose brand book is in memory: their records are whole, and a snapshot carries the book. */
+  private designBooks = new Set<string>();
   /** Project names that exist in this workspace, so an empty project still shows in the
    *  sidebar. The home repo of every Kage is a project too (unioned in at read time),
    *  but only names created explicitly need storing — a repo is implied by its Kages. */
@@ -175,7 +180,10 @@ export class Store {
       comments: this.comments.dump(),
       ...(this.comments.sequence ? { commentSequence: this.comments.sequence } : {}),
       briefs: this.brief ? [JSON.parse(JSON.stringify(this.brief))] : [],
-      ...(this.designs.size ? { designs: [...this.designs.values()].map((d) => JSON.parse(JSON.stringify(d))) } : {}),
+      // A record whose book was not loaded is already the stored form: emitted as loaded, so its fingerprint (and
+      // the key order Postgres gave it) is unchanged and a write does not re-send every design.
+      ...(this.designs.size ? { designs: [...this.designs.values()].map((d) => (this.designBooks.has(d.id) ? splitDesign(d).record : JSON.parse(JSON.stringify(d)))) } : {}),
+      ...(this.designBooks.size ? { designBooks: [...this.designBooks].filter((id) => this.designs.has(id)).map((id) => splitDesign(this.designs.get(id)!).book) } : {}),
       // Omitted when empty, so a workspace that never used projects writes the same snapshot it always did.
       ...(this.projects.size ? { projects: [...this.projects] } : {}),
       ...(this.memberships.size ? { memberships: [...this.memberships.entries()].map(([name, set]) => [name, [...set]] as [string, string[]]) } : {}),
@@ -226,7 +234,11 @@ export class Store {
     store.auditOffset = snap.auditOffset ?? 0;
     store.comments.load(snap.comments ?? [], snap.commentSequence);
     store.brief = snap.briefs?.[0] ? JSON.parse(JSON.stringify(snap.briefs[0])) : null;
-    for (const d of snap.designs ?? []) store.designs.set(d.id, JSON.parse(JSON.stringify(d)));
+    for (const { book, ...d } of snap.designs ?? []) {
+      store.designs.set(d.id, book ? joinDesign(d, book) : d);
+      if (book) store.designBooks.add(d.id);
+    }
+    store.attachDesignBooks(snap.designBooks ?? []);
     for (const name of snap.projects ?? []) store.projects.add(name);
     for (const [name, list] of snap.memberships ?? []) store.memberships.set(name, new Set(list));
     for (const r of snap.repoShares ?? []) store.repoShares.set(r.repo, { ...r });
@@ -457,11 +469,29 @@ export class Store {
     return rec ? { ok: true, value: { record: JSON.parse(JSON.stringify(rec)) } } : berr("not_found", `no design '${id}'`);
   }
 
+  /** Brand books loaded after the records (persistence fetches them only for design reads). A book for a design
+   *  this store does not hold is ignored: it was deleted since. */
+  attachDesignBooks(rows: DesignBookRow[]): void {
+    for (const { id, ...book } of rows) {
+      const rec = this.designs.get(id);
+      if (!rec) continue;
+      this.designs.set(id, joinDesign(rec, book));
+      this.designBooks.add(id);
+    }
+  }
+
+  /** Whether a design's brand book is in memory. A store loaded for a write or a list does not load books. */
+  hasDesignBook(id: string): boolean {
+    return this.designBooks.has(id);
+  }
+
   /** Create or replace a design. `baseRevision` (0 = must not exist yet) makes it optimistic, like the brief.
-   *  Making one the default clears the flag on the rest, so there is never more than one. */
-  setDesign(input: unknown, author: Provenance, opts: { baseRevision?: number; default?: boolean } = {}): BriefResult<{ record: DesignRecord; snapshot: DesignSnapshot }> {
+   *  Making one the default clears the flag on the rest, so there is never more than one. `via` and `note` go into
+   *  the design's lastChange (which op, CLI or import changed it). */
+  setDesign(input: unknown, author: Provenance, opts: { baseRevision?: number; default?: boolean; via?: string; note?: string } = {}): BriefResult<{ record: DesignRecord; snapshot: DesignSnapshot; issues: TokenIssue[] }> {
     if (!this.workspaceAllows(author, "admin")) return berr("forbidden", `${author.principal} needs admin on a project to edit workspace designs`);
-    const checked = validateDesign(input);
+    const { lastChange: _ignored, ...rest } = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
+    const checked = validateDesign(input && typeof input === "object" ? { ...rest, lastChange: { by: author.principal, at: new Date(this.clock()).toISOString(), via: (opts.via ?? "set_design").slice(0, 40), ...(opts.note ? { note: opts.note.slice(0, 200) } : {}) } } : input);
     if (!checked.ok) return berr("invalid_design", checked.errors.join("; "));
     const def = checked.design;
     const current = this.designs.get(def.id);
@@ -472,20 +502,29 @@ export class Store {
     if (makeDefault) for (const d of this.designs.values()) d.default = false;
     const record: DesignRecord = { id: def.id, def, revision: (current?.revision ?? 0) + 1, ...(makeDefault ? { default: true } : {}), updatedAt: new Date(this.clock()).toISOString(), updatedBy: author.principal };
     this.designs.set(def.id, record);
+    // A set replaces the whole design, brand book included, so the book is always written with it (empty when
+    // the definition has none). That is what clears an old README without having loaded it first.
+    this.designBooks.add(def.id);
     const ref = `kages://${this.workspace}/designs/${def.id}`;
     this.record(author.principal, "design.set", ref);
     this.emit("workspace.design.updated", ref, { revision: record.revision });
-    return { ok: true, value: { record: JSON.parse(JSON.stringify(record)), snapshot: resolveDesign(def) } };
+    return { ok: true, value: { record: JSON.parse(JSON.stringify(record)), snapshot: resolveDesign(def), issues: checked.issues ?? [] } };
   }
 
   /** Kages keep the snapshot their version pinned, so deleting a design never breaks one; it only stops being offered. */
   deleteDesign(id: string, author: Provenance): BriefResult<{ id: string }> {
     if (!this.workspaceAllows(author, "admin")) return berr("forbidden", `${author.principal} needs admin on a project to delete workspace designs`);
     if (!this.designs.delete(id)) return berr("not_found", `no design '${id}'`);
+    this.designBooks.delete(id);
     const ref = `kages://${this.workspace}/designs/${id}`;
     this.record(author.principal, "design.delete", ref);
     this.emit("workspace.design.updated", ref, { deleted: true });
     return { ok: true, value: { id } };
+  }
+
+  /** The design new Kages start in, if the workspace has one. */
+  defaultDesign(): string | undefined {
+    return this.defaultDesignId();
   }
 
   private defaultDesignId(): string | undefined {

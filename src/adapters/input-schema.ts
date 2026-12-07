@@ -40,6 +40,9 @@ const shared: Record<string, InputSchema> = {
   priorities: { type: "array", items: { type: "object", required: ["sev", "title", "fix"], properties: { sev: choice("P0", "P1", "P2", "P3"), title: str, why: str, fix: str, command: str, block: str, status: choice("open", "fixed", "wontfix") }, additionalProperties: false } },
   render: { type: "object", properties: { widths: { type: "array", items: integer }, findings: strings, shots: strings, unavailable: str } },
   email: str, user: str, role: choice("viewer"),
+  files: { type: "object", additionalProperties: str }, tokens: { type: ["object", "string"] }, readme: str,
+  sections: { type: "array", items: { type: "object", required: ["name", "markdown"], properties: { name: str, markdown: str }, additionalProperties: false } },
+  roles: { type: "object", additionalProperties: str }, base: choice("core", "ledger", "atelier"),
   blocks: strings, projects: strings, types: strings, ttl: { type: "number", minimum: 1, maximum: 3600 }, x: { type: "number", minimum: 0, maximum: 1 }, y: { type: "number", minimum: 0, maximum: 1 }, value: { type: "integer", enum: [-1, 0, 1] },
 };
 
@@ -75,6 +78,12 @@ const DESCRIPTIONS: Record<string, string> = {
   email: "The Google account email the invite is for",
   role: "viewer: opens Kages shared with workspace visibility and comments (the only role today)",
   user: "A member's user id, from list_members",
+  files: "A Claude Artifacts design-system folder as {file name: content}: tokens.json, README.md and further <section>.md",
+  tokens: "tokens.json in the Artifacts list grammar (or a DTCG/W3C map, converted on import), as an object or JSON text",
+  readme: "The brand book in markdown: usage rules naming tokens",
+  sections: "Further brand-book sections, [{name, markdown}], at most 8",
+  roles: "Kages slot → the brand's token name, e.g. {\"ink\": \"color-fg-primary\", \"radius-md\": \"radius-md\", \"type-body\": \"body\"}",
+  base: "The Kages system the design dresses: core, ledger or atelier",
 };
 
 /** Every declared parameter must have a type; newly added operations cannot silently publish empty schemas. */

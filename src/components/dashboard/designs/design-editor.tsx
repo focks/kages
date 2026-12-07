@@ -12,13 +12,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { KageRenderer } from "@/runtime/KageRenderer";
 import { op } from "@/components/dashboard/kage-ui";
 import { cn } from "@/lib/utils";
-import { DESIGN_BASES, FONTS, basePalette, designContrast, normalizeHex, paletteFromBrand, resolveDesign, type DesignBase, type DesignDef, type Mode, type Palette } from "@/engine/design";
-import { RADIUS_PRESETS, ROLE_GROUPS, blankState, previewDoc, slugify, snapshotOf, stateFromRecord, toDefinition, type EditorState } from "./design-model";
+import { DESIGN_BASES, FONTS, designContrast, normalizeHex, paletteFromBrand, resolveDesign, type DesignBase, type DesignDef, type Mode, type Palette } from "@/engine/design";
+import { RADIUS_PRESETS, ROLE_GROUPS, blankState, inheritedPalette, previewDoc, slugify, snapshotOf, stateFromRecord, toDefinition, type EditorState } from "./design-model";
 import { selectField } from "./design-select";
 
 const field = "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive";
 const label = "text-sm font-medium";
-const basePal = (b: DesignBase): Record<Mode, Palette> => ({ light: basePalette(b, "light"), dark: basePalette(b, "dark") });
 
 /** A colour with a native picker and a hex box. The box keeps what you type until it is a valid colour. */
 function ColorField({ value, onChange, name }: { value: string; onChange: (hex: string) => void; name: string }) {
@@ -62,10 +61,10 @@ export function DesignEditor({ open, onOpenChange, target, onSaved }: { open: bo
   function changeBase(base: DesignBase) {
     // Switching base re-seeds colours the person has not customised; customised ones would be lost, so ask first.
     if (!state) return;
-    const was = basePal(state.base);
+    const was = inheritedPalette(state);
     const touched = (["light", "dark"] as const).some((m) => Object.keys(was[m]).some((r) => state[m][r as keyof Palette].toLowerCase() !== was[m][r as keyof Palette].toLowerCase()));
     if (touched && !window.confirm("Switching the base system resets your colours to its palette. Continue?")) return;
-    const n = basePal(base);
+    const n = inheritedPalette({ base, system: state.system });
     set({ base, light: { ...n.light }, dark: { ...n.dark } });
   }
   function generate() {
@@ -85,7 +84,7 @@ export function DesignEditor({ open, onOpenChange, target, onSaved }: { open: bo
     if (!state) return;
     setSaving(true);
     try {
-      const r = await op<{ warnings?: string[]; revision: number }>("set_design", { definition: toDefinition(state, basePal(state.base)), baseRevision: state.revision ?? 0, default: state.isDefault });
+      const r = await op<{ warnings?: string[]; revision: number }>("set_design", { definition: toDefinition(state, inheritedPalette(state)), baseRevision: state.revision ?? 0, default: state.isDefault });
       toast.success(`Saved “${state.name}” (revision ${r.revision})`);
       for (const w of r.warnings ?? []) toast.warning(w);
       onSaved(); onOpenChange(false);

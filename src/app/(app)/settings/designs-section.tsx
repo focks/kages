@@ -6,7 +6,8 @@
 // looked like at that moment, so editing a design here never restyles a published
 // version in place (see the workspace-designs skill).
 import { useCallback, useEffect, useState } from "react";
-import { Plus } from "lucide-react";
+import Link from "next/link";
+import { Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -41,19 +42,24 @@ export function DesignsSection() {
       {list && list.designs.length > 0 && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {list.designs.map((d) => (
-            <button key={d.id} type="button" onClick={() => edit(d.id)} className="block w-full min-w-0 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-              <Card className="h-full space-y-3 p-4 transition-colors hover:bg-accent">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0"><div className="truncate font-medium">{d.name}</div><div className="truncate font-mono text-xs text-muted-foreground">{d.id} · {d.base}</div></div>
+            <Card key={d.id} className="relative h-full space-y-3 p-4 transition-colors hover:bg-accent">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  {/* The whole card opens the design's page; the stretched link keeps one tab stop per card. */}
+                  <Link href={`/designs/${encodeURIComponent(d.id)}`} className="block truncate font-medium outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50">{d.name}</Link>
+                  <div className="truncate font-mono text-xs text-muted-foreground">{d.id} · {d.base}{d.system ? ` · ${d.system.tokens} tokens` : ""}</div>
+                </div>
+                <div className="relative z-10 flex items-center gap-2">
                   {d.default && <Badge variant="secondary">Default</Badge>}
+                  <Button size="icon-sm" variant="ghost" aria-label={`Edit ${d.name}`} onClick={() => edit(d.id)}><Pencil /></Button>
                 </div>
-                {d.description && <p className="line-clamp-2 text-sm text-muted-foreground">{d.description}</p>}
-                <div className="flex min-w-0 items-center gap-3">
-                  <Swatch colors={d.swatch.light} /><Swatch colors={d.swatch.dark} />
-                  <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{[d.fonts.display, d.fonts.body, d.fonts.mono].filter(Boolean).join(" · ") || "System type"}</span>
-                </div>
-              </Card>
-            </button>
+              </div>
+              {d.description && <p className="line-clamp-2 text-sm text-muted-foreground">{d.description}</p>}
+              <div className="flex min-w-0 items-center gap-3">
+                <Swatch colors={d.swatch.light} /><Swatch colors={d.swatch.dark} />
+                <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{[d.fonts.display, d.fonts.body, d.fonts.mono].filter(Boolean).join(" · ") || "System type"}</span>
+              </div>
+            </Card>
           ))}
         </div>
       )}
