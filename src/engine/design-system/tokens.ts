@@ -206,7 +206,7 @@ function validateType(c: Ctx, input: unknown): Tokens["type"] {
   cap(c, Array.isArray(type.groups) ? type.groups : [], LIMITS.groups, "type.groups", "type groups").forEach((g, gi) => {
     const path = `type.groups[${gi}]`;
     if (!isObj(g) || typeof g.name !== "string" || !g.name.trim()) { issue(c, path, "bad-type-group", "a group is {name, family, styles}"); return; }
-    if (typeof g.family !== "string" || !families[g.family]) { issue(c, path, "unknown-family", `family '${String(g.family).slice(0, 40)}' is not in type.families`); return; }
+    if (typeof g.family !== "string" || !Object.hasOwn(families, g.family)) { issue(c, path, "unknown-family", `family '${String(g.family).slice(0, 40)}' is not in type.families`); return; }
     const styles: TypeStyle[] = [];
     (Array.isArray(g.styles) ? g.styles : []).forEach((s, si) => {
       const sp = `${path}.styles[${si}]`;

@@ -18,7 +18,7 @@ test("colour grammar: hex, rgb, hsl and oklch parse and re-serialise; var(), col
   assert.equal(parseColor("hsl(210 40% 50%)")?.css, "hsl(210 40% 50%)");
   assert.deepEqual(parseColor("oklch(1 0 0)")?.rgb.map(Math.round), [255, 255, 255]);
   assert.deepEqual(parseColor("oklch(0 0 0)")?.rgb.map(Math.round), [0, 0, 0]);
-  for (const v of ["var(--x)", "color-mix(in srgb, red, blue)", "red", "rgb(1 2 calc(3))", "#12345", "rgb(1 2 3);}body{x:y", "hsl(10% 2% 3%)", "", 7, null])
+  for (const v of ["var(--x)", "color-mix(in srgb, red, blue)", "red", "rgb(1 2 calc(3))", "#12345", "rgb(1 2 3);}body{x:y", "hsl(10% 2% 3%)", "hsl(1e999 50% 50%)", "oklch(0.5 1e999 30)", "", 7, null])
     assert.equal(parseColor(v), null, String(v));
 });
 

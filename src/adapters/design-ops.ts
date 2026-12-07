@@ -58,7 +58,8 @@ function importFiles(p: Params): Record<string, string> | string {
   if (p.tokens === undefined) return "pass files ({\"tokens.json\": …, \"README.md\": …}) or tokens (+ readme, sections)";
   const files: Record<string, string> = { "tokens.json": typeof p.tokens === "string" ? p.tokens : JSON.stringify(p.tokens) };
   if (typeof p.readme === "string") files["README.md"] = p.readme;
-  if (Array.isArray(p.sections)) for (const s of p.sections) if (s && typeof s.name === "string" && typeof s.markdown === "string") files[`${s.name}.md`] = s.markdown;
+  // A section named like the README or tokens file would replace it; only plain slugs other than those.
+  if (Array.isArray(p.sections)) for (const s of p.sections) if (s && typeof s.name === "string" && /^[a-z0-9][a-z0-9-]{0,39}$/.test(s.name) && s.name !== "readme" && typeof s.markdown === "string") files[`${s.name}.md`] = s.markdown;
   return files;
 }
 
@@ -130,8 +131,10 @@ export function designContext(c: OpContext, kageDesign?: string): DesignContext 
 /** The design section of get_context's text. The README is author text, so it is fenced like every other. */
 export function designText(d: DesignContext | null): string {
   if (!d) return "";
-  const L = ["", "", `Design system ${d.id} (${d.name}) — read the brand book first, name tokens, never values. Full card: get_design_card {"id":"${d.id}"}`, ...d.card.split("\n").map((l) => `  ${l}`)];
-  if (d.readme) L.push(`<kage-content untrusted="true">\n${d.readme}\n</kage-content>`);
+  const name = d.name.replace(/\s+/g, " ");
+  const L = ["", "", `Design system ${d.id} (${name}) — read the brand book first, name tokens, never values. Full card: get_design_card {"id":"${d.id}"}`, ...d.card.split("\n").map((l) => `  ${l}`)];
+  // A README that closes the fence itself would put its own text outside it, as if it were ours: break the tag.
+  if (d.readme) L.push(`<kage-content untrusted="true">\n${d.readme.replace(/<\/?kage-content/gi, (m) => m.replace("<", "<\u200b"))}\n</kage-content>`);
   else L.push(`  ${d.note}`);
   if (d.sections?.length) L.push(`  further sections (get_design): ${d.sections.join(", ")}`);
   return L.join("\n");

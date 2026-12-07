@@ -26,7 +26,8 @@ function args(body: string): Arg[] | null {
   const out: Arg[] = [];
   for (const p of parts) {
     const m = ARG.exec(p);
-    if (!m) return null;
+    // A huge exponent (1e999) parses as Infinity and would serialise as NaN: not a colour.
+    if (!m || !Number.isFinite(Number(m[1]))) return null;
     out.push({ n: Number(m[1]), unit: (m[2] ?? "").toLowerCase() });
   }
   return out;
