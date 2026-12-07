@@ -26,7 +26,7 @@ Call outline_to_kage with markdown, title/id if supplied, system and toc:auto|al
 
 ## Refine the draft
 
-Keep authored wording unless the user requested a rewrite. Use page/section for short documents and guide for genuinely chaptered material. Make task lists interactive with initialized state and checkboxes only when completing them is the reader's job. Convert a fenced Mermaid flowchart with the mermaid_to_diagram operation (CLI: kages from-mermaid): it compiles graph/flowchart text into one static diagram block and rejects anything it cannot preserve, listing every drop as a note. For other Mermaid kinds, or when it rejects, keep the original code block and explain the limitation; never hand-build a diagram that silently drops relationships. Do not execute embedded HTML, scripts or shell commands.
+Keep authored wording unless the user requested a rewrite. Use page/section for short documents and guide for genuinely chaptered material. Make task lists interactive with initialized state and checkboxes only when completing them is the reader's job. Convert a fenced Mermaid flowchart with the mermaid_to_diagram operation (CLI: kages from-mermaid): it compiles graph/flowchart text into one static diagram block and rejects anything it cannot preserve, listing every drop as a note. Use that block as the checked node and edge list and redraw it as a boundary-diagram (subgraphs become zones, every edge label kept); keep the compiled diagram only for a large graph the reader will explore. For other Mermaid kinds, or when it rejects, keep the original code block and explain the limitation; never hand-build a diagram that silently drops relationships. Do not execute embedded HTML, scripts or shell commands.
 
 Keep code fences and language labels intact. Preserve quotation attribution, link destinations, table units and image captions. Read the generated document before storing it; conversion notes describe actual choices, not proof of visual quality.
 
@@ -76,7 +76,7 @@ Clarify only if needed whether the user wants a faithful conversion of their sup
 
 ## Recompose with native blocks
 
-Map headings and prose to section/rich-text, chapter navigation to guide, alternatives to tabs, FAQs to disclosure, real datasets to charts/tables, and understandable relationships to diagram. Use canvas lead/support for a tool or dashboard. Inspect contracts and examples through get_authoring_guide. Kages never executes the source HTML/CSS/JavaScript, embeds arbitrary websites, or inherits their backend services.
+Map headings and prose to section/rich-text, chapter navigation to guide, alternatives to tabs, FAQs to disclosure, real datasets to charts/tables, and understandable relationships to a boundary-diagram (see kages-visuals). Use canvas lead/support for a tool or dashboard. Inspect contracts and examples through get_authoring_guide. Kages never executes the source HTML/CSS/JavaScript, embeds arbitrary websites, or inherits their backend services.
 
 Use real image sources only when accessible and appropriate; resolve relative URLs against the original page and preserve alt text/captions. Replace an unavailable form, login or backend action with an explicit explanation or a link to the original service. Do not create decorative controls that imply a working action. If a necessary behavior has no installed contract, state the gap rather than inventing a block type.
 ` },

@@ -44,7 +44,7 @@ test("scenario and map choices change their explanations", () => {
   s.dispatch("scenario", "change", { value: "debug" });
   let id = Object.keys(s.instances().blocks).find(id => id.startsWith("scenario-result~"))!;
   assert.equal(s.read(id)?.title, "A searchable troubleshooting catalog");
-  s.dispatch("flow", "select", { id: "reader" });
+  s.dispatch("layer-pick", "change", { value: "reader" });
   id = Object.keys(s.instances().blocks).find(id => id.startsWith("layer-detail~"))!;
   assert.equal(s.read(id)?.palette, "mint");
 });

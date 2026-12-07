@@ -45,8 +45,11 @@ per brief, when the wording is the point.
 
 - `caption` is the sentence under the figure and states **the takeaway**, not the title. `label`
   stays the accessible name and should describe what is drawn.
-- Branch or lane diagrams: draw with `scene` (`line` for the trunk, `path` curves for branches,
-  `circle` commits, `text` lane names) in a 640 × 200 space. `diagram` layers directed graphs by edges, reflows vertically on phones, and uses a grid for cycles; it does not draw arbitrary lanes. Colours are tokens only (`accent`, `ink`, `ink-muted`, `success`, `danger`).
+- Systems, flows and lanes of boxes: draw a `boundary-diagram` (`diagram-authoring`): zones for
+  real boundaries or lanes, cards with a mono detail line, labelled orthogonal edges.
+- Branch diagrams with curves (a git trunk and its branches): draw with `scene` (`line` for the
+  trunk, `path` curves for branches, `circle` commits, `text` lane names) in a 640 × 200 space.
+  Colours are tokens only (`accent`, `ink`, `ink-muted`, `success`, `danger`).
 - Reuse one colour per meaning across every figure and the page (trunk = accent, risk = danger).
 - Wide figures must stay legible at 390 px; `kages screenshot --width 390` reports small text.
 

@@ -69,24 +69,39 @@
       }
     },
     "flow": {
-      "type": "diagram",
+      "type": "boundary-diagram",
       "props": {
         "label": "Illustrative workflow",
-        "nodes": [
+        "caption": "Evidence turns an observation into a decision.",
+        "width": 580,
+        "height": 104,
+        "cards": [
           {
             "id": "a",
-            "label": "Observe"
+            "title": "Observe",
+            "x": 20,
+            "y": 20,
+            "width": 180,
+            "height": 64
           },
           {
             "id": "b",
-            "label": "Decide"
+            "title": "Decide",
+            "x": 380,
+            "y": 20,
+            "width": 180,
+            "height": 64
           }
         ],
         "edges": [
           {
             "from": "a",
             "to": "b",
-            "label": "evidence"
+            "fromSide": "right",
+            "toSide": "left",
+            "label": "evidence",
+            "labelX": 252,
+            "labelY": 46
           }
         ]
       }

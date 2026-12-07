@@ -2,7 +2,7 @@
 // explainer, a small game, a pricing proposal, a trip plan, a runbook, meeting notes and a portfolio. Each is a whole
 // document, not a snippet, so an agent reads a working composition and a person gets a starting point they can open.
 // They run through the same checks as every shipped example: valid, lint-clean, rendered in all three systems.
-import type { KageDoc, Expr, Mode } from "../engine/types.ts";
+import type { KageDoc, Expr, Mode, Block } from "../engine/types.ts";
 
 /** What the visitor is trying to do in each example; the mode facet, mode-gated lint and critique read this. */
 export const USE_CASE_MODES: Record<string, Mode> = {
@@ -82,6 +82,35 @@ function flashcards(doc: KageDoc): KageDoc {
 
 // ---------------------------------------------------------------- explanation
 
+// The service map is an authored boundary-diagram: the browser and CDN sit
+// outside the service zone they call into, the request path runs left to
+// right on the top row, and each store sits directly below the API that owns
+// it so its edge is one straight segment (database via one elbow).
+function architectureMap(): Block {
+  const card = (id: string, title: string, line: string, x: number, y: number, width = 220) => ({ id, title, x, y, width, height: 84, lines: [{ text: line, y: 60, font: "mono" }] });
+  const props = {
+    label: "How a request flows through the parts of a web service",
+    caption: "The browser calls the API; the API reads the cache first, writes the database and hands slow jobs to a queue that a worker drains in the background.",
+    width: 1180, height: 380,
+    zones: [{ id: "service", label: "YOUR SERVICE", x: 278, y: 30, width: 882, height: 330 }],
+    cards: [
+      card("browser", "Browser", "HTML and JS", 20, 80, 200), card("cdn", "CDN", "edge cache", 20, 250, 200),
+      card("api", "API", "checks, applies rules", 340, 80, 240), card("cache", "Cache", "in memory", 302, 250),
+      card("db", "Database", "durable records", 640, 250), card("queue", "Queue", "slow jobs", 640, 80),
+      card("worker", "Worker", "runs in background", 920, 80),
+    ],
+    edges: [
+      { from: "browser", to: "cdn", fromSide: "bottom", toSide: "top", label: "static files", labelX: 130, labelY: 212 },
+      { from: "browser", to: "api", fromSide: "right", toSide: "left", label: "calls", labelX: 230, labelY: 114 },
+      { from: "api", to: "cache", fromSide: "bottom", toSide: "top", fromPort: 0.3, label: "reads first", labelX: 422, labelY: 212 },
+      { from: "api", to: "db", fromSide: "bottom", toSide: "left", fromPort: 0.85, via: [[544, 292]], label: "writes", labelX: 562, labelY: 284 },
+      { from: "api", to: "queue", fromSide: "right", toSide: "left", label: "jobs", labelX: 592, labelY: 114 },
+      { from: "queue", to: "worker", fromSide: "right", toSide: "left", style: "dashed" },
+    ],
+  };
+  return { type: "boundary-diagram", props: props as unknown as Block["props"] };
+}
+
 function architecture(doc: KageDoc): KageDoc {
   doc.state = { picked: "api" };
   doc.data = { parts: [
@@ -95,16 +124,14 @@ function architecture(doc: KageDoc): KageDoc {
   ] };
   const picked = { $filter: { list: { $data: "parts" }, field: "id", equals: S("picked") } };
   doc.blocks = {
-    root: { type: "page", props: { width: "wide", gap: 6 }, slots: { children: ["intro", "layout"] } },
-    intro: { type: "section", props: { eyebrow: "Systems", title: "A web service, piece by piece", description: "Select a part of the diagram to see what it does and what it talks to.", inset: 0 } },
-    layout: { type: "split", props: { ratio: "wide-start", gap: 6 }, slots: { start: ["map"], end: ["detail"] } },
-    map: { type: "diagram", props: { label: "How a request flows through the parts of a web service", caption: "Arrows show who calls whom. The selected part is described beside the diagram.", interactive: true,
-      nodes: [{ id: "browser", label: "Browser", x: 20, y: 30 }, { id: "cdn", label: "CDN", x: 260, y: 30 }, { id: "api", label: "API", x: 20, y: 170 }, { id: "cache", label: "Cache", x: 260, y: 170 },
-        { id: "db", label: "Database", x: 20, y: 310 }, { id: "queue", label: "Queue", x: 260, y: 310 }, { id: "worker", label: "Worker", x: 20, y: 450 }],
-      edges: [{ from: "browser", to: "cdn" }, { from: "browser", to: "api" }, { from: "api", to: "cache" }, { from: "api", to: "db" }, { from: "api", to: "queue" }, { from: "queue", to: "worker" }] },
-      on: { select: [set("picked", { $event: "id" })] } },
+    root: { type: "page", props: { width: "wide", gap: 6 }, slots: { children: ["intro", "map", "layout"] } },
+    intro: { type: "section", props: { eyebrow: "Systems", title: "A web service, piece by piece", description: "Follow a request through the diagram, then pick a part to see what it does and what it talks to.", inset: 0 } },
+    map: architectureMap(),
+    layout: { type: "split", props: { ratio: "equal", gap: 6 }, slots: { start: ["picker"], end: ["detail"] } },
+    picker: { type: "choice", props: { label: "Part of the service", options: [{ value: "browser", label: "Browser" }, { value: "cdn", label: "CDN" }, { value: "api", label: "API" }, { value: "cache", label: "Cache" }, { value: "db", label: "Database" }, { value: "queue", label: "Queue" }, { value: "worker", label: "Worker" }] },
+      bind: { value: S("picked") }, on: { change: [set("picked", { $event: "value" })] } },
     detail: { type: "card", props: { title: "About this part" }, slots: { children: ["part"] } },
-    part: { type: "text", props: { variant: "body" }, bind: { text: { $tpl: "Select a part of the diagram." } }, visible: eq({ $count: picked }, 0), slots: {} },
+    part: { type: "text", props: { variant: "body" }, bind: { text: { $tpl: "Pick a part of the service." } }, visible: eq({ $count: picked }, 0), slots: {} },
     "part-row": { type: "section", props: { level: 3, inset: 0 }, bind: { title: { $item: "name" } }, repeat: { each: picked as never, key: "id", as: "part" }, slots: { children: ["part-role", "part-links"] } },
     "part-role": { type: "text", props: { variant: "body" }, bind: { text: { $item: "role" } } },
     "part-links": { type: "text", props: { variant: "muted" }, bind: { text: { $concat: ["Talks to: ", { $item: "talksTo" }] } } },

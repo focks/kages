@@ -162,37 +162,56 @@
       }
     },
     "readingMap": {
-      "type": "diagram",
+      "type": "boundary-diagram",
       "props": {
         "label": "A short reading path",
-        "caption": "Orientation → principles → evidence → review. Each chapter has a different job.",
-        "nodes": [
+        "caption": "Orient the reader, inspect the evidence, then apply the checklist: each chapter has a different job.",
+        "width": 900,
+        "height": 104,
+        "cards": [
           {
             "id": "start",
-            "label": "Orient the reader",
-            "palette": "ocean"
+            "title": "Orient the reader",
+            "x": 20,
+            "y": 20,
+            "width": 220,
+            "height": 64
           },
           {
             "id": "evidence",
-            "label": "Inspect the evidence",
-            "palette": "mint"
+            "title": "Inspect the evidence",
+            "x": 340,
+            "y": 20,
+            "width": 240,
+            "height": 64
           },
           {
             "id": "review",
-            "label": "Apply the checklist",
-            "palette": "violet"
+            "title": "Apply the checklist",
+            "x": 680,
+            "y": 20,
+            "width": 200,
+            "height": 64
           }
         ],
         "edges": [
           {
             "from": "start",
             "to": "evidence",
-            "label": "ask why"
+            "fromSide": "right",
+            "toSide": "left",
+            "label": "ask why",
+            "labelX": 254,
+            "labelY": 46
           },
           {
             "from": "evidence",
             "to": "review",
-            "label": "test it"
+            "fromSide": "right",
+            "toSide": "left",
+            "label": "test it",
+            "labelX": 594,
+            "labelY": 46
           }
         ]
       }

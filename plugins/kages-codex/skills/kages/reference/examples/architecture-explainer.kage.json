@@ -14,6 +14,7 @@
       "slots": {
         "children": [
           "intro",
+          "map",
           "layout"
         ]
       }
@@ -23,109 +24,260 @@
       "props": {
         "eyebrow": "Systems",
         "title": "A web service, piece by piece",
-        "description": "Select a part of the diagram to see what it does and what it talks to.",
+        "description": "Follow a request through the diagram, then pick a part to see what it does and what it talks to.",
         "inset": 0
+      }
+    },
+    "map": {
+      "type": "boundary-diagram",
+      "props": {
+        "label": "How a request flows through the parts of a web service",
+        "caption": "The browser calls the API; the API reads the cache first, writes the database and hands slow jobs to a queue that a worker drains in the background.",
+        "width": 1180,
+        "height": 380,
+        "zones": [
+          {
+            "id": "service",
+            "label": "YOUR SERVICE",
+            "x": 278,
+            "y": 30,
+            "width": 882,
+            "height": 330
+          }
+        ],
+        "cards": [
+          {
+            "id": "browser",
+            "title": "Browser",
+            "x": 20,
+            "y": 80,
+            "width": 200,
+            "height": 84,
+            "lines": [
+              {
+                "text": "HTML and JS",
+                "y": 60,
+                "font": "mono"
+              }
+            ]
+          },
+          {
+            "id": "cdn",
+            "title": "CDN",
+            "x": 20,
+            "y": 250,
+            "width": 200,
+            "height": 84,
+            "lines": [
+              {
+                "text": "edge cache",
+                "y": 60,
+                "font": "mono"
+              }
+            ]
+          },
+          {
+            "id": "api",
+            "title": "API",
+            "x": 340,
+            "y": 80,
+            "width": 240,
+            "height": 84,
+            "lines": [
+              {
+                "text": "checks, applies rules",
+                "y": 60,
+                "font": "mono"
+              }
+            ]
+          },
+          {
+            "id": "cache",
+            "title": "Cache",
+            "x": 302,
+            "y": 250,
+            "width": 220,
+            "height": 84,
+            "lines": [
+              {
+                "text": "in memory",
+                "y": 60,
+                "font": "mono"
+              }
+            ]
+          },
+          {
+            "id": "db",
+            "title": "Database",
+            "x": 640,
+            "y": 250,
+            "width": 220,
+            "height": 84,
+            "lines": [
+              {
+                "text": "durable records",
+                "y": 60,
+                "font": "mono"
+              }
+            ]
+          },
+          {
+            "id": "queue",
+            "title": "Queue",
+            "x": 640,
+            "y": 80,
+            "width": 220,
+            "height": 84,
+            "lines": [
+              {
+                "text": "slow jobs",
+                "y": 60,
+                "font": "mono"
+              }
+            ]
+          },
+          {
+            "id": "worker",
+            "title": "Worker",
+            "x": 920,
+            "y": 80,
+            "width": 220,
+            "height": 84,
+            "lines": [
+              {
+                "text": "runs in background",
+                "y": 60,
+                "font": "mono"
+              }
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "browser",
+            "to": "cdn",
+            "fromSide": "bottom",
+            "toSide": "top",
+            "label": "static files",
+            "labelX": 130,
+            "labelY": 212
+          },
+          {
+            "from": "browser",
+            "to": "api",
+            "fromSide": "right",
+            "toSide": "left",
+            "label": "calls",
+            "labelX": 230,
+            "labelY": 114
+          },
+          {
+            "from": "api",
+            "to": "cache",
+            "fromSide": "bottom",
+            "toSide": "top",
+            "fromPort": 0.3,
+            "label": "reads first",
+            "labelX": 422,
+            "labelY": 212
+          },
+          {
+            "from": "api",
+            "to": "db",
+            "fromSide": "bottom",
+            "toSide": "left",
+            "fromPort": 0.85,
+            "via": [
+              [
+                544,
+                292
+              ]
+            ],
+            "label": "writes",
+            "labelX": 562,
+            "labelY": 284
+          },
+          {
+            "from": "api",
+            "to": "queue",
+            "fromSide": "right",
+            "toSide": "left",
+            "label": "jobs",
+            "labelX": 592,
+            "labelY": 114
+          },
+          {
+            "from": "queue",
+            "to": "worker",
+            "fromSide": "right",
+            "toSide": "left",
+            "style": "dashed"
+          }
+        ]
       }
     },
     "layout": {
       "type": "split",
       "props": {
-        "ratio": "wide-start",
+        "ratio": "equal",
         "gap": 6
       },
       "slots": {
         "start": [
-          "map"
+          "picker"
         ],
         "end": [
           "detail"
         ]
       }
     },
-    "map": {
-      "type": "diagram",
+    "picker": {
+      "type": "choice",
       "props": {
-        "label": "How a request flows through the parts of a web service",
-        "caption": "Arrows show who calls whom. The selected part is described beside the diagram.",
-        "interactive": true,
-        "nodes": [
+        "label": "Part of the service",
+        "options": [
           {
-            "id": "browser",
-            "label": "Browser",
-            "x": 20,
-            "y": 30
+            "value": "browser",
+            "label": "Browser"
           },
           {
-            "id": "cdn",
-            "label": "CDN",
-            "x": 260,
-            "y": 30
+            "value": "cdn",
+            "label": "CDN"
           },
           {
-            "id": "api",
-            "label": "API",
-            "x": 20,
-            "y": 170
+            "value": "api",
+            "label": "API"
           },
           {
-            "id": "cache",
-            "label": "Cache",
-            "x": 260,
-            "y": 170
+            "value": "cache",
+            "label": "Cache"
           },
           {
-            "id": "db",
-            "label": "Database",
-            "x": 20,
-            "y": 310
+            "value": "db",
+            "label": "Database"
           },
           {
-            "id": "queue",
-            "label": "Queue",
-            "x": 260,
-            "y": 310
+            "value": "queue",
+            "label": "Queue"
           },
           {
-            "id": "worker",
-            "label": "Worker",
-            "x": 20,
-            "y": 450
-          }
-        ],
-        "edges": [
-          {
-            "from": "browser",
-            "to": "cdn"
-          },
-          {
-            "from": "browser",
-            "to": "api"
-          },
-          {
-            "from": "api",
-            "to": "cache"
-          },
-          {
-            "from": "api",
-            "to": "db"
-          },
-          {
-            "from": "api",
-            "to": "queue"
-          },
-          {
-            "from": "queue",
-            "to": "worker"
+            "value": "worker",
+            "label": "Worker"
           }
         ]
       },
+      "bind": {
+        "value": {
+          "$state": "picked"
+        }
+      },
       "on": {
-        "select": [
+        "change": [
           {
             "do": "set",
             "path": "picked",
             "value": {
-              "$event": "id"
+              "$event": "value"
             }
           }
         ]
@@ -150,7 +302,7 @@
       },
       "bind": {
         "text": {
-          "$tpl": "Select a part of the diagram."
+          "$tpl": "Pick a part of the service."
         }
       },
       "visible": {
