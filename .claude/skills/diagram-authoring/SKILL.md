@@ -76,8 +76,9 @@ For a diagram of a real system, the source is the authority. Before drawing:
 
 - **The main path reads left to right.** Put the reader's main journey on one
   row in reading order; neighbours on the path sit next to each other. Use top
-  to bottom only for a hierarchy or a layered stack, never because a stack was
-  easier to author.
+  to bottom for a hierarchy or a layered stack, or for a short path (three or
+  four cards) whose row would not fit a `reading` column at full size; never
+  because a stack was easier to author.
 - **Branches and stores sit beside the card that owns them**, directly above or
   below it, so the edge is one straight line. Keep all branches of one row on
   the same side.

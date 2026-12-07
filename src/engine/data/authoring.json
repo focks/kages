@@ -14,6 +14,14 @@
     },
     "text": {
       "use": "Headings, short copy and long-form prose. Compose report chapters with sections; use $tpl for state-driven text."
+    },
+    "boundary-diagram": {
+      "use": "The default figure for architecture, flows, guard flows, lifecycles, sequences, navigation maps and ERDs: zones for real boundaries, titled cards with mono lines, orthogonal labelled edges, a takeaway caption. For a selectable detail, bind a choice beside it. {contract}",
+      "drop": "Use when spatial boundaries, heterogeneous cards and nested endpoints carry meaning; use diagram for auto layout. "
+    },
+    "diagram": {
+      "use": "Explore-only: nine or more nodes the reader searches, zooms and selects (explore:true, selection driving another block). Draw every other figure as a boundary-diagram. {contract}",
+      "avoid": "The default figure; small or static flows, architectures, sequences or ERDs."
     }
   }
 }
