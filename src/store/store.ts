@@ -559,10 +559,14 @@ export class Store {
     const name = head ? head.name : this.freeDesignName(def.id);
     if (rec && !rec.kage) rec.kage = name; // indexDesign finds the record by this, keeping its id and default
     const doc = { ...docOfDef(def), id: name };
+    const shared = head && head.state === "published" ? head.visibility : undefined;
     const r = head
       ? this.writeVersion(Store.repoOfRef(head.ref), doc, author, head.ref, { ...change, ops: 1, blocksTouched: [] })
       : this.create(repo, doc, author, change);
     if (!r.ok && rec && !head) delete rec.kage;
+    // A re-sync (import) of a shared design system stays shared, as updating a shared Artifact does: Kages built
+    // on it, and members choosing it, keep seeing it. A caller without publish leaves the new version a draft.
+    if (r.ok && shared) this.publish(name, author, shared);
     return r;
   }
 

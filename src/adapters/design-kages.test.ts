@@ -61,6 +61,15 @@ test("import_design creates the design-system Kage, then versions it; it reads b
   assert.equal(data(dispatch(c, "list_versions", { name: "aalo" })).length, 2);
 });
 
+test("re-importing a shared design system keeps it shared", () => {
+  const c = ctx();
+  data(dispatch(c, "import_design", { files: files() }));
+  data(dispatch(c, "publish_kage", { name: "aalo", visibility: "workspace" }));
+  const again = data(dispatch(c, "import_design", { files: files() }));
+  assert.equal(again.kage.version, 2);
+  assert.deepEqual([c.store.head("aalo")!.state, c.store.head("aalo")!.visibility], ["published", "workspace"]);
+});
+
 test("versions, sharing and comments work on a design system like any Kage", () => {
   const c = ctx();
   data(dispatch(c, "import_design", { files: files() }));

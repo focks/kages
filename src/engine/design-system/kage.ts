@@ -2,7 +2,10 @@
 // kind "design-system" whose `designSystem` field is the design definition (#61's DesignDef) minus its id and
 // name, which are the Kage's own `id` and `title`, so the two can never disagree. It has no blocks: it is not
 // rendered by the block renderer but by the browsable design page. Everything here is pure.
-import { resolveDesign, validateDesign, type DesignDef } from "../design.ts";
+import { resolveDesign, validateDesign, type DesignDef, type DesignSnapshot } from "../design.ts";
+import { asSystem } from "./interop.ts";
+import { resolveColors, themeModes } from "./tokens.ts";
+import { over, rgbHex } from "./color.ts";
 import type { Finding, KageDoc } from "../types.ts";
 
 export const DESIGN_SYSTEM_KIND = "design-system";
@@ -49,11 +52,23 @@ export function checkDesignSystemDoc(doc: Record<string, unknown>): DesignDocRes
   return { ok: true, doc: docOfDef(checked.design, keep as Partial<KageDoc>), def: checked.design, warnings };
 }
 
-/** What a card shows of a design system without loading it: paper, surface, ink and accent per theme, and the
- *  fonts it sets (none = the base system's own). Tokens only (no README), like the Overview cover on the design page. */
+/** The design's cover colours, as the Overview cover on its page shows them: the brand's own `brand-*` tokens
+ *  (its logo colours, by the Artifacts convention) in the light theme, then the role colours, de-duplicated. */
+const COVER_ROLES = ["paper", "surface", "ink", "accent", "accent-soft", "wire", "success", "danger"] as const;
+export function coverBlocks(def: DesignDef, snap: DesignSnapshot = resolveDesign(def)): Array<{ label: string; color: string }> {
+  const { tokens } = asSystem(def);
+  const light = resolveColors(tokens)[themeModes(tokens).light] ?? {};
+  const brand = tokens.color.tokens.filter((t) => /^brand[-_.]/i.test(t.name) && light[t.name]).slice(0, 4)
+    .map((t) => ({ label: t.name, color: rgbHex(over(light[t.name], [255, 255, 255])) }));
+  const roles = COVER_ROLES.map((r) => ({ label: def.roles?.[r] ?? r, color: snap.light[r] }));
+  const seen = new Set<string>();
+  return [...brand, ...roles].filter((b) => (seen.has(b.color) ? false : (seen.add(b.color), true))).slice(0, 12);
+}
+
+/** What a card shows of a design system without loading it: its first four cover colours (light), its dark page
+ *  colours (paper, surface, ink, accent) and the fonts it sets (none = the base system's own). Tokens only. */
 export interface DesignCover { light: string[]; dark: string[]; fonts: { body?: string; display?: string; mono?: string } }
 export function coverOf(def: DesignDef): DesignCover {
   const s = resolveDesign(def);
-  const pick = (p: Record<string, string>) => [p.paper, p.surface, p.ink, p.accent];
-  return { light: pick(s.light), dark: pick(s.dark), fonts: { ...s.fonts } };
+  return { light: coverBlocks(def, s).slice(0, 4).map((b) => b.color), dark: [s.dark.paper, s.dark.surface, s.dark.ink, s.dark.accent], fonts: { ...s.fonts } };
 }
