@@ -14,6 +14,11 @@
 // workspace rev still matches; the caller retries on conflict. Without a baseline (seeding, tests)
 // casSave falls back to a full replace, which is always correct, just bigger.
 //
+// Design brand books (README, sections, full tokens) live in kage_design_books (20261209…). A load never reads
+// them; a design read fetches the ones it needs with loadDesignBooks, and a save sends the books the op wrote
+// through kages_save3. Before that migration a book rides inline in its kage_designs record (`record.book`),
+// which Store.restore lifts out, so the app deploys first and the SQL runs after.
+//
 // Every call tries the 20261207 functions first and falls back to the older ones when the database does
 // not have them yet, so the app can deploy before the migration runs. A load and the save that follows
 // it use the same generation: the migration bumps rev, so a write that loaded the old shape cannot
@@ -23,6 +28,7 @@ import type { StoreSnapshot } from "../store/store.ts";
 import type { VersionRecord } from "../store/types.ts";
 import type { GallerySnapshot } from "../store/gallery.ts";
 import { cardRecord } from "../store/card.ts";
+import type { DesignBookRow } from "../store/designs.ts";
 import { pgEnabled, pool } from "./pg.ts";
 
 // Read per call, like DATABASE_URL: tests and scripts set these after the module is imported.
@@ -85,6 +91,34 @@ async function callNewer<T>(newer: [string, Array<[string, unknown]>], older: [s
   }
 }
 
+/** The newest function this database has, in order of preference. A later one answering "retired" means the
+ *  migration committed while we fell back: the first one exists now. */
+async function callNewest<T>(calls: Array<[string, Array<[string, unknown]>]>): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await call<T>(...calls[i]);
+    } catch (e) {
+      if (i < calls.length - 1 && missingFunction(e)) continue;
+      if (i > 0 && /is retired/.test(String((e as Error)?.message))) return call<T>(...calls[0]);
+      throw e;
+    }
+  }
+}
+
+/** The brand books of these designs (kage_design_books). Empty when persistence is off, none are asked for, or
+ *  the database predates the table (its books are inline in the records the load already returned). A book is
+ *  reader data: an outage here fails the read rather than answering without the README. */
+export async function loadDesignBooks(workspace: string, ids: string[]): Promise<DesignBookRow[]> {
+  if (!persistenceEnabled() || !ids.length) return [];
+  try {
+    const rows = await call<Array<{ id: string; book: Omit<DesignBookRow, "id"> }> | null>("kages_design_books", [["p_ws", workspace], ["p_ids", ids]]);
+    return (rows ?? []).map((r) => ({ ...r.book, id: r.id }));
+  } catch (e) {
+    if (missingFunction(e)) return [];
+    throw new Error("workspace storage unavailable", { cause: e });
+  }
+}
+
 type LoadedRow = {
   rev: number;
   meta: Record<string, unknown>;
@@ -103,6 +137,8 @@ export type Baseline = {
   kages: Map<string, { n: number; last: string | undefined }>;
   comments: Map<string, string>;
   designs: Map<string, string>;
+  /** Brand books loaded with the snapshot (only the pre-migration inline ones: loads never read the table). */
+  books: Map<string, string>;
   audit: number;
   events: number;
   /** Set when the load was Kage-scoped (loadWriteSnapshot): what the save may touch. */
@@ -119,6 +155,10 @@ export function baselineOf(snap: StoreSnapshot, scope?: WriteScope): Baseline {
     kages: new Map((snap.kages ?? []).map((k) => [k.name, { n: k.versions.length, last: keyOf(k.versions.at(-1)) }])),
     comments: new Map((snap.comments ?? []).map((c) => [c.id, JSON.stringify(c)])),
     designs: new Map((snap.designs ?? []).map((d) => [d.id, JSON.stringify(d)])),
+    books: new Map([
+      ...(snap.designBooks ?? []).map((b) => [b.id, JSON.stringify(b)] as [string, string]),
+      ...(snap.designs ?? []).filter((d) => d.book).map((d) => [d.id, ""] as [string, string]),
+    ]),
     audit: logTotal(snap.audit, snap.auditOffset),
     events: logTotal(snap.events, snap.eventOffset),
     ...(scope ? { scope: {
@@ -201,7 +241,7 @@ export function readScope(op: string, params: Record<string, unknown> = {}): Rea
     case "describe_kage": case "preview_kage": return { name: str(params.name), uuid: null, history: false, version: null };
     case "list_versions": return { name: str(params.name), uuid: null, history: true, version: null };
     case "list_comments": return { name: str(params.kage), uuid: null, history: false, version: null };
-    case "list_designs": return { name: null, uuid: null, history: false, version: null };
+    case "list_designs": case "get_design": case "get_design_card": case "export_design": return { name: null, uuid: null, history: false, version: null };
     default: return null;
   }
 }
@@ -344,8 +384,11 @@ export async function casSave(
   }
   if (prev) for (const name of prev.kages.keys()) if (!kages.some((k: { name: string }) => k.name === name)) { touch(name); deletions.push(name); }
 
-  const { comments = [], designs = [], audit, events, eventOffset, auditOffset, ...core } = meta as Partial<StoreSnapshot> & Record<string, unknown>;
+  const { comments = [], designs = [], designBooks = [], audit, events, eventOffset, auditOffset, ...core } = meta as Partial<StoreSnapshot> & Record<string, unknown>;
   const c = rowDelta(comments, prev?.comments ?? null), d = rowDelta(designs, prev?.designs ?? null);
+  // Books are only upserted: a deleted design's book goes with it (foreign key, on delete cascade), and a set
+  // always writes its book, so there is no "book removed, design kept" case to send.
+  const books = rowDelta(designBooks, prev?.books ?? null).upserts;
   // snapshot() projects each gallery entry from its Kage's head; a scoped store lacks the heads it did not load
   // (or holds a stub), so those entries go back exactly as they were loaded. The store cannot have changed them:
   // a gallery change needs the Kage's real head, which only the target has.
@@ -355,21 +398,36 @@ export async function casSave(
   const side = {
     comments: c.upserts.map((x) => ({ id: x.id, kage: x.kage, ord: commentOrd(x.id, comments.indexOf(x)), record: x })),
     commentDeletions: c.deletions,
-    designs: d.upserts.map((x) => ({ id: x.id, record: x })),
+    designs: d.upserts.map(({ book: _inline, ...x }) => ({ id: x.id, record: x })),
     designDeletions: d.deletions,
     audit: appended(audit, auditOffset, prev?.audit ?? null),
     events: appended(events, eventOffset, prev?.events ?? null),
     eventOffset: eventOffset ?? 0,
   };
+  const args = (sideArg: unknown): Array<[string, unknown]> => [["p_ws", workspace], ["p_expected_rev", expectedRev], ["p_meta", saveMeta], ["p_upserts", upserts], ["p_deletions", deletions], ["p_replace", replace], ["p_side", sideArg]];
   try {
-    const save2: [string, Array<[string, unknown]>] = ["kages_save2", [["p_ws", workspace], ["p_expected_rev", expectedRev], ["p_meta", saveMeta], ["p_upserts", upserts], ["p_deletions", deletions], ["p_replace", replace], ["p_side", side]]];
-    // A scoped load exists only where kages_load_write does, which needs the 20261207 tables, so its save is
-    // always kages_save2. Never the old save: it would write this store's partial comments over meta.
-    const ok = scope ? await call<boolean>(...save2) : await callNewer<boolean>(
-      save2,
-      // Before the migration the whole meta, comments and logs included, travels as it always did.
-      ["kages_save", [["p_ws", workspace], ["p_expected_rev", expectedRev], ["p_meta", meta], ["p_upserts", upserts], ["p_deletions", deletions], ["p_replace", replace]]],
-    );
+    const save2: [string, Array<[string, unknown]>] = ["kages_save2", args(side)];
+    let ok: boolean;
+    if (books.length) {
+      // Only a save that writes a book needs kages_save3. Before 20261209 there is no book table: each design whose
+      // book is written carries it inside its record instead, which kages_save2 stores as given.
+      const byId = new Map(books.map(({ id, ...book }) => [id, book]));
+      const ids = new Set([...d.upserts.map((x) => x.id), ...byId.keys()]);
+      const inline = designs.filter((x) => ids.has(x.id)).map(({ book: _old, ...x }) => ({ id: x.id, record: byId.has(x.id) ? { ...x, book: byId.get(x.id) } : x }));
+      ok = await callNewest<boolean>([
+        ["kages_save3", args({ ...side, books: books.map(({ id, ...book }) => ({ id, book })) })],
+        ["kages_save2", args({ ...side, designs: inline })],
+        ...(scope ? [] : [["kages_save", [["p_ws", workspace], ["p_expected_rev", expectedRev], ["p_meta", { ...meta, designBooks: undefined, designs: designs.map(({ book: _b, ...x }) => (byId.has(x.id) ? { ...x, book: byId.get(x.id) } : x)) }], ["p_upserts", upserts], ["p_deletions", deletions], ["p_replace", replace]]] as [string, Array<[string, unknown]>]]),
+      ]);
+    } else {
+      // A scoped load exists only where kages_load_write does, which needs the 20261207 tables, so its save is
+      // always kages_save2. Never the old save: it would write this store's partial comments over meta.
+      ok = scope ? await call<boolean>(...save2) : await callNewer<boolean>(
+        save2,
+        // Before the migration the whole meta, comments and logs included, travels as it always did.
+        ["kages_save", [["p_ws", workspace], ["p_expected_rev", expectedRev], ["p_meta", { ...meta, designBooks: undefined }], ["p_upserts", upserts], ["p_deletions", deletions], ["p_replace", replace]]],
+      );
+    }
     return ok === true;
   } catch (e) {
     throw new Error("workspace storage unavailable", { cause: e });
