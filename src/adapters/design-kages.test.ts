@@ -227,6 +227,28 @@ test("a legacy design whose id is taken by an ordinary Kage migrates under anoth
   assert.equal(data(dispatch(c, "create_kage", { doc: sampleKage({ id: "k2" }), design: "booked" })).version.resolved.design.id, "booked");
 });
 
+test("a plain create_kage cannot take over a design id that is taken, even a legacy one", () => {
+  const store = legacyStore();
+  store.grant("agent:w", "kages", ["read", "write"]);
+  const w = { store, author: { principal: "agent:w" } };
+  const r = dispatch(w, "create_kage", { doc: designDoc({ id: "inline", title: "Mine" }) }) as { ok: boolean; error: { code: string; msg: string } };
+  assert.equal(r.error.code, "conflict");
+  assert.doesNotMatch(r.error.msg, /Kage '/);
+  assert.equal(store.defaultDesign(), "inline");
+  assert.equal(store.getDesign("inline", { principal: "user:ada" }).ok && (store.getDesign("inline", { principal: "user:ada" }) as any).value.record.def.name, "Inline");
+});
+
+test("default:false unsets only its own design; a workspace-shared design system is visible to every member", () => {
+  const c = ctx();
+  data(dispatch(c, "set_design", { definition: { id: "a", name: "A", base: "core" }, default: true }));
+  data(dispatch(c, "set_design", { definition: { id: "b", name: "B", base: "core" }, default: false }));
+  assert.equal(c.store.defaultDesign(), "a");
+  // A writer in another project sees the default in get_setup.
+  c.store.grant("agent:o", "other", ["read", "write"]);
+  const other = { store: c.store, author: { principal: "agent:o" } };
+  assert.deepEqual(data(dispatch(other, "get_setup", {})).designSystems.map((d: any) => d.id), ["a"]);
+});
+
 test("no authoring UI is left: the design editor is gone and nothing imports it", () => {
   const root = new URL("../../", import.meta.url);
   assert.ok(!existsSync(new URL("src/components/dashboard/designs/design-editor.tsx", root)));

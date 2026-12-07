@@ -483,7 +483,11 @@ export class Store {
   private canSeeDesign(rec: DesignRecord, author: Provenance): boolean {
     if (!rec.kage) return this.workspaceAllows(author);
     const h = this.mutableHead(rec.kage);
-    return !!h && this.canAccess(h, author);
+    if (!h) return false;
+    // A design system shared with the workspace is the workspace's, as an org design system is in Artifacts: every
+    // member sees it, whichever project they write in (canAccess alone opens `workspace` only to repo readers and
+    // viewers, which would hide the default from a writer in another project).
+    return this.canAccess(h, author) || (h.state === "published" && h.visibility !== "private" && this.workspaceAllows(author));
   }
 
   /** The record, whole: a Kage-backed one gets its definition (brand book included) from the Kage's head. */
@@ -505,7 +509,6 @@ export class Store {
   /** One design system by its id (or its Kage's name). One the caller may not see reads as missing. */
   getDesign(id: string, author: Provenance): BriefResult<{ record: DesignRecord }> {
     const rec = this.designFor(id);
-    if (rec && !rec.kage && !this.workspaceAllows(author)) return berr("forbidden", `${author.principal} has no access to this workspace`);
     return rec && this.canSeeDesign(rec, author) ? { ok: true, value: { record: this.fullDesign(rec) } } : berr("not_found", `no design '${id}'`);
   }
 
@@ -584,7 +587,8 @@ export class Store {
     if (!current && this.designs.size >= MAX_DESIGNS) return berr("limit_reached", `a workspace holds at most ${MAX_DESIGNS} designs`);
     const w = this.writeDesignKage(def, author, opts.repo ?? this.writableRepo(author.principal) ?? "kages", { summary: (opts.via ?? "set_design").slice(0, 40) });
     if (!w.ok) return berr(w.error!.code, w.error!.msg);
-    if (opts.default !== undefined) { const d = this.setDefaultDesign(opts.default ? def.id : "", author); if (!d.ok) return d; }
+    // default:false only unsets this design; it never clears another design's default.
+    if (opts.default === true || (opts.default === false && this.designs.get(def.id)?.default)) { const d = this.setDefaultDesign(opts.default ? def.id : "", author); if (!d.ok) return d; }
     return { ok: true, value: { record: this.fullDesign(this.designs.get(def.id)!), snapshot: resolveDesign(def), issues: checked.issues ?? [], version: this.mutableHead(w.version!.name) ? clone(this.mutableHead(w.version!.name)!) : w.version! } };
   }
 
@@ -1012,8 +1016,12 @@ export class Store {
     const checked = checkDesignSystemDoc(doc as unknown as Record<string, unknown>);
     const system = typeof doc.system === "string" ? doc.system : "";
     if (!checked.ok) return { ok: false, validation: { ok: false, errors: checked.errors, warnings: [], system }, error: { code: "invalid_content", msg: checked.errors.map((e) => e.msg).join("; ") } };
+    // The id must be free or already this Kage's. A record from before migration (no `kage`) is taken over only by
+    // setDesign/migrateDesigns, admin paths that mark it first; a plain create_kage must not replace it (or the
+    // workspace default) with its own tokens. The message names no other Kage.
     const taken = this.designs.get(doc.id);
-    if (taken?.kage && taken.kage !== doc.id) return err("conflict", `design id '${doc.id}' belongs to the design system in Kage '${taken.kage}'`);
+    if (taken && taken.kage !== doc.id) return err("conflict", `design id '${doc.id}' is taken in this workspace`);
+    if (!taken && this.designs.size >= MAX_DESIGNS) return err("limit_reached", `a workspace holds at most ${MAX_DESIGNS} designs`);
     const prepared = this.fitsWorkspace(checked.doc, undefined, { ok: true, errors: [], warnings: checked.warnings, system: checked.doc.system });
     return "doc" in prepared ? { ...prepared, designDef: checked.def } : prepared;
   }
