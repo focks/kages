@@ -5,6 +5,14 @@ All notable changes are recorded here, newest first. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-08
+
+Design systems become Kages, with a shipped skill for building them; the `html` block for pasted rich text; the `slides` Kage kind; one origin at `https://getkages.com`.
+
+- **Design systems are Kages** (#62). A design system is a Kage of kind `design-system` with its own `/k/<id>` page, versions, sharing, comments and search. `create_kage`, `generate_kage`, `outline_to_kage` and `kages create --design` take `design`; `get_setup` and `get_context` list `designSystems`; "Make default" on its `/k` page sets the workspace default.
+- **Design systems: brand book, tokens, roles** (#61). A design is a README brand book, tokens in the Claude Artifacts `tokens.json` grammar and a roles map from Kages slots to token names, with per-theme contrast checks, import/export (including DTCG) and a token card in `get_context`. Old designs render unchanged.
+- **New shipped skill `kages-design-systems`** (#63): build or update a brand design system from a codebase, token file or design doc, import it and check it. The plugins now ship seven skills, and the `kages` skill tells agents to choose a design system before creating.
+
 - **`/` is the landing page and `/kages` is the dashboard.** The landing renders for everyone; its app links read "your kages" (to `/kages`) when signed in and go to `/login` when not. `/artifacts`, `/library`, `/studio` and old `/?id=` links 308 to `/kages` with the query kept; `/landing` 308s to `/`. Sign-in, the OAuth callback, onboarding, Docs and the Gallery default to `/kages`, and a signed-out deep link keeps its query through login. Fixed: when Supabase drops the OAuth `?code=` on the site root (the callback URL is missing from its redirect allow-list), the middleware forwards it to `/auth/callback`, so the sign-in completes instead of leaving the visitor signed out on `/?code=`.
 - Fixed: the landing page's "open app" links go to `/login` on the same origin. They read `NEXT_PUBLIC_APP_URL`, which pointed at `app.getkages.com`, and that host now redirects back to the landing, so signed-out visitors could not reach sign-in. The variable is no longer read.
 - One origin: Kages serves everything from `https://getkages.com`. Requests to `app.getkages.com/<path>` 308-redirect to the same path on the apex (query kept), and the CLI reads a stored `https://app.getkages.com` login as the apex, because fetch drops `Authorization` across that cross-origin redirect. `/k/<uuid>` is a Kage's only link: its signed-in owner sees the current draft there, everyone else the published head as before. `/preview/<uuid>` permanently redirects to `/k/<uuid>`, and the Library's Preview and fullscreen actions open it. CLI, install, plugin and onboarding defaults use the apex; re-install plugins to pick up the new MCP URL.
