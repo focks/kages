@@ -14,6 +14,7 @@
 // tests, so none of this rewrites them; it adds a layer beside them. Nothing here
 // changes whether a document is valid. See oracle/advice.feature.
 
+import { isDesignSystemDoc, validateDesignSystemDoc } from "./design-system/kage.ts";
 import { ACTIONS } from "./runtime-core.ts";
 import { resolve } from "./resolve.ts";
 import { systems } from "./data.ts";
@@ -49,6 +50,8 @@ const blockOf = (doc: KageDoc, at: string): { id: string; block: Block } | undef
 
 /** One fix per validator finding, from the document and the installed contracts. */
 export function advise(doc: KageDoc, result: ValidateResult): Advice[] {
+  // A design system has no blocks, root, state or brief: block advice would only send the agent to add them.
+  if (isDesignSystemDoc(doc)) return [];
   const out: Advice[] = [];
   const system = result.system;
   const roles = Object.keys(systems[system]?.components ?? {});
@@ -261,6 +264,8 @@ function waiversOf(doc: KageDoc, out: Advice[]): Waiver[] {
 /** Run the registry, apply waivers, and return findings sorted by severity then
  *  location. Deterministic: same document, same ordered output. */
 export function lintDetailed(doc: KageDoc, opts: LintOptions = {}): LintReport {
+  // The lint rules are about pages (blocks, prose, evidence, modes); a design system is judged by its validation.
+  if (isDesignSystemDoc(doc)) return { findings: [], waived: [], ran: [] };
   const ctx = buildContext(doc, opts.system, opts.deprecations, opts.absent);
   const findings: Advice[] = [], waived: Advice[] = [], ran: string[] = [];
   const meta: Advice[] = [];
@@ -287,6 +292,9 @@ export function lintDetailed(doc: KageDoc, opts: LintOptions = {}): LintReport {
 
 /** Validation plus advice and lint in one call: what adapters return. */
 export function review(doc: KageDoc, override?: string): ValidateResult & { advice: Advice[] } {
+  // A design system is checked as a design (validateDocument's dispatch). validate() stays pinned to the oracle,
+  // whose fixtures are all block documents, so the goldens are unaffected.
+  if (isDesignSystemDoc(doc)) return { ...validateDesignSystemDoc(doc), advice: [] };
   const result = validate(doc, override);
   return { ...result, advice: [...advise(doc, result), ...lint(doc, override)] };
 }

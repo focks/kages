@@ -1,61 +1,52 @@
 "use client";
 
-// The browsable view of a workspace design system. Every read is an operation (get_design, get_design_card), like
-// any other client (see dashboard-over-adapters); the pure parts are in design-page-model.ts. Kages shown here
-// (the brand book and the component specimens) render in the sandboxed frame with the design's snapshot, so they
-// look exactly as a Kage in this design will.
-import { useCallback, useEffect, useMemo, useState } from "react";
+// A design system's own page, at its Kage's one link (/k/<uuid>): overview, brand book, colours, type, scales,
+// components and source, like a Design System Artifact in Claude Artifacts. It renders from the design-system
+// Kage's document alone (the engine validates and resolves it here), so it shows exactly what the store
+// validated, to anyone the link lets in. There is no editor: agents create and update design systems
+// (import_design, patch_kage); the only control is "Make default", for workspace admins. The pure parts are in
+// design-page-model.ts. Kages shown here (the brand book and the component specimens) render in the sandboxed
+// frame with the design's snapshot, so they look exactly as a Kage in this design will.
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft, Star } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { op, relTime } from "@/components/dashboard/kage-ui";
+import { op } from "@/components/dashboard/kage-ui";
 import { KageRenderer } from "@/runtime/KageRenderer";
-import { FONTS, googleFontsUrl, type DesignDef, type DesignSnapshot } from "@/engine/design";
+import { FONTS, googleFontsUrl, resolveDesign, validateDesign, type DesignDef, type DesignSnapshot } from "@/engine/design";
+import { defOfDoc } from "@/engine/design-system/kage";
+import { contrastReport } from "@/engine/design-system/report";
 import { leadFamily } from "@/engine/design-system/system";
 import { allTokens } from "@/engine/design-system/tokens";
-import { DesignEditor } from "./design-editor";
+import type { KageDoc } from "@/engine/types";
 import { brandBookDoc, colourRows, componentsDoc, coverOf, scaleRows, typeRows } from "./design-page-model";
 
-interface Loaded { def: DesignDef; snapshot: DesignSnapshot; revision: number; isDefault: boolean; updatedAt: string; updatedBy: string }
-interface PairRow { theme: string; text: string; on: string; ratio: number; min: number; ok: boolean; source: string; role: string }
+interface Loaded { def: DesignDef; snapshot: DesignSnapshot }
+type PairRow = ReturnType<typeof contrastReport>[number];
 
 const TABS = [["overview", "Overview"], ["book", "Brand book"], ["colours", "Colours"], ["type", "Type"], ["scales", "Spacing and radius"], ["components", "Components"], ["source", "Source and history"]] as const;
 const overline = "font-mono text-[11px] leading-[14px] font-medium uppercase tracking-[0.06em] text-muted-foreground";
 
-export function DesignPage({ id }: { id: string }) {
-  const [d, setD] = useState<Loaded | null>(null);
-  const [pairs, setPairs] = useState<PairRow[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [editing, setEditing] = useState(false);
+/** The design a design-system document describes, validated as the store validated it; null if it fails. */
+export function loadDesign(doc: KageDoc): Loaded | null {
+  const checked = validateDesign(defOfDoc(doc));
+  return checked.ok ? { def: checked.design, snapshot: resolveDesign(checked.design) } : null;
+}
+
+export function DesignPage({ doc, uuid }: { doc: KageDoc; uuid: string }) {
+  const d = useMemo(() => loadDesign(doc), [doc]);
+  const pairs = useMemo(() => (d ? contrastReport(d.def) : []), [d]);
   // The open tab lives in the URL (?tab=colours), so a tab is a link and Back returns to the previous one.
   const router = useRouter(), search = useSearchParams();
   const tab = TABS.some(([v]) => v === search.get("tab")) ? search.get("tab")! : "overview";
   const setTab = (v: string) => router.push(v === "overview" ? `?` : `?tab=${v}`, { scroll: false });
-  const load = useCallback(async () => {
-    try {
-      const [g, card] = await Promise.all([
-        op<{ definition: DesignDef; snapshot: DesignSnapshot; revision: number; default: boolean; updatedAt: string; updatedBy: string }>("get_design", { id }),
-        op<{ contrast: { rows: PairRow[] } }>("get_design_card", { id }),
-      ]);
-      setD({ def: g.definition, snapshot: g.snapshot, revision: g.revision, isDefault: g.default, updatedAt: g.updatedAt, updatedBy: g.updatedBy });
-      setPairs(card.contrast.rows);
-    } catch (e) { setError((e as Error).message); }
-  }, [id]);
-  useEffect(() => { void load(); }, [load]);
 
-  if (error) return (
-    <main className="mx-auto w-full max-w-5xl space-y-4 p-6">
-      <BackLink />
-      <Card className="p-5 text-sm">This design could not be opened: {error}. It may have been deleted, or you may not be a member of this workspace.</Card>
-    </main>
-  );
-  if (!d) return <main className="mx-auto w-full max-w-5xl space-y-4 p-6"><BackLink /><Skeleton className="h-10 w-64" /><Skeleton className="h-64" /></main>;
-
+  if (!d) return <main className="mx-auto w-full max-w-5xl p-6"><Card className="p-5 text-sm">This design system does not validate, so it cannot be shown.</Card></main>;
   const failing = pairs.filter((p) => !p.ok);
   return (
     <main className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-6">
@@ -64,12 +55,11 @@ export function DesignPage({ id }: { id: string }) {
         <div className="min-w-0 space-y-1">
           <h1 className="font-display text-[22px] leading-7 font-[650] tracking-[-0.01em]">{d.def.name}</h1>
           <p className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
-            <span>{d.def.id}</span><span>· base {d.def.base}</span><span>· v{d.revision}</span>
-            {d.isDefault && <Badge variant="secondary">Default</Badge>}
+            <Badge variant="secondary">Design system</Badge><span>{doc.id}</span><span>· base {d.def.base}</span>
           </p>
           {d.def.description && <p className="text-sm text-muted-foreground">{d.def.description}</p>}
         </div>
-        <Button size="sm" variant="outline" onClick={() => setEditing(true)}><Pencil /> Edit</Button>
+        <DefaultAction id={doc.id} uuid={uuid} />
       </header>
 
       <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
@@ -84,15 +74,41 @@ export function DesignPage({ id }: { id: string }) {
         <TabsContent value="type" className="mt-4"><TypeTab def={d.def} /></TabsContent>
         <TabsContent value="scales" className="mt-4"><Scales def={d.def} /></TabsContent>
         <TabsContent value="components" className="mt-4"><Components d={d} /></TabsContent>
-        <TabsContent value="source" className="mt-4"><Source d={d} /></TabsContent>
+        <TabsContent value="source" className="mt-4"><Source d={d} name={doc.id} /></TabsContent>
       </Tabs>
-      <DesignEditor open={editing} onOpenChange={setEditing} target={{ id: d.def.id }} onSaved={() => void load()} />
     </main>
   );
 }
 
+/** "Make default": the one control the app has for design systems, shown only to a workspace admin
+ *  (get_setup canSetDefaultDesign) whose workspace holds this design system. Others see the default badge only.
+ *  The store still decides (admins only); a refusal comes back as a toast. */
+function DefaultAction({ id, uuid }: { id: string; uuid: string }) {
+  const [state, setState] = useState<{ mine: boolean; isDefault: boolean; admin: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let live = true;
+    op<{ ready: boolean; canSetDefaultDesign?: boolean; designSystems?: Array<{ uuid: string | null; default: boolean }> }>("get_setup")
+      .then((s) => { const own = s.ready ? s.designSystems?.find((x) => x.uuid === uuid) : undefined; if (live) setState({ mine: !!own, isDefault: !!own?.default, admin: !!s.canSetDefaultDesign }); })
+      .catch(() => live && setState(null));
+    return () => { live = false; };
+  }, [uuid]);
+  if (!state?.mine) return null;
+  if (state.isDefault) return <Badge variant="secondary"><Star /> Workspace default</Badge>;
+  if (!state.admin) return null;
+  async function makeDefault() {
+    setBusy(true);
+    try {
+      const r = await op<{ published?: boolean }>("set_default_design", { id });
+      setState({ mine: true, isDefault: true, admin: true });
+      toast.success(r.published ? "Now the workspace default, and shared with the workspace" : "Now the workspace default");
+    } catch (e) { toast.error(String((e as Error).message)); } finally { setBusy(false); }
+  }
+  return <Button size="sm" variant="outline" disabled={busy} onClick={() => void makeDefault()}><Star /> Make default</Button>;
+}
+
 function BackLink() {
-  return <Link href="/settings#designs" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> Designs</Link>;
+  return <Link href="/kages?kind=design-system" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> Design systems</Link>;
 }
 
 function Overview({ d, failing }: { d: Loaded; failing: number }) {
@@ -234,7 +250,7 @@ function Components({ d }: { d: Loaded }) {
   );
 }
 
-function Source({ d }: { d: Loaded }) {
+function Source({ d, name }: { d: Loaded; name: string }) {
   const meta = d.def.tokens?.meta as Record<string, unknown> | undefined;
   const row = (k: string, v: React.ReactNode) => <div className="grid grid-cols-[8rem_minmax(0,1fr)] gap-3 p-3 text-sm"><dt className={overline}>{k}</dt><dd className="min-w-0 break-words">{v}</dd></div>;
   return (
@@ -242,13 +258,12 @@ function Source({ d }: { d: Loaded }) {
       <Card className="gap-0 divide-y p-0"><dl className="divide-y">
         {row("Source", meta?.source ? <span className="font-mono text-[12.5px]">{String(meta.source)}{meta.repo ? ` · ${String(meta.repo)}` : ""}{meta.ref ? ` · ${String(meta.ref)}` : ""}</span> : <span className="text-muted-foreground">Not recorded. A design imported from a code repo or design tool says where it came from.</span>)}
         {meta?.synced ? row("Synced", <span className="font-mono text-[12.5px]">{String(meta.synced)}</span>) : null}
-        {row("Revision", <span className="font-mono text-[12.5px]">v{d.revision} · {relTime(d.updatedAt)} by {d.updatedBy}</span>)}
         {d.def.lastChange && row("Last change", <span className="font-mono text-[12.5px]">{d.def.lastChange.via} by {d.def.lastChange.by}{d.def.lastChange.note ? ` · ${d.def.lastChange.note}` : ""}</span>)}
         {row("Roles", Object.keys(d.def.roles ?? {}).length ? <span className="font-mono text-xs">{Object.entries(d.def.roles!).map(([k, v]) => `${k} → ${v}`).join(", ")}</span> : <span className="text-muted-foreground">None: the design overrides roles by colour.</span>)}
       </dl></Card>
       <Card className="gap-2 p-4 text-sm">
-        <p>Export it in the Claude Artifacts format (README.md and tokens.json), or import a new version:</p>
-        <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">{`kages designs export ${d.def.id} -o ./${d.def.id}\nkages designs import ./${d.def.id} --id ${d.def.id}`}</pre>
+        <p>Versions, sharing and comments are this Kage&apos;s own. Export it in the Claude Artifacts format (README.md and tokens.json), or have an agent import a new version:</p>
+        <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">{`kages designs export ${name} -o ./${name}\nkages designs import ./${name} --id ${d.def.id}`}</pre>
       </Card>
     </div>
   );

@@ -136,7 +136,7 @@ function HomeInner() {
   // Search and project belong to their own controls; only filters an old link carried show as chips.
   const chips = activeChips(query).filter((c) => c.key !== "q" && c.key !== "repo");
   // A project named in the URL stays selectable even before list_projects answers.
-  const options = filterOptions(query.repo ? [...projects, query.repo] : projects);
+  const options = filterOptions(query.repo ? [...projects, query.repo] : projects, query.kind === "design-system" || all.some((c) => c.docKind === "design-system"));
   const value = filterValue(query);
   const current = all.find((c) => c.name === openName) ?? null;
   const empty = cards !== null && cards.length === 0;

@@ -4,6 +4,8 @@
 // equivalence tests compare the two paths.
 
 import type { VersionRecord } from "./types.ts";
+import { coverOf, defOfDoc, isDesignSystemDoc, type DesignCover } from "../engine/design-system/kage.ts";
+import { validateDesign } from "../engine/design.ts";
 
 /** Block types that only arrange or carry prose. They are in nearly every Kage, so
  *  listing them tells a browsing user nothing about what this one is for. */
@@ -39,13 +41,27 @@ export function describeCard(doc: { description?: string; root?: string; blocks:
 /** The document-derived part of a card. */
 export interface KageCard {
   title: string; docKind: string; slideCount: number; blocks: number; description: string; kinds: string[]; mode: string | null;
+  /** A design system's cover (its colours and fonts, no README). */
+  cover?: DesignCover;
+  /** The design system a Kage is dressed in, as its version pinned it. */
+  design?: { id: string; name: string };
+}
+
+/** A design-system Kage's card extras: its cover and its own description. */
+function designCardOf(doc: VersionRecord["doc"]): Partial<KageCard> {
+  const checked = validateDesign(defOfDoc(doc));
+  if (!checked.ok) return {};
+  return { cover: coverOf(checked.design), description: (checked.design.description ?? "").slice(0, 160) };
 }
 
 export function kageCard(doc: VersionRecord["doc"]): KageCard {
+  const pinned = doc.resolved?.design;
   return {
     title: doc.title, docKind: doc.kind ?? "page",
     slideCount: doc.kind === "slides" ? doc.blocks[doc.root]?.slots?.children?.length ?? 0 : 0,
     blocks: Object.keys(doc.blocks).length, description: describeCard(doc), kinds: kindsOf(doc), mode: doc.brief?.mode ?? null,
+    ...(pinned && typeof pinned.id === "string" ? { design: { id: pinned.id, name: String(pinned.name ?? pinned.id).slice(0, 60) } } : {}),
+    ...(isDesignSystemDoc(doc) ? designCardOf(doc) : {}),
   };
 }
 

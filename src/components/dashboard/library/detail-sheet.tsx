@@ -9,7 +9,7 @@
 // Delete. Every action is an operation over REST, same as any other client.
 
 import { useEffect, useState } from "react";
-import { Archive, ArchiveRestore, Copy, Download, Expand, Folder, History, Share2, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Copy, Download, Expand, Folder, History, Palette, Share2, Trash2 } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AccessBadge, KageFrame, SystemChip, ValidationStatus, op, relTime, type KageCard } from "@/components/dashboard/kage-ui";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { DesignSelect, useDesigns } from "@/components/dashboard/designs/design-select";
+import { DesignCover } from "./design-cover";
 import { CommentStage } from "@/components/dashboard/comments/comment-stage";
 import { DiscussionPanel } from "@/components/dashboard/comments/discussion-panel";
 import { discussionStats } from "@/components/dashboard/comments/comment-model";
@@ -50,22 +50,15 @@ interface Props {
   onDeleted: () => Promise<void>;
 }
 
-/** Change the Kage's design later. It saves a new version, which pins the design as it is right now. */
-function DesignPicker({ name, current, pinned, ready, onChanged }: { name: string; current: string; pinned?: string; ready: boolean; onChanged: () => Promise<void> }) {
-  const designs = useDesigns(ready);
-  const [busy, setBusy] = useState(false);
-  if (!designs || (designs.designs.length === 0 && !current)) return null;
-  async function apply(id: string) {
-    setBusy(true);
-    try { await op("set_kage_design", { name, design: id }); toast.success(id ? "Design applied in a new version" : "Design removed in a new version"); await onChanged(); }
-    catch (e) { toast.error(String((e as Error).message)); } finally { setBusy(false); }
-  }
+/** Which design system the Kage is built on, linked to its page when the caller can open it. Read-only: the app
+ *  views and shares Kages; an agent changes a Kage's design (set_kage_design), which pins it in a new version. */
+function DesignLink({ design }: { design?: { id: string; name: string } }) {
+  if (!design) return null;
+  // The stable design id, resolved by /designs/<id> to the system's /k page (or the list, if it cannot be opened).
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <label htmlFor={`design-${name}`} className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Design</label>
-      <div className="w-64"><DesignSelect id={`design-${name}`} value={current} designs={designs.designs} disabled={busy} onChange={(id) => void apply(id)} /></div>
-      {current && !designs.designs.some((d) => d.id === current) && <span className="text-xs text-muted-foreground">“{pinned ?? current}” was deleted; this version keeps its look.</span>}
-      {current && designs.designs.some((d) => d.id === current) && <Button size="xs" variant="ghost" disabled={busy} onClick={() => void apply(current)}>Update to latest</Button>}
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Design system</span>
+      <a href={`/designs/${encodeURIComponent(design.id)}`} className="inline-flex items-center gap-1.5 underline-offset-2 hover:underline"><Palette className="size-3.5 text-muted-foreground" />{design.name}</a>
     </div>
   );
 }
@@ -133,6 +126,7 @@ function ItemActions({ name, state, onChanged, onDeleted }: { name: string; stat
 const overline = "font-mono text-[11px] leading-[14px] font-medium uppercase tracking-[0.06em] text-muted-foreground";
 
 export function DetailSheet({ card, doc, versions, describe, comments, workspace, projects, onClose, onFullscreen, onShare, onDuplicate, onExport, onChanged, onDeleted }: Props) {
+  const isDesign = card?.docKind === "design-system";
   // Tabs are controlled so the Discussion tab can send you to the page: clicking
   // a comment's @block chip switches to Preview and flashes that block.
   const [tab, setTab] = useState("preview");
@@ -156,13 +150,13 @@ export function DetailSheet({ card, doc, versions, describe, comments, workspace
               <p className="font-mono text-xs text-muted-foreground">{card.ref}</p>
               <div className="mt-1 flex flex-wrap gap-2">
                 <Button size="sm" onClick={onShare}><Share2 /> Share</Button>
-                <Button size="sm" variant="outline" disabled={!doc} onClick={onFullscreen}><Expand /> Fullscreen</Button>
+                <Button size="sm" variant="outline" disabled={!doc} onClick={onFullscreen}><Expand /> {isDesign ? "Open" : "Fullscreen"}</Button>
                 <Button size="sm" variant="outline" onClick={() => onDuplicate(card.name)}><Copy /> Duplicate</Button>
                 <Button size="sm" variant="outline" onClick={() => onExport(card.name)}><Download /> Export</Button>
                 <ItemActions name={card.name} state={card.state} onChanged={onChanged} onDeleted={onDeleted} />
               </div>
-              <DesignPicker name={card.name} current={doc?.design ?? ""} pinned={doc?.resolved?.design?.name} ready={!!doc} onChanged={onChanged} />
-              {doc && <PolishPanel name={card.name} doc={doc} onChanged={onChanged} />}
+              <DesignLink design={card.design} />
+              {doc && !isDesign && <PolishPanel name={card.name} doc={doc} onChanged={onChanged} />}
               <ProjectPicker name={card.name} repo={card.repo} projects={card.projects?.length ? card.projects : [card.repo]} all={projects} onChanged={onChanged} />
             </SheetHeader>
 
@@ -174,7 +168,13 @@ export function DetailSheet({ card, doc, versions, describe, comments, workspace
               </TabsList>
 
               <TabsContent value="preview" className="mt-4">
-                {!doc ? <Skeleton className="h-64 w-full rounded-xl" /> : (
+                {/* A design system has no blocks: its preview is its cover, and its page is its /k link. */}
+                {isDesign ? (
+                  <div className="space-y-3">
+                    {card.cover && <DesignCover title={card.title} cover={card.cover} />}
+                    <Button size="sm" variant="outline" render={<a href={`/k/${card.uuid}`} />} nativeButton={false}>Open the design system</Button>
+                  </div>
+                ) : !doc ? <Skeleton className="h-64 w-full rounded-xl" /> : (
                   <KageFrame system={card.system} kageRef={card.ref} digest={versions.at(-1)?.digest}>
                     <CommentStage doc={doc} api={comments} flash={flash} className="max-h-[68svh]" />
                   </KageFrame>

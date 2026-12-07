@@ -45,8 +45,9 @@ test("only single-Kage reads are scoped, and only versioned or history reads loa
   assert.deepEqual(readScope("get_kage", { uuid: "u", version: 2 }), { name: null, uuid: "u", history: false, version: 2 });
   assert.deepEqual(readScope("list_versions", { name: "a" }), { name: "a", uuid: null, history: true, version: null });
   assert.deepEqual(readScope("list_comments", { kage: "a" }), { name: "a", uuid: null, history: false, version: null });
-  assert.deepEqual(readScope("list_designs", {}), { name: null, uuid: null, history: false, version: null });
-  for (const op of ["list_kages", "search_kages", "list_projects", "comment"]) assert.equal(readScope(op, {}), null, op);
+  // Design systems are Kages: a design read loads the Kage named by the design id; listing them reads the heads.
+  assert.deepEqual(readScope("get_design", { id: "aalo" }), { name: "aalo", uuid: null, history: false, version: null });
+  for (const op of ["list_designs", "list_kages", "search_kages", "list_projects", "comment"]) assert.equal(readScope(op, {}), null, op);
   assert.equal(readScope("get_kage", { name: 5 }), null, "a non-string name takes the wider load");
 });
 
@@ -80,7 +81,7 @@ test("scoped reads answer exactly what the full load answers, for the owner and 
     ["get_kage", { name: "a" }], ["get_kage", { uuid }], ["get_kage", { name: "a", version: 1 }], ["get_kage", { name: "a", version: 9 }], ["get_kage", { uuid, version: 2 }],
     ["get_kage", { name: "missing" }], ["get_kage", { uuid: "no-such-uuid" }], ["describe_kage", { name: "a" }], ["preview_kage", { name: "b" }],
     ["list_versions", { name: "a" }], ["list_versions", { name: "c" }], ["list_comments", { kage: "a" }], ["list_comments", { kage: "b" }],
-    ["list_designs", {}],
+    ["list_designs", {}], ["get_design", { id: "missing" }],
   ];
   for (const author of [owner, stranger]) for (const [op, params] of cases) {
     const scoped = dispatch({ store: await getReadStore(ws, op, params), author }, op, params);

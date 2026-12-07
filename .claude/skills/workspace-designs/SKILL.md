@@ -1,15 +1,43 @@
 ---
 name: workspace-designs
-description: "Workspace design definitions: named colour/type/radius overrides on a base system, chosen per Kage and pinned per version. Covers src/engine/design.ts, the store records, the set_design/set_kage_design operations, the renderer and the editor. Read before changing tokens, fonts, theming or how a Kage is dressed."
+description: "Workspace design systems: Kages of kind design-system (brand book, tokens, roles on a base system), chosen per Kage at creation and pinned per version. Covers src/engine/design.ts and design-system/, the render index records, the design ops and migrate_designs, the renderer and the /k design page. Read before changing tokens, fonts, theming or how a Kage is dressed."
 ---
 
 # Workspace designs
 
 A design is a **skin on a base system** (core, ledger or atelier), not a new system: a new system needs a
 contract for every block, a skin needs only the ~20 `--kg-*` variables components already read. Pure code is
-`src/engine/design.ts`; storage is `src/store/designs.ts` + the `Store` methods; the ops are `list_designs`,
-`get_design`, `set_design`, `delete_design`, `set_kage_design`; UI is `src/components/dashboard/designs` and
-`/designs`; CLI is `kages designs`.
+`src/engine/design.ts`; UI is the design system's own `/k/<uuid>` page (`src/components/dashboard/designs/
+design-page.tsx`); CLI is `kages designs`.
+
+## A design system is a Kage
+
+As a Design System is an Artifact in Claude Artifacts, a design system is a Kage of kind `design-system`
+(`src/engine/design-system/kage.ts`): `doc.designSystem` is the DesignDef minus `id`/`name`, which are the
+Kage's `id` and `title`; it has no blocks and is validated by `validateDesign` (checkDesignSystemDoc), not the
+block validator. So versions, provenance, visibility (private by default), comments, archive, search, projects
+and links are the Kage's own, and it is listed on /kages with a generated cover (card.cover) and a
+"Design system" label (`list_kages {kind}`, `?kind=design-system`).
+
+- **Records are the render index.** `kage_designs` holds one record per design id: the lite definition, the
+  Kage's name (`kage`), the Kage version as `revision`, and the `default` flag. Every version of the Kage rewrites
+  it (`Store.indexDesign`, from writeVersion); deleting the Kage drops it. Every load reads the records, so a
+  write about one Kage resolves the design it references (and the default) without loading the design Kage.
+- **Use vs see.** Any member may *use* a design id (pin its render values); *seeing* it (list, page, README,
+  card, `designSystems`) follows the Kage's read gate, and an unreadable one reads as `not_found`.
+- **Choosing at creation.** `create_kage`/`generate_kage`/`outline_to_kage` take `design` (id or Kage name;
+  `""` = none); none = the workspace default. `get_setup`/`get_context` list `designSystems` (id, name, kage,
+  uuid, default, cover). `set_default_design` (admin) is the app's only design control; it publishes a private
+  design Kage to the workspace, since the default dresses every member's new Kages.
+- **Writes.** `import_design`/`set_design` (admin) write the next version of the Kage (create on first);
+  `create_kage`/`patch_kage` on a design-system doc work too (write grant). The list/get/set/delete wrappers stay
+  for old clients and are deprecated in their summaries.
+- **Before migration.** A record with no `kage` is a #61 workspace design: it keeps its def and book
+  (kage_design_books, or inline before 20261209) and reads as before. `migrate_designs` (admin, idempotent)
+  turns each into a one-version Kage written as its last author (change kind `migration`), private, the default
+  published to the workspace; the id is kept, so references keep resolving. If the id is an ordinary Kage's
+  name the Kage is `<id>-design`. Persistence loads the legacy books for that op only (store-instance).
+- **No authoring UI.** The app views, finds, shares and discusses; it has no editor, picker or form for designs.
 
 ## The rules that keep it safe
 
@@ -34,8 +62,9 @@ contract for every block, a skin needs only the ~20 `--kg-*` variables component
 ## Wiring a Kage to a design
 
 `doc.design` is the id; `set_kage_design` patches `/design` (and `/system` to the design's base unless `keepSystem`).
-The renderer reads `props.design ?? doc.resolved.design`. The editor passes a draft `design` (and `dark`) to
-`KageRenderer`; the frame restyles in place on a `design` message (same React key, so state survives), it does not reload.
+The renderer reads `props.design ?? doc.resolved.design`; the frame restyles in place on a `design` message (same
+React key, so state survives), it does not reload. The card (`card.design`) and the /k header name the design
+system a Kage uses and link to it (`/designs/<id>` resolves to its `/k/<uuid>`).
 
 ## Design systems (brand book + tokens)
 
@@ -53,16 +82,13 @@ DTCG conversion), `report.ts` (card, contrast incl. pairs named in usage notes).
   CSS reads unprefixed `--space-3`, `--paper`, `--font-mono`, and a brand token of that name must not restyle
   them. Only roles reach `--kg-*`. Export (`tokens.css` layout) keeps the exact names.
 - **Book apart from record.** Every load reads every `kage_designs` record, so the record holds render data
-  only (`liteDef`: tokens without usage/samples). The book (README, sections, full tokens) is in
-  `kage_design_books`, fetched only by `get_design`, `get_design_card`, `export_design` and `get_context`
-  (`store-instance.designBookIds`). A set always writes its book; a delete cascades. Before migration
-  20261209 the book rides inline as `record.book` (kages_save2), and the migration moves it out.
+  only (`liteDef`: tokens without usage/samples). The book (README, sections, full tokens) is in the design
+  Kage's document, loaded by the design reads (readScope names the Kage). `kage_design_books` only serves
+  designs not yet migrated (`store-instance.designBookIds`); before 20261209 those ride inline as `record.book`.
 - **The snapshot pins values, not the book.** `resolved.design.system` = lite tokens + roles; `readSnapshot`
   re-validates it and drops a tampered system whole.
 - **Fonts.** Google Fonts only in phase 1: a family led by any other font validates with a
   `font-not-served` warning and renders in the next font of its stack.
-- **The editor** carries `system` through untouched and diffs colours against `inheritedPalette` (base +
-  roles), so saving never freezes role colours into overrides.
 
 ## Extending
 

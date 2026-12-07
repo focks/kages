@@ -34,10 +34,10 @@ test("the landing page's old internal address 308s to /", () => {
   assert.equal(follow("/landing"), "/");
 });
 
-test("/designs 308s to the Designs section of Settings", () => {
+test("/designs 308s to the list filtered to design systems (they are Kages now)", () => {
   const r = target("/designs");
   assert.ok(r);
-  assert.equal(r.destination, "/settings#designs");
+  assert.equal(r.destination, "/kages?kind=design-system");
   assert.equal(r.permanent, true);
 });
 

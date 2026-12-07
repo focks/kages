@@ -154,7 +154,7 @@ export interface WorkspaceBrief {
 
 export interface KageDoc {
   /** Absent means page; stored page documents are never stamped during a write. */
-  kind?: "page" | "slides";
+  kind?: "page" | "slides" | "design-system";
   kages: string;
   id: string;
   title: string;
@@ -171,6 +171,8 @@ export interface KageDoc {
   resolved?: { system: string; blocks: Record<string, string>; assets?: { base: string; integrity: Record<string, string>; runtime?: { path: string; integrity: string } }; design?: import("./design.ts").DesignSnapshot };
   brief?: KageBrief;
   meta?: Json;
+  /** Only on kind "design-system": the design definition minus id and name (src/engine/design-system/kage.ts). */
+  designSystem?: Omit<import("./design.ts").DesignDef, "id" | "name">;
 }
 
 export interface Finding {

@@ -6,6 +6,7 @@ import type { CSSProperties } from "react";
 import type { KageDoc } from "../../../engine/types.ts";
 import type { DesignBase, DesignDef, DesignSnapshot } from "../../../engine/design.ts";
 import { asSystem } from "../../../engine/design-system/interop.ts";
+import { coverBlocks } from "../../../engine/design-system/kage.ts";
 import { cssLength, fontStack, resolveColors, themeModes } from "../../../engine/design-system/tokens.ts";
 import { ratio, over, rgbHex, type RGB } from "../../../engine/design-system/color.ts";
 import type { DesignSection } from "../../../engine/design-system/system.ts";
@@ -50,17 +51,10 @@ export function componentsDoc(base: DesignBase): KageDoc {
 }
 
 export interface Cover { name: string; blocks: Array<{ label: string; color: string }> }
-const COVER_ROLES = ["paper", "surface", "ink", "accent", "accent-soft", "wire", "success", "danger"] as const;
-/** Flat colour blocks and the name: the role colours as they render in light, then the brand's own `brand-*`
- *  tokens (its logo colours, by the Artifacts convention). Tokens only: no gradient, no invented colour. */
+/** Flat colour blocks and the name: the brand's own `brand-*` tokens, then the role colours as they render in
+ *  light (engine/design-system/kage.ts coverBlocks, which the list card's cover also uses). Tokens only. */
 export function coverOf(def: DesignDef, snap: DesignSnapshot): Cover {
-  const { tokens } = asSystem(def);
-  const light = resolveColors(tokens)[themeModes(tokens).light] ?? {};
-  const brand = tokens.color.tokens.filter((t) => /^brand[-_.]/i.test(t.name) && light[t.name]).slice(0, 4)
-    .map((t) => ({ label: t.name, color: rgbHex(over(light[t.name], [255, 255, 255])) }));
-  const roles = COVER_ROLES.map((r) => ({ label: def.roles?.[r] ?? r, color: snap.light[r] }));
-  const seen = new Set<string>();
-  return { name: def.name, blocks: [...brand, ...roles].filter((b) => (seen.has(b.color) ? false : (seen.add(b.color), true))).slice(0, 12) };
+  return { name: def.name, blocks: coverBlocks(def, snap) };
 }
 
 export interface ColourTheme { theme: string; name: string; paper: string; tokens: Array<{ name: string; css: string; hex: string; usage?: string; onPaper: number }> }

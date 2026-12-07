@@ -202,15 +202,16 @@ export const OPERATIONS: OpSpec[] = [
     return ok(c.store.versions(p.name).filter((v) => c.store.authorizeRead(p.name, c.author, v.v).ok).map(({ doc, ...meta }) => meta));
   } },
 
-  { name: "list_kages", summary: "Head version of every Kage, as cards for a dashboard", params: [], run: (c) =>
+  { name: "list_kages", summary: "Head version of every Kage, as cards for a dashboard. `kind` (page, slides or design-system) keeps one kind; a design system's card carries its cover colours, and a Kage's card names the design system it is dressed in", params: ["kind?"], run: (c, p) =>
     // cardOf: a persistent list store holds stored cards, not documents (src/store/card.ts).
-    ok(c.store.list().filter((v) => c.store.canAccess(v, c.author)).map((v) => { const card = cardOf(v); return {
+    ok(c.store.list().filter((v) => c.store.canAccess(v, c.author) && (!p.kind || cardOf(v).docKind === p.kind)).map((v) => { const card = cardOf(v); return {
       name: v.name, ref: v.ref, uuid: v.uuid, repo: c.store.repoOf(v.ref), title: card.title, system: v.resolved.system,
       docKind: card.docKind, slideCount: card.slideCount, blocks: card.blocks, version: v.v, state: v.state,
       visibility: v.visibility, lastAuthor: v.author.principal, createdAt: v.createdAt,
       validation: v.validation, description: card.description, kinds: card.kinds, mode: card.mode,
       // The full project set (home repo ∪ membership), so a card shows every project the Kage is organized into.
       projects: c.store.projectsOf(v.name), gallery: c.store.isInGallery(v.uuid),
+      ...(card.cover ? { cover: card.cover } : {}), ...(card.design ? { design: card.design } : {}),
     }; })) },
 
   { name: "list_repos", summary: "Projects in the workspace: each repo with a Kage count", params: [], run: (c) => {
@@ -256,10 +257,10 @@ export const OPERATIONS: OpSpec[] = [
   } },
 
   // --- write (three tiers) ---
-  { name: "create_kage", summary: "Create a Kage from a full document (tier A). First verify get_setup and load the skill via get_context or get_authoring_guide. Optional `brief` {mode: read|operate|persuade|experience, audience?, job?, primaryAction?, evidence?} (or just `mode`) declares what the visitor is trying to do", params: ["doc", "repo?", "brief?", "mode?", "advice?", "minSeverity?"], write: true, run: (c, p) => {
+  { name: "create_kage", summary: "Create a Kage from a full document (tier A). First verify get_setup and load the skill via get_context or get_authoring_guide. Optional `brief` {mode: read|operate|persuade|experience, audience?, job?, primaryAction?, evidence?} (or just `mode`) declares what the visitor is trying to do. `design` builds it on one of the workspace's design systems (get_setup lists them; none = the workspace default, \"\" = none). A doc of kind \"design-system\" with a `designSystem` definition creates a design system", params: ["doc", "repo?", "brief?", "mode?", "design?", "advice?", "minSeverity?"], write: true, run: (c, p) => {
     const b = briefParam(p);
     if (b.error) return b.error;
-    const doc = b.brief ? { ...(p.doc as KageDoc), brief: b.brief } : (p.doc as KageDoc);
+    const doc = withDesign(b.brief ? { ...(p.doc as KageDoc), brief: b.brief } : (p.doc as KageDoc), p.design);
     const blocked = blockNewDeprecated(c, undefined, doc);
     if (blocked) return blocked;
     return withAdvice(c, p, undefined, toResult(c.store.create(p.repo ?? c.repo ?? "kages", doc, c.author), doc), "create_kage");
@@ -343,7 +344,7 @@ export const OPERATIONS: OpSpec[] = [
     }), "patch_kage");
   } },
 
-  { name: "generate_kage", summary: "Create from a generation envelope (tier B) or raw text (tier C). First call get_setup and get_context for destination and authoring guidance", params: ["system", "envelope?", "text?", "repo?", "brief?", "mode?", "advice?", "minSeverity?"], write: true, run: (c, p) => {
+  { name: "generate_kage", summary: "Create from a generation envelope (tier B) or raw text (tier C). First call get_setup and get_context for destination and authoring guidance. `design` builds it on a workspace design system (none = the default)", params: ["system", "envelope?", "text?", "repo?", "brief?", "mode?", "design?", "advice?", "minSeverity?"], write: true, run: (c, p) => {
     const b = briefParam(p);
     if (b.error) return b.error;
     if (!systems[p.system]) return fail("not_found", `no system '${p.system}'`);
@@ -355,7 +356,7 @@ export const OPERATIONS: OpSpec[] = [
     // The generation envelope cannot carry `brief`, so it is attached after the
     // conversion; otherwise a declared mode would be silently dropped.
     const generated = fromGenerated(envelope, p.system);
-    const doc = b.brief ? { ...generated, brief: b.brief } : generated;
+    const doc = withDesign(b.brief ? { ...generated, brief: b.brief } : generated, p.design);
     return withAdvice(c, p, undefined, toResult(c.store.create(p.repo ?? c.repo ?? "kages", doc, c.author)), "generate_kage");
   } },
 
@@ -385,7 +386,7 @@ export const OPERATIONS: OpSpec[] = [
       systemId = systemId ?? r.record.resolved.system.split("@")[0];
       const g = inferMode(doc);
       kage = {
-        name: String(p.kage), version: r.record.v, state: r.record.state, blocks: Object.keys(doc.blocks).length,
+        name: String(p.kage), version: r.record.v, state: r.record.state, blocks: Object.keys(doc.blocks).length, kind: doc.kind ?? "page",
         brief: doc.brief, modeGuess: { mode: g.mode, confidence: g.confidence },
         validation: { errors: review_.errors.length, warnings: review_.warnings.length },
         findings: lintFindings,
@@ -406,7 +407,7 @@ export const OPERATIONS: OpSpec[] = [
     });
     // The design system the agent will build in, with its README: outside the budgeted context, like the skill.
     const design = designContext(c, kageDesign);
-    return ok({ ...ctx, setup: setupInfo(c), authoring: sys ? { system: systemId, skill: skillMd(systemId!), referenceTool: "get_authoring_guide", conversionSkills: conversionIndex(), startPath: "reference/examples.md" } : null, design, text: renderContextText(ctx) + designText(design) });
+    return ok({ ...ctx, setup: setupInfo(c), designSystems: c.store.designSystems(c.author), authoring: sys ? { system: systemId, skill: skillMd(systemId!), referenceTool: "get_authoring_guide", conversionSkills: conversionIndex(), startPath: "reference/examples.md" } : null, design, text: renderContextText(ctx) + designText(design) });
   } },
 
   { name: "get_system_card", summary: "One generated document per design system: tokens (light and dark), computed contrast for each declared pair, type, spacing, shape, components, named rules and known issues. Public design data", params: ["system"], run: (_c, p) => {
@@ -458,7 +459,7 @@ export const OPERATIONS: OpSpec[] = [
   { name: "list_lint_rules", summary: "Every lint rule: id, category, severity, tier, modes, summary and rationale", params: [], run: () =>
     ok(RULES.map(({ check: _check, ...meta }) => meta)) },
 
-  { name: "outline_to_kage", summary: "Turn markdown prose into a valid Kage: headings become sections, callouts alerts, tables, code tabs, FAQ accordions and a contents sidebar. Returns the document, notes on the choices, and validation with advice (does not store it; pass the doc to create_kage)", params: ["markdown", "title?", "id?", "system?", "toc?", "brief?", "mode?", "docKind?"], run: (_c, p) => {
+  { name: "outline_to_kage", summary: "Turn markdown prose into a valid Kage: headings become sections, callouts alerts, tables, code tabs, FAQ accordions and a contents sidebar. Returns the document, notes on the choices, and validation with advice (does not store it; pass the doc to create_kage)", params: ["markdown", "title?", "id?", "system?", "toc?", "brief?", "mode?", "docKind?", "design?"], run: (_c, p) => {
     const b = briefParam(p);
     if (b.error) return b.error;
     let built;
@@ -466,6 +467,7 @@ export const OPERATIONS: OpSpec[] = [
     catch (e) { return fail("invalid_input", (e as Error).message); }
     // Only a declared mode is recorded; guessing one would be fake certainty.
     if (b.brief) built = { ...built, doc: { ...built.doc, brief: b.brief } };
+    built = { ...built, doc: withDesign(built.doc, p.design) };
     return ok({ doc: built.doc, notes: built.notes, stats: built.stats, ...(({ ok: valid, errors, warnings, advice }) => ({ validation: { ok: valid, errors, warnings }, advice }))(review(built.doc, p.system && String(p.system).split("@")[0])) });
   } },
 
@@ -687,6 +689,13 @@ const absentOf = (c: OpContext): string[] => { const b = c.store.getBrief(c.auth
 
 /** The per-Kage brief from `brief` and/or the `mode` shorthand, validated. Returns
  *  undefined when neither was given, so an existing `doc.brief` is left alone. */
+/** The `design` param of the creating ops: a design-system id (or its Kage's name), or "" for none. Absent
+ *  leaves the document's own `design`, and with neither the store applies the workspace default. A non-string
+ *  is passed through so the store refuses it with its usual message. */
+function withDesign<T extends KageDoc>(doc: T, design: unknown): T {
+  return design === undefined || !doc || typeof doc !== "object" ? doc : { ...doc, design } as T;
+}
+
 function briefParam(p: Record<string, unknown>): { brief?: KageBrief; error?: OpResult } {
   if (p.brief === undefined && p.mode === undefined) return {};
   const base = p.brief && typeof p.brief === "object" && !Array.isArray(p.brief) ? (p.brief as Record<string, unknown>) : p.brief === undefined ? {} : null;

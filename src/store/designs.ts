@@ -12,6 +12,9 @@ export interface DesignRecord {
   default?: boolean;
   updatedAt: string;
   updatedBy: string;
+  /** The design-system Kage this record indexes. Absent on a record from before design systems were Kages
+   *  (#61): such a record keeps its def and book here until migrate_designs turns it into a Kage. */
+  kage?: string;
 }
 
 export const MAX_DESIGNS = 50;

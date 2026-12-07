@@ -7,7 +7,7 @@
 /** The subset of a `list_kages` card the library reads. Declared here (not
  *  imported from the UI module) so this file runs under `node --test`. */
 export interface LibraryCard {
-  docKind?: "page" | "slides"; slideCount?: number;
+  docKind?: "page" | "slides" | "design-system"; slideCount?: number;
   name: string; repo: string; title: string; system: string; blocks: number; version: number;
   state: string; visibility: string; lastAuthor: string; createdAt: string;
   description: string; kinds: string[];
@@ -37,12 +37,13 @@ export interface Query {
   states: string[];      // empty = default (everything except archived)
   systems: string[];     // empty = any
   modes: string[];       // empty = any (declared modes only)
+  kind: string;          // "" = any; "design-system" = design systems only
   sort: Sort;
   group: Group;
   view: View;
 }
 
-export const DEFAULT_QUERY: Query = { q: "", scope: "auto", repo: "", states: [], systems: [], modes: [], sort: "updated", group: "none", view: "grid" };
+export const DEFAULT_QUERY: Query = { q: "", scope: "auto", repo: "", states: [], systems: [], modes: [], kind: "", sort: "updated", group: "none", view: "grid" };
 
 /** The repo that holds shipped example Kages. They are real Kages, but a person
  *  browsing for their own work should not have to wade through them. */
@@ -54,6 +55,7 @@ export const SYSTEM_ORDER = ["core", "ledger", "atelier"];
 export const MODE_ORDER = ["read", "operate", "persuade", "experience"];
 export const MODE_LABEL: Record<string, string> = { read: "Read", operate: "Operate", persuade: "Persuade", experience: "Experience" };
 const SCOPES: Scope[] = ["auto", "mine", "pinned", "all"];
+const KINDS = ["", "page", "slides", "design-system"] as const;
 const SORTS: Sort[] = ["updated", "name", "blocks", "status"];
 const GROUPS: Group[] = ["none", "project", "status", "system"];
 const VIEWS: View[] = ["grid", "list"];
@@ -74,6 +76,7 @@ export function parseQuery(sp: { get(name: string): string | null }): Query {
     states: pickMany(sp.get("state"), STATE_ORDER),
     systems: pickMany(sp.get("sys"), SYSTEM_ORDER),
     modes: pickMany(sp.get("mode"), MODE_ORDER),
+    kind: pickOne(sp.get("kind"), KINDS, ""),
     sort: pickOne(sp.get("sort"), SORTS, "updated"),
     group: pickOne(sp.get("group"), GROUPS, "none"),
     view: pickOne(sp.get("view"), VIEWS, "grid"),
@@ -89,6 +92,7 @@ export function serializeQuery(q: Query): URLSearchParams {
   if (q.states.length) p.set("state", q.states.join(","));
   if (q.systems.length) p.set("sys", q.systems.join(","));
   if (q.modes.length) p.set("mode", q.modes.join(","));
+  if (q.kind) p.set("kind", q.kind);
   if (q.sort !== "updated") p.set("sort", q.sort);
   if (q.group !== "none") p.set("group", q.group);
   if (q.view !== "grid") p.set("view", q.view);
@@ -126,6 +130,7 @@ function passes(c: LibraryCard, q: Query, scope: Exclude<Scope, "auto">, pins: R
   if (skip !== "repo" && q.repo && !inProject(c, q.repo)) return false;
   if (skip !== "system" && q.systems.length && !q.systems.includes(systemId(c))) return false;
   if (skip !== "mode" && q.modes.length && !(c.mode && q.modes.includes(c.mode))) return false;
+  if (q.kind && (c.docKind ?? "page") !== q.kind) return false;
   if (skip !== "state") {
     // Archived Kages stay out of the way unless asked for (or open right now).
     if (q.states.length ? !q.states.includes(c.state) : c.state === "archived" && c.name !== keep) return false;
