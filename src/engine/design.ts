@@ -6,9 +6,11 @@
 import tokens from "../../public/ds/tokens.json" with { type: "json" };
 import pairs from "../design-system/contrast-pairs.json" with { type: "json" };
 import { contrast, hexToRgb, round2 } from "../design-system/contrast.ts";
+import { COLOR_ROLES, type ColorRole } from "./design-roles.ts";
+import { validateTokens, type Tokens, type TokenIssue } from "./design-system/tokens.ts";
+import { checkBook, checkRoles, guessRoles, leadFamily, roleColors, liteTokens, systemCss, type DesignSection, type Roles, type SnapshotSystem } from "./design-system/system.ts";
 
-export const COLOR_ROLES = ["paper", "surface", "sunken", "line", "line-control", "ink", "ink-muted", "accent", "accent-ink", "accent-soft", "wire", "wire-soft", "success", "danger", "danger-soft", "focus"] as const;
-export type ColorRole = (typeof COLOR_ROLES)[number];
+export { COLOR_ROLES, type ColorRole };
 export type Palette = Record<ColorRole, string>;
 export type DesignBase = "core" | "ledger" | "atelier";
 export const DESIGN_BASES: DesignBase[] = ["core", "ledger", "atelier"];
@@ -16,7 +18,12 @@ export type Mode = "light" | "dark";
 
 export interface DesignFonts { body?: string; display?: string; mono?: string }
 export interface DesignRadius { sm?: number; md?: number; lg?: number }
-/** What an author writes: only the roles they want to change. Everything else inherits from `base`. */
+/** Who changed a design last and how (set_design, import_design, the editor, the CLI). Set by the store. */
+export interface DesignChange { by: string; at: string; via: string; note?: string }
+/** What an author writes: only the roles they want to change. Everything else inherits from `base`.
+ *  A design SYSTEM adds a brand book (readme, sections), the brand's own tokens in the Artifacts tokens.json
+ *  grammar, and `roles` pointing Kages' slots at those tokens. `colors`/`fonts`/`radius` still win over roles,
+ *  so a hand edit in the editor is never overridden by a re-import. */
 export interface DesignDef {
   id: string;
   name: string;
@@ -25,6 +32,11 @@ export interface DesignDef {
   colors?: { light?: Partial<Palette>; dark?: Partial<Palette> };
   fonts?: DesignFonts;
   radius?: DesignRadius;
+  readme?: string;
+  sections?: DesignSection[];
+  tokens?: Tokens;
+  roles?: Roles;
+  lastChange?: DesignChange;
 }
 /** What a Kage version pins: complete, so a later edit to the design cannot restyle it. */
 export interface DesignSnapshot {
@@ -35,6 +47,8 @@ export interface DesignSnapshot {
   dark: Palette;
   fonts: DesignFonts;
   radius?: Required<DesignRadius>;
+  /** Present only for a design system: the token values and roles its CSS compiles from. Never the brand book. */
+  system?: SnapshotSystem;
 }
 
 // --- fonts ---------------------------------------------------------------------------------------------------
@@ -56,6 +70,7 @@ export const FONTS: FontSpec[] = [
   { name: "Source Sans 3", kind: "sans", w: "400;600;700" },
   { name: "Roboto", kind: "sans", w: "400;500;700" },
   { name: "Bricolage Grotesque", kind: "sans", w: "500;600;700" },
+  { name: "Lexend", kind: "sans", w: "400;500;600;700" },
   { name: "Fraunces", kind: "serif", w: "400;500;600" },
   { name: "Playfair Display", kind: "serif", w: "400;500;600;700" },
   { name: "Lora", kind: "serif", w: "400;500;600;700" },
@@ -111,12 +126,13 @@ export function normalizeHex(v: unknown): string | null {
   return rgb ? "#" + rgb.map((n) => n.toString(16).padStart(2, "0")).join("") : null;
 }
 
-export type DesignResult = { ok: true; design: DesignDef } | { ok: false; errors: string[] };
+/** `issues` lists what a design system's tokens and roles lost or should fix; the design is valid without them. */
+export type DesignResult = { ok: true; design: DesignDef; issues?: TokenIssue[] } | { ok: false; errors: string[] };
 
 export function validateDesign(input: unknown): DesignResult {
   const errors: string[] = [];
   if (!isObj(input)) return { ok: false, errors: ["a design is an object"] };
-  const known = new Set(["id", "name", "description", "base", "colors", "fonts", "radius"]);
+  const known = new Set(["id", "name", "description", "base", "colors", "fonts", "radius", "readme", "sections", "tokens", "roles", "lastChange"]);
   for (const k of Object.keys(input)) if (!known.has(k)) errors.push(`unknown field '${k}'`);
   const id = input.id, name = typeof input.name === "string" ? input.name.trim() : "";
   if (typeof id !== "string" || !ID.test(id)) errors.push("id is 1-40 characters: lowercase letters, digits and hyphens, starting with a letter or digit");
@@ -160,19 +176,55 @@ export function validateDesign(input: unknown): DesignResult {
       else radius[k] = v;
     }
   }
+  const book = checkBook(input.readme, input.sections, errors);
+  const sys = checkSystem(input, errors);
+  const change = checkChange(input.lastChange, errors);
   if (errors.length) return { ok: false, errors };
   return { ok: true, design: {
     id: id as string, name, ...(typeof input.description === "string" && input.description ? { description: input.description } : {}), base: input.base as DesignBase,
     ...(Object.keys(colors).length ? { colors } : {}), ...(Object.keys(fonts).length ? { fonts } : {}), ...(Object.keys(radius).length ? { radius } : {}),
-  } };
+    ...book, ...(sys ? { tokens: sys.tokens, roles: sys.roles } : {}), ...(change ? { lastChange: change } : {}),
+  }, ...(sys?.issues.length ? { issues: sys.issues } : {}) };
+}
+
+/** Tokens and roles. Roles default to a name-based guess when tokens arrive without them, so a stored system
+ *  always says explicitly which token each slot uses. Roles without tokens point at nothing and are an error. */
+function checkSystem(input: Record<string, unknown>, errors: string[]): { tokens: Tokens; roles: Roles; issues: TokenIssue[] } | null {
+  if (input.tokens === undefined) {
+    if (input.roles !== undefined) errors.push("roles point at tokens; add tokens first");
+    return null;
+  }
+  const t = validateTokens(input.tokens);
+  if (!t.ok) { errors.push(`tokens: ${t.error}`); return null; }
+  const r = checkRoles(input.roles === undefined ? guessRoles(t.tokens) : input.roles, t.tokens);
+  return { tokens: t.tokens, roles: r.roles, issues: [...t.issues, ...r.issues, ...fontIssues(t.tokens)] };
+}
+/** Phase 1 serves Google Fonts only (the frame's CSP allows nothing else): a family led by any other font still
+ *  validates, renders with the next font in its stack, and says so. */
+function fontIssues(t: Tokens): TokenIssue[] {
+  return Object.entries(t.type.families).flatMap(([k, stack]) => {
+    const lead = leadFamily(stack);
+    return lead && !FONT_BY_NAME.has(lead) ? [{ path: `type.families.${k}`, reason: "font-not-served", detail: `${lead} is not a Google font Kages can load yet; this family renders in the next font of its stack`, dropped: false }] : [];
+  });
+}
+function checkChange(v: unknown, errors: string[]): DesignChange | undefined {
+  if (v === undefined) return undefined;
+  const o = v as Record<string, unknown>;
+  if (!isObj(v) || typeof o.by !== "string" || typeof o.at !== "string" || typeof o.via !== "string" || o.by.length > 120 || o.at.length > 40 || o.via.length > 40 || (o.note !== undefined && (typeof o.note !== "string" || o.note.length > 200))) {
+    errors.push("lastChange is {by, at, via, note?}");
+    return undefined;
+  }
+  return { by: o.by, at: o.at, via: o.via, ...(typeof o.note === "string" && o.note ? { note: o.note } : {}) };
 }
 
 // --- resolution and contrast -----------------------------------------------------------------------------------
 export function resolveDesign(def: DesignDef): DesignSnapshot {
-  const light = { ...basePalette(def.base, "light"), ...(def.colors?.light ?? {}) };
-  const dark = { ...basePalette(def.base, "dark"), ...(def.colors?.dark ?? {}) };
+  const system: SnapshotSystem | undefined = def.tokens ? { tokens: liteTokens(def.tokens), roles: { ...(def.roles ?? {}) } } : undefined;
+  const mapped = system ? roleColors(system) : { light: {}, dark: {} };
+  const light = { ...basePalette(def.base, "light"), ...mapped.light, ...(def.colors?.light ?? {}) };
+  const dark = { ...basePalette(def.base, "dark"), ...mapped.dark, ...(def.colors?.dark ?? {}) };
   const r = def.radius && Object.keys(def.radius).length ? { ...baseRadius(def.base), ...def.radius } : undefined;
-  return { id: def.id, name: def.name, base: def.base, light, dark, fonts: { ...(def.fonts ?? {}) }, ...(r ? { radius: r } : {}) };
+  return { id: def.id, name: def.name, base: def.base, light, dark, fonts: { ...(def.fonts ?? {}) }, ...(r ? { radius: r } : {}), ...(system ? { system } : {}) };
 }
 
 export interface ContrastRow { mode: Mode; text: ColorRole; on: ColorRole; min: number; ratio: number; ok: boolean; role: string }
@@ -187,8 +239,8 @@ export function designContrast(d: DesignSnapshot): ContrastRow[] {
 }
 
 // --- CSS -------------------------------------------------------------------------------------------------------
-export function googleFontsUrl(fonts: DesignFonts): string | null {
-  const names = [...new Set(Object.values(fonts))];
+export function googleFontsUrl(fonts: DesignFonts, extra: string[] = []): string | null {
+  const names = [...new Set([...Object.values(fonts), ...extra])];
   if (!names.length) return null;
   return "https://fonts.googleapis.com/css2?" + names.map((n) => `family=${n.replace(/ /g, "+")}:wght@${FONT_BY_NAME.get(n)!.w}`).join("&") + "&display=swap";
 }
@@ -202,16 +254,23 @@ export function designCss(d: DesignSnapshot): string {
   if (d.fonts.display) type.push(`--kg-font-display:${fontStack(d.fonts.display)};--font-display:${fontStack(d.fonts.display)};`);
   if (d.fonts.mono) type.push(`--kg-font-mono:${fontStack(d.fonts.mono)};--font-mono:${fontStack(d.fonts.mono)};`);
   const shape = d.radius ? `--kg-r-sm:${d.radius.sm}px;--kg-r-md:${d.radius.md}px;--kg-r-lg:${d.radius.lg}px;` : "";
-  const url = googleFontsUrl(d.fonts);
-  return (url ? `@import url("${url}");\n` : "") + `.kg-kage.kg-design{${vars(d.light)}${type.join("")}${shape}}\n.dark .kg-kage.kg-design{${vars(d.dark)}}`;
+  // A system's stacks load their first catalogue font each; the rest of a stack is fallback and is not fetched.
+  const stackFonts = d.system ? Object.values(d.system.tokens.type.families).map((s) => s.split(",").map((n) => n.trim().replace(/^"(.*)"$/, "$1")).find((n) => FONT_BY_NAME.has(n))).filter((n): n is string => !!n) : [];
+  const url = googleFontsUrl(d.fonts, stackFonts);
+  const css = (url ? `@import url("${url}");\n` : "") + `.kg-kage.kg-design{${vars(d.light)}${type.join("")}${shape}}\n.dark .kg-kage.kg-design{${vars(d.dark)}}`;
+  return d.system ? css + "\n" + systemCss(d.system, { body: !!d.fonts.body, display: !!d.fonts.display, mono: !!d.fonts.mono, radius: !!d.radius }) : css;
 }
 
 /** A snapshot read back from a stored document is data like any other; rebuild it through the same checks. */
 export function readSnapshot(v: unknown): DesignSnapshot | undefined {
   if (!isObj(v) || !isObj(v.light) || !isObj(v.dark)) return undefined;
+  // The palettes already hold the mapped role colours, so the system is re-checked for its CSS only: its roles
+  // must not re-map colours over what the version pinned. A system that fails its checks is dropped whole.
+  const sys = isObj(v.system) ? validateDesign({ id: "x", name: "x", base: "core", tokens: v.system.tokens, roles: isObj(v.system.roles) ? v.system.roles : {} }) : undefined;
   const parsed = validateDesign({ id: v.id, name: v.name, base: v.base, colors: { light: v.light, dark: v.dark }, ...(isObj(v.fonts) ? { fonts: v.fonts } : {}), ...(isObj(v.radius) ? { radius: v.radius } : {}) });
   if (!parsed.ok) return undefined;
-  return resolveDesign(parsed.design);
+  const snap = resolveDesign(parsed.design);
+  return sys?.ok && sys.design.tokens ? { ...snap, system: { tokens: liteTokens(sys.design.tokens), roles: sys.design.roles ?? {} } } : snap;
 }
 
 // --- brand colour → full palette ---------------------------------------------------------------------------------

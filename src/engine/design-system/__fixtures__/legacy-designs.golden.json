@@ -1,0 +1,127 @@
+[
+ {
+  "def": {
+   "id": "legacy",
+   "name": "Legacy",
+   "base": "ledger",
+   "colors": {
+    "light": {
+     "accent": "#0b5fff"
+    },
+    "dark": {
+     "ink": "#eeeeee"
+    }
+   },
+   "fonts": {
+    "body": "Inter",
+    "display": "Fraunces",
+    "mono": "JetBrains Mono"
+   },
+   "radius": {
+    "md": 10
+   }
+  },
+  "snapshot": {
+   "id": "legacy",
+   "name": "Legacy",
+   "base": "ledger",
+   "light": {
+    "paper": "#f6f7f5",
+    "surface": "#ffffff",
+    "sunken": "#eceeea",
+    "line": "#d5d9d2",
+    "line-control": "#7a8176",
+    "ink": "#0f1210",
+    "ink-muted": "#4f564e",
+    "accent": "#0b5fff",
+    "accent-ink": "#f6f7f5",
+    "accent-soft": "#dfe9e2",
+    "wire": "#7a4f00",
+    "wire-soft": "#f6e8c8",
+    "success": "#1f6b3a",
+    "danger": "#b3261e",
+    "danger-soft": "#f9dedb",
+    "focus": "#7a4f00"
+   },
+   "dark": {
+    "paper": "#0d0f0e",
+    "surface": "#141715",
+    "sunken": "#1a1e1b",
+    "line": "#2a2f2b",
+    "line-control": "#6f776f",
+    "ink": "#eeeeee",
+    "ink-muted": "#9aa39a",
+    "accent": "#9fd3ae",
+    "accent-ink": "#0d1a12",
+    "accent-soft": "#1c3326",
+    "wire": "#f0b54a",
+    "wire-soft": "#3a2c10",
+    "success": "#8fd6a6",
+    "danger": "#ff8a80",
+    "danger-soft": "#3d1a17",
+    "focus": "#f0b54a"
+   },
+   "fonts": {
+    "body": "Inter",
+    "display": "Fraunces",
+    "mono": "JetBrains Mono"
+   },
+   "radius": {
+    "sm": 0,
+    "md": 10,
+    "lg": 0
+   }
+  },
+  "css": "@import url(\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap\");\n.kg-kage.kg-design{--kg-paper:#f6f7f5;--kg-surface:#ffffff;--kg-sunken:#eceeea;--kg-line:#d5d9d2;--kg-line-control:#7a8176;--kg-ink:#0f1210;--kg-ink-muted:#4f564e;--kg-accent:#0b5fff;--kg-accent-ink:#f6f7f5;--kg-accent-soft:#dfe9e2;--kg-wire:#7a4f00;--kg-wire-soft:#f6e8c8;--kg-success:#1f6b3a;--kg-danger:#b3261e;--kg-danger-soft:#f9dedb;--kg-focus:#7a4f00;--kg-font-body:\"Inter\", system-ui, -apple-system, 'Segoe UI', sans-serif;--font-sans:\"Inter\", system-ui, -apple-system, 'Segoe UI', sans-serif;--kg-font-display:\"Fraunces\", Georgia, 'Times New Roman', serif;--font-display:\"Fraunces\", Georgia, 'Times New Roman', serif;--kg-font-mono:\"JetBrains Mono\", ui-monospace, 'SFMono-Regular', Menlo, monospace;--font-mono:\"JetBrains Mono\", ui-monospace, 'SFMono-Regular', Menlo, monospace;--kg-r-sm:0px;--kg-r-md:10px;--kg-r-lg:0px;}\n.dark .kg-kage.kg-design{--kg-paper:#0d0f0e;--kg-surface:#141715;--kg-sunken:#1a1e1b;--kg-line:#2a2f2b;--kg-line-control:#6f776f;--kg-ink:#eeeeee;--kg-ink-muted:#9aa39a;--kg-accent:#9fd3ae;--kg-accent-ink:#0d1a12;--kg-accent-soft:#1c3326;--kg-wire:#f0b54a;--kg-wire-soft:#3a2c10;--kg-success:#8fd6a6;--kg-danger:#ff8a80;--kg-danger-soft:#3d1a17;--kg-focus:#f0b54a;}"
+ },
+ {
+  "def": {
+   "id": "plain",
+   "name": "Plain",
+   "base": "core"
+  },
+  "snapshot": {
+   "id": "plain",
+   "name": "Plain",
+   "base": "core",
+   "light": {
+    "paper": "#f4f2ec",
+    "surface": "#fffdf8",
+    "sunken": "#ebe7de",
+    "line": "#dcd6ca",
+    "line-control": "#857e6f",
+    "ink": "#1c1d1a",
+    "ink-muted": "#595b53",
+    "accent": "#9c4a17",
+    "accent-ink": "#fffdf8",
+    "accent-soft": "#f3e2d2",
+    "wire": "#1f6a70",
+    "wire-soft": "#d9ecec",
+    "success": "#2f6b45",
+    "danger": "#b0281f",
+    "danger-soft": "#f8dcd8",
+    "focus": "#1f6a70"
+   },
+   "dark": {
+    "paper": "#141513",
+    "surface": "#1c1e1b",
+    "sunken": "#232521",
+    "line": "#343730",
+    "line-control": "#7f8377",
+    "ink": "#edebe4",
+    "ink-muted": "#a6a89e",
+    "accent": "#e6904f",
+    "accent-ink": "#1c1208",
+    "accent-soft": "#3b2818",
+    "wire": "#6cc0c4",
+    "wire-soft": "#173537",
+    "success": "#7cc493",
+    "danger": "#f0857b",
+    "danger-soft": "#3f1d1a",
+    "focus": "#6cc0c4"
+   },
+   "fonts": {}
+  },
+  "css": ".kg-kage.kg-design{--kg-paper:#f4f2ec;--kg-surface:#fffdf8;--kg-sunken:#ebe7de;--kg-line:#dcd6ca;--kg-line-control:#857e6f;--kg-ink:#1c1d1a;--kg-ink-muted:#595b53;--kg-accent:#9c4a17;--kg-accent-ink:#fffdf8;--kg-accent-soft:#f3e2d2;--kg-wire:#1f6a70;--kg-wire-soft:#d9ecec;--kg-success:#2f6b45;--kg-danger:#b0281f;--kg-danger-soft:#f8dcd8;--kg-focus:#1f6a70;}\n.dark .kg-kage.kg-design{--kg-paper:#141513;--kg-surface:#1c1e1b;--kg-sunken:#232521;--kg-line:#343730;--kg-line-control:#7f8377;--kg-ink:#edebe4;--kg-ink-muted:#a6a89e;--kg-accent:#e6904f;--kg-accent-ink:#1c1208;--kg-accent-soft:#3b2818;--kg-wire:#6cc0c4;--kg-wire-soft:#173537;--kg-success:#7cc493;--kg-danger:#f0857b;--kg-danger-soft:#3f1d1a;--kg-focus:#6cc0c4;}"
+ }
+]
