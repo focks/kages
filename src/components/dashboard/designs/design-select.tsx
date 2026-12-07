@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 export interface DesignRow {
   id: string; name: string; description?: string; base: "core" | "ledger" | "atelier"; revision: number; default: boolean;
   swatch: { light: string[]; dark: string[] }; fonts: { body?: string; display?: string; mono?: string };
+  /** Present for a design system (tokens, not only a palette). */
+  system?: { tokens: number; themes: string[]; source?: string };
 }
 export interface DesignList { designs: DesignRow[]; default: string | null }
 
