@@ -37,6 +37,33 @@ contract for every block, a skin needs only the ~20 `--kg-*` variables component
 The renderer reads `props.design ?? doc.resolved.design`. The editor passes a draft `design` (and `dark`) to
 `KageRenderer`; the frame restyles in place on a `design` message (same React key, so state survives), it does not reload.
 
+## Design systems (brand book + tokens)
+
+A design can also be a **design system** in the Claude Artifacts format: `readme` (markdown brand book,
+≤64 KB), `sections` (≤8 more `{name, markdown}`), `tokens` (the Artifacts tokens.json list grammar) and
+`roles` (Kages slot → the brand's token name). Code: `src/engine/design-system/` — `color.ts` (hex/rgb/hsl/
+oklch parsed and re-serialised), `tokens.ts` (validateTokens: every drop has a path and a reason;
+compileTokensCss), `system.ts` (roles, guessRoles, liteDef/bookOf, systemCss), `interop.ts` (import/export,
+DTCG conversion), `report.ts` (card, contrast incl. pairs named in usage notes).
+
+- **Roles, not renames.** The 16 colour roles, `radius-sm|md|lg`, `space-1…8` and `type-title|heading|body|
+  small|code` point at the brand's tokens. Tokens without roles get a name-based guess at validation, so a
+  stored system always says which token each slot uses. Explicit `colors`/`fonts`/`radius` still win.
+- **Prefixed inside a Kage.** The scoped stylesheet emits brand variables as `--ds-<name>`: the systems'
+  CSS reads unprefixed `--space-3`, `--paper`, `--font-mono`, and a brand token of that name must not restyle
+  them. Only roles reach `--kg-*`. Export (`tokens.css` layout) keeps the exact names.
+- **Book apart from record.** Every load reads every `kage_designs` record, so the record holds render data
+  only (`liteDef`: tokens without usage/samples). The book (README, sections, full tokens) is in
+  `kage_design_books`, fetched only by `get_design`, `get_design_card`, `export_design` and `get_context`
+  (`store-instance.designBookIds`). A set always writes its book; a delete cascades. Before migration
+  20261209 the book rides inline as `record.book` (kages_save2), and the migration moves it out.
+- **The snapshot pins values, not the book.** `resolved.design.system` = lite tokens + roles; `readSnapshot`
+  re-validates it and drops a tampered system whole.
+- **Fonts.** Google Fonts only in phase 1: a family led by any other font validates with a
+  `font-not-served` warning and renders in the next font of its stack.
+- **The editor** carries `system` through untouched and diffs colours against `inheritedPalette` (base +
+  roles), so saving never freezes role colours into overrides.
+
 ## Extending
 
 - A new colour role: add to `COLOR_ROLES`, base palettes come from `public/ds/tokens.json`, add the role to

@@ -26,6 +26,13 @@ Call `get_brief` for voice, audience and what must not be invented, and
 instead of inventing colours. Do not pass `palette` on a region to look
 different from the workspace; use it when a colour family carries meaning.
 
+A workspace design system comes with a brand book: read its README (in
+`get_context`, or `get_design`) and `get_design_card` before you build, then
+follow it by token name. Never invent a palette, type scale or spacing it
+lacks; with no README, use only its tokens. To hand a design system to Claude
+Artifacts or back, use `kages designs export <id> -o <dir>` and
+`kages designs import <dir>` (the Artifacts README.md + tokens.json format).
+
 ## Ground it in the subject
 
 Name one concrete subject, its audience and the page's single job. Include at

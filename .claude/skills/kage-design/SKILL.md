@@ -87,8 +87,8 @@ small and sideways overflow.
 decides. Colour comes only from tokens: the system's, a workspace design
 (`set_design`, `set_kage_design`) or a region `palette`. No prop takes a
 literal colour. A custom design must keep text at 4.5:1 and control edges at
-3:1 in both themes. `set_design` warns about every pair that falls short and
-`get_design` lists them; fix each one before you use the design.
+3:1 in every theme. `set_design` warns about every pair that falls short and
+`get_design_card` lists them; fix each one before you use the design.
 
 **Identity**: `id` is 1 to 128 letters, digits, dots, dashes or underscores. It
 never changes after creation, because a patch cannot change a Kage's identity.
@@ -116,6 +116,19 @@ Record the reader's task in `brief.mode` (`read`, `operate`, `persuade`,
 what must not be invented, and `list_designs` for the workspace design.
 Precedence is the user's own words, then the workspace brief and design, then
 your choices. Dress the page with `set_kage_design`; do not invent a palette.
+
+**Read the design system first.** When the workspace (or the Kage) has a design
+system, `get_context` returns its README brand book and a compact token card;
+`get_design_card {id}` has every token with its usage note, the type ramp, the
+scales and the contrast report per theme. Read the README before choosing
+blocks: it says which ground a page sits on, what the one primary action looks
+like, sentence case or not, what colours mean. Speak in its token names
+(`color-fg-primary` on `color-bg-secondary`), never in values, and never add a
+colour, type size or spacing the system does not have. No README means no
+brand rules: use only the tokens, and say so rather than guessing a brand.
+Brand books come from the Claude Artifacts Design System format
+(`kages designs import <folder>` or `import_design`); a person corrects the
+roles map, you do not.
 
 **Ground it in the subject.** Name one concrete subject, its audience and the
 page's single job. Include at least one detail only this subject has, such as
