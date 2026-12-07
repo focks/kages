@@ -48,19 +48,17 @@ interface Props {
   onExport: (name: string) => void;
   onChanged: () => Promise<void>;
   onDeleted: () => Promise<void>;
-  /** The share id of the design system this Kage is built on, when the caller can open it. */
-  designUuid?: string;
 }
 
 /** Which design system the Kage is built on, linked to its page when the caller can open it. Read-only: the app
  *  views and shares Kages; an agent changes a Kage's design (set_kage_design), which pins it in a new version. */
-function DesignLink({ design, uuid }: { design?: { id: string; name: string }; uuid?: string }) {
+function DesignLink({ design }: { design?: { id: string; name: string } }) {
   if (!design) return null;
+  // The stable design id, resolved by /designs/<id> to the system's /k page (or the list, if it cannot be opened).
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Design system</span>
-      {uuid ? <a href={`/k/${uuid}`} className="inline-flex items-center gap-1.5 underline-offset-2 hover:underline"><Palette className="size-3.5 text-muted-foreground" />{design.name}</a>
-        : <span className="inline-flex items-center gap-1.5"><Palette className="size-3.5 text-muted-foreground" />{design.name}</span>}
+      <a href={`/designs/${encodeURIComponent(design.id)}`} className="inline-flex items-center gap-1.5 underline-offset-2 hover:underline"><Palette className="size-3.5 text-muted-foreground" />{design.name}</a>
     </div>
   );
 }
@@ -127,7 +125,7 @@ function ItemActions({ name, state, onChanged, onDeleted }: { name: string; stat
 
 const overline = "font-mono text-[11px] leading-[14px] font-medium uppercase tracking-[0.06em] text-muted-foreground";
 
-export function DetailSheet({ card, doc, versions, describe, comments, workspace, projects, onClose, onFullscreen, onShare, onDuplicate, onExport, onChanged, onDeleted, designUuid }: Props) {
+export function DetailSheet({ card, doc, versions, describe, comments, workspace, projects, onClose, onFullscreen, onShare, onDuplicate, onExport, onChanged, onDeleted }: Props) {
   const isDesign = card?.docKind === "design-system";
   // Tabs are controlled so the Discussion tab can send you to the page: clicking
   // a comment's @block chip switches to Preview and flashes that block.
@@ -157,7 +155,7 @@ export function DetailSheet({ card, doc, versions, describe, comments, workspace
                 <Button size="sm" variant="outline" onClick={() => onExport(card.name)}><Download /> Export</Button>
                 <ItemActions name={card.name} state={card.state} onChanged={onChanged} onDeleted={onDeleted} />
               </div>
-              <DesignLink design={card.design} uuid={designUuid} />
+              <DesignLink design={card.design} />
               {doc && !isDesign && <PolishPanel name={card.name} doc={doc} onChanged={onChanged} />}
               <ProjectPicker name={card.name} repo={card.repo} projects={card.projects?.length ? card.projects : [card.repo]} all={projects} onChanged={onChanged} />
             </SheetHeader>

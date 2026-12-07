@@ -6,7 +6,7 @@ import { resolveDesign, validateDesign, type DesignDef, type DesignSnapshot } fr
 import { asSystem } from "./interop.ts";
 import { resolveColors, themeModes } from "./tokens.ts";
 import { over, rgbHex } from "./color.ts";
-import type { Finding, KageDoc } from "../types.ts";
+import type { Finding, KageDoc, ValidateResult } from "../types.ts";
 
 export const DESIGN_SYSTEM_KIND = "design-system";
 
@@ -71,4 +71,12 @@ export interface DesignCover { light: string[]; dark: string[]; fonts: { body?: 
 export function coverOf(def: DesignDef): DesignCover {
   const s = resolveDesign(def);
   return { light: coverBlocks(def, s).slice(0, 4).map((b) => b.color), dark: [s.dark.paper, s.dark.surface, s.dark.ink, s.dark.accent], fonts: { ...s.fonts } };
+}
+
+/** A design-system document's validation in the shape every validator reports (validateDocument dispatches here, so
+ *  validate_kage, CLI validate, dry runs and the store agree). */
+export function validateDesignSystemDoc(doc: unknown): ValidateResult {
+  const c = checkDesignSystemDoc(doc as Record<string, unknown>);
+  const system = c.ok ? c.doc.system : String((doc as { system?: unknown })?.system ?? "");
+  return c.ok ? { ok: true, errors: [], warnings: c.warnings, system } : { ok: false, errors: c.errors, warnings: [], system };
 }

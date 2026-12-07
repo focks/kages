@@ -80,25 +80,27 @@ export function DesignPage({ doc, uuid }: { doc: KageDoc; uuid: string }) {
   );
 }
 
-/** "Make default": the one control the app has for design systems, shown to a signed-in member whose workspace
- *  holds this design system. The store decides who may (admins); a refusal comes back as a toast. */
+/** "Make default": the one control the app has for design systems, shown only to a workspace admin
+ *  (get_setup canSetDefaultDesign) whose workspace holds this design system. Others see the default badge only.
+ *  The store still decides (admins only); a refusal comes back as a toast. */
 function DefaultAction({ id, uuid }: { id: string; uuid: string }) {
-  const [state, setState] = useState<{ mine: boolean; isDefault: boolean } | null>(null);
+  const [state, setState] = useState<{ mine: boolean; isDefault: boolean; admin: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let live = true;
-    op<{ ready: boolean; designSystems?: Array<{ uuid: string | null; default: boolean }> }>("get_setup")
-      .then((s) => { const own = s.ready ? s.designSystems?.find((x) => x.uuid === uuid) : undefined; if (live) setState({ mine: !!own, isDefault: !!own?.default }); })
+    op<{ ready: boolean; canSetDefaultDesign?: boolean; designSystems?: Array<{ uuid: string | null; default: boolean }> }>("get_setup")
+      .then((s) => { const own = s.ready ? s.designSystems?.find((x) => x.uuid === uuid) : undefined; if (live) setState({ mine: !!own, isDefault: !!own?.default, admin: !!s.canSetDefaultDesign }); })
       .catch(() => live && setState(null));
     return () => { live = false; };
   }, [uuid]);
   if (!state?.mine) return null;
   if (state.isDefault) return <Badge variant="secondary"><Star /> Workspace default</Badge>;
+  if (!state.admin) return null;
   async function makeDefault() {
     setBusy(true);
     try {
       const r = await op<{ published?: boolean }>("set_default_design", { id });
-      setState({ mine: true, isDefault: true });
+      setState({ mine: true, isDefault: true, admin: true });
       toast.success(r.published ? "Now the workspace default, and shared with the workspace" : "Now the workspace default");
     } catch (e) { toast.error(String((e as Error).message)); } finally { setBusy(false); }
   }

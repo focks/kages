@@ -39,10 +39,10 @@ test("F1: a new design whose id is an ordinary Kage's name gets an aliased Kage,
   assert.equal(r.kage.name, "brand-design");
   assert.equal(c.store.head("brand-design")!.doc.kind, "design-system");
   assert.equal(data(dispatch(c, "set_design", { definition: { id: "brand", name: "Brand 2", base: "core" } })).kage.version, 2, "the alias is versioned, not duplicated");
-  // A refused write (no publish grant for the default) creates no Kage and no record.
-  const w = new Store(); w.grant("agent:a", "kages", ["read", "write", "admin"]);
+  // A refused write (into a project the admin may not write) creates no Kage and no index record.
+  const w = new Store(); w.grant("agent:a", "kages", ["read", "write", "admin"]); w.grant("agent:b", "other", ["write"]);
   const before = w.list().length;
-  assert.ok(code(dispatch({ store: w, author: { principal: "agent:a" } }, "set_design", { definition: { id: "nope", name: "Nope", base: "core" }, default: true })));
+  assert.equal(code(dispatch({ store: w, author: { principal: "agent:a" } }, "set_design", { definition: { id: "nope", name: "Nope", base: "core" }, repo: "other" })), "forbidden");
   assert.equal(w.list().length, before);
   assert.equal(w.designKage("nope"), undefined);
 });

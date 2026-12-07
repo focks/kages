@@ -2,6 +2,7 @@
 // finding is {at: <JSON pointer>, code, msg}. Ported from the oracle; a document
 // that passes validate() never throws in any renderer. See oracle/validator.feature.
 
+import { isDesignSystemDoc, validateDesignSystemDoc } from "./design-system/kage.ts";
 import { slideFindings } from "./slides.js";
 import { advancedFindings } from "./advanced.js";
 import { htmlFindings, htmlLiteralFindings } from "./html.js";
@@ -334,6 +335,8 @@ export function validate(doc: KageDoc, override?: string): ValidateResult {
  *  and warnings for mistakes that silently do nothing. Separate because validate() is
  *  pinned to the oracle's goldens (the broken fixture has no id and exactly 6 errors). */
 export function validateDocument(doc: KageDoc, override?: string): ValidateResult {
+  // A design system has no blocks: it is checked as a design. validate() itself stays pinned to the oracle.
+  if (isDesignSystemDoc(doc)) return validateDesignSystemDoc(doc);
   const result = validate(doc, override);
   if (!isObj(doc) || !isObj(doc.blocks) || result.errors.some((e) => e.code === "bad-shape")) return result;
   const errors = [...result.errors];

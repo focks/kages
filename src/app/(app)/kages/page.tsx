@@ -253,13 +253,13 @@ function HomeInner() {
           <section key={g.key} aria-label={g.label || "Kages"} className={cn(g.label && "mb-8")}>
             {g.label && <h2 className={cn(overline, "mb-3")}>{g.label}<span className="font-normal normal-case tracking-normal"> · {g.items.length}</span></h2>}
             <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-4">
-              {g.items.map((c) => <KageTile key={c.name} card={c} designUuid={c.design ? all.find((x) => x.docKind === "design-system" && x.name === c.design!.id)?.uuid : undefined} selected={c.name === openName} pinned={pins.has(c.name)} onOpen={open} onPin={togglePin} onPreview={previewCard} onShare={(card) => setShareName(card.name)} />)}
+              {g.items.map((c) => <KageTile key={c.name} card={c} selected={c.name === openName} pinned={pins.has(c.name)} onOpen={open} onPin={togglePin} onPreview={previewCard} onShare={(card) => setShareName(card.name)} />)}
             </div>
           </section>
         ))}
       </div>
 
-      <DetailSheet card={current} doc={doc} designUuid={current?.design ? all.find((x) => x.docKind === "design-system" && x.name === current.design!.id)?.uuid : undefined} versions={versions} describe={describe} comments={comments} workspace={workspace} projects={projects}
+      <DetailSheet card={current} doc={doc} versions={versions} describe={describe} comments={comments} workspace={workspace} projects={projects}
         onClose={() => open(null)} onFullscreen={() => current && window.open(`/k/${current.uuid}`, "_blank", "noopener")}
         onShare={() => current && setShareName(current.name)} onDuplicate={duplicateKage} onExport={exportJson}
         onChanged={async () => { await refresh(); }} onDeleted={async () => { open(null); await refresh(); }} />

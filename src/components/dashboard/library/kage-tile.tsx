@@ -23,13 +23,11 @@ interface TileProps {
   onPreview: (card: KageCard) => void;
   /** The card's one entry point to sharing; what that opens belongs to the Share control. */
   onShare: (card: KageCard) => void;
-  /** The share id of the design system this Kage is built on, when the caller can open it. */
-  designUuid?: string;
 }
 
 const ring = "has-[[data-open]:focus-visible]:border-ring has-[[data-open]:focus-visible]:ring-3 has-[[data-open]:focus-visible]:ring-ring/50";
 
-export function KageTile({ card, selected, pinned, onOpen, onPin, onPreview, onShare, designUuid }: TileProps) {
+export function KageTile({ card, selected, pinned, onOpen, onPin, onPreview, onShare }: TileProps) {
   const isDesign = card.docKind === "design-system";
   return (
     <article data-kage-card={card.name} className={cn("group relative flex flex-col gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-accent", ring, selected && "border-primary bg-primary-soft hover:bg-primary-soft")}>
@@ -46,10 +44,10 @@ export function KageTile({ card, selected, pinned, onOpen, onPin, onPreview, onS
             <AccessBadge state={card.state} visibility={card.visibility} />
             {isDesign && <span className="rounded-sm bg-muted px-1.5 font-mono text-[11px] leading-[18px]">Design system</span>}
             <span>Updated {relTime(card.createdAt)}</span>
-            {/* Which design system this Kage is built on; a link above the card's stretched button when it can be opened. */}
-            {card.design && (designUuid
-              ? <a href={`/k/${designUuid}`} className="relative z-10 inline-flex items-center gap-1 underline-offset-2 hover:text-foreground hover:underline"><Palette aria-hidden className="size-3" />{card.design.name}</a>
-              : <span className="inline-flex items-center gap-1"><Palette aria-hidden className="size-3" />{card.design.name}</span>)}
+            {/* Which design system this Kage is built on, above the card's stretched button. The link names the stable
+                design id; /designs/<id> resolves it (get_design, permission-checked) to the system's /k page, also when
+                its Kage has another name after a migration. */}
+            {card.design && <a href={`/designs/${encodeURIComponent(card.design.id)}`} className="relative z-10 inline-flex items-center gap-1 underline-offset-2 hover:text-foreground hover:underline"><Palette aria-hidden className="size-3" />{card.design.name}</a>}
           </div>
         </div>
         <DropdownMenu>

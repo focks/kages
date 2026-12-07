@@ -88,7 +88,7 @@ test("production path: a #61 design (record + kage_design_books row) reads as be
   assert.equal(data(await read(ws, "get_design", { id: "brand" })).definition.readme, README, "before the migration");
   assert.ok((await write(ws, "create_kage", { doc: { kages: "1.0", id: "deck", title: "Deck", system: "core", root: "r", blocks: { r: { type: "page", props: {}, slots: { children: [] } } } } })).ok);
   const r = data(await write(ws, "migrate_designs", {}));
-  assert.deepEqual(r.migrated, [{ id: "brand", kage: "brand" }]);
+  assert.deepEqual(r.migrated, [{ id: "brand", kage: "brand", author: owner.principal, lastAuthor: owner.principal }]);
   const got = data(await read(ws, "get_design", { id: "brand" }));
   assert.equal(got.definition.readme, README);
   assert.equal(got.default, true);
@@ -105,7 +105,7 @@ test("before 20261209 the book rides inline in the record; migrate_designs carri
   const ws = await workspace(pre!);
   await pool().query("insert into kage_designs (workspace_id, id, record) values ($1, 'brand', $2)", [ws, JSON.stringify({ ...legacyRecord("brand", {}), book: { readme: README } })]);
   assert.equal(data(await read(ws, "get_design", { id: "brand" })).definition.readme, README);
-  assert.deepEqual(data(await write(ws, "migrate_designs", {})).migrated, [{ id: "brand", kage: "brand" }]);
+  assert.deepEqual(data(await write(ws, "migrate_designs", {})).migrated, [{ id: "brand", kage: "brand", author: owner.principal, lastAuthor: owner.principal }]);
   assert.equal(data(await read(ws, "get_design", { id: "brand" })).definition.readme, README);
   const rec = (await pool().query("select record from kage_designs where workspace_id = $1", [ws])).rows[0].record;
   assert.equal(rec.kage, "brand");

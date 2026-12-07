@@ -82,14 +82,14 @@ export const DESIGN_OPS: OpSpec[] = [
     const rows = designContrast(snapshot);
     return ok({ ...designRow(r.value.record), uuid: uuidOf(c, r.value.record), definition: r.value.record.def, snapshot, css: designCss(snapshot), contrast: { failing: rows.filter((x) => !x.ok), checked: rows.length } });
   } },
-  { name: "set_design", summary: DEPRECATED + "Create or replace a workspace design (admin): writes the next version of its design-system Kage. `definition` is {id, name, base: core|ledger|atelier, colors?: {light?, dark?}, fonts?: {body?, display?, mono?}, radius?: {sm?, md?, lg?}}: only the roles you set change, the rest come from `base`. A design system adds readme (markdown brand book), sections [{name, markdown}], tokens (the Claude Artifacts tokens.json grammar) and roles {kages slot: token name}; prefer import_design for those. Or pass `brand` (a hex colour) to generate a complete contrast-checked palette. baseRevision: 0 = must be new; default:true makes it the design new Kages start in", params: ["definition", "brand?", "baseRevision?", "default?"], write: true, run: (c, p) => {
+  { name: "set_design", summary: DEPRECATED + "Create or replace a workspace design (admin): writes the next version of its design-system Kage. `definition` is {id, name, base: core|ledger|atelier, colors?: {light?, dark?}, fonts?: {body?, display?, mono?}, radius?: {sm?, md?, lg?}}: only the roles you set change, the rest come from `base`. A design system adds readme (markdown brand book), sections [{name, markdown}], tokens (the Claude Artifacts tokens.json grammar) and roles {kages slot: token name}; prefer import_design for those. Or pass `brand` (a hex colour) to generate a complete contrast-checked palette. baseRevision: 0 = must be new; default:true makes it the design new Kages start in; repo is the new Kage's project", params: ["definition", "brand?", "baseRevision?", "default?", "repo?"], write: true, run: (c, p) => {
     let input = p.definition;
     if (p.brand !== undefined) {
       const pal = paletteFromBrand(String(p.brand));
       if (!pal) return fail("invalid_params", "brand must be a hex colour like #0b5fff");
       input = { ...(input && typeof input === "object" ? input : {}), colors: pal };
     }
-    const r = c.store.setDesign(input, c.author, { baseRevision: p.baseRevision !== undefined ? Number(p.baseRevision) : undefined, ...(p.default !== undefined ? { default: p.default === true } : {}) });
+    const r = c.store.setDesign(input, c.author, { repo: typeof p.repo === "string" ? p.repo : c.repo, baseRevision: p.baseRevision !== undefined ? Number(p.baseRevision) : undefined, ...(p.default !== undefined ? { default: p.default === true } : {}) });
     if (!r.ok) return fail(r.error.code, r.error.msg);
     const warnings = warningsFor(r.value.record.def, r.value.issues);
     return ok({ ...designRow(r.value.record), kage: kageOf(r.value.version), ...(warnings.length ? { warnings } : {}) });

@@ -20,6 +20,8 @@ export function setupInfo(c: OpContext) {
     // The design systems the caller may build on, as Claude asks which design system to build a deck on: pass one
     // as `design` to create_kage/generate_kage (none = the workspace default) and tell the user which you used.
     designSystems: ready ? c.store.designSystems(c.author) : [],
+    // Only an admin may set the default design system; the app shows its "Make default" control only then.
+    canSetDefaultDesign: ready && c.store.canSetDefaultDesign(c.author),
     next: ready ? [
       'Call get_context with your design system. It includes the authoring skill and workspace context.',
       'If the brief is missing, use the user’s supplied task; set_brief can save confirmed audience and purpose without inventing facts.',
