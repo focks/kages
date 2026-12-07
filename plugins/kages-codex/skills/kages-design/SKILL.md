@@ -117,18 +117,11 @@ what must not be invented, and `list_designs` for the workspace design.
 Precedence is the user's own words, then the workspace brief and design, then
 your choices. Dress the page with `set_kage_design`; do not invent a palette.
 
-**Read the design system first.** When the workspace (or the Kage) has a design
-system, `get_context` returns its README brand book and a compact token card;
-`get_design_card {id}` has every token with its usage note, the type ramp, the
-scales and the contrast report per theme. Read the README before choosing
-blocks: it says which ground a page sits on, what the one primary action looks
-like, sentence case or not, what colours mean. Speak in its token names
-(`color-fg-primary` on `color-bg-secondary`), never in values, and never add a
-colour, type size or spacing the system does not have. No README means no
-brand rules: use only the tokens, and say so rather than guessing a brand.
-Brand books come from the Claude Artifacts Design System format
-(`kages designs import <folder>` or `import_design`); a person corrects the
-roles map, you do not.
+**Read the design system first.** `get_context` returns the workspace or Kage
+design system's README brand book and token card; `get_design_card {id}` has
+every token's usage note and the contrast report. Follow the README by token
+name (`color-fg-primary` on `color-bg-secondary`), never by value, and add no
+colour, type size or spacing it lacks. No README: use only its tokens.
 
 **Ground it in the subject.** Name one concrete subject, its audience and the
 page's single job. Include at least one detail only this subject has, such as
