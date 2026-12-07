@@ -49,6 +49,19 @@ export interface EditorState {
   isDefault: boolean;
   /** null = a new design */
   revision: number | null;
+  /** A design system's brand book, tokens and roles. The editor does not edit them, but must send them back:
+   *  set_design replaces the whole design, so leaving them out would delete them. */
+  system?: SystemPart;
+}
+export type SystemPart = Pick<DesignDef, "readme" | "sections" | "tokens" | "roles">;
+const systemOf = (d: DesignDef): SystemPart | undefined =>
+  d.tokens || d.readme || d.sections ? { ...(d.readme ? { readme: d.readme } : {}), ...(d.sections ? { sections: d.sections } : {}), ...(d.tokens ? { tokens: d.tokens } : {}), ...(d.roles ? { roles: d.roles } : {}) } : undefined;
+
+/** The palette a design inherits before its own colour overrides: the base system's, with a design system's roles
+ *  mapped on top. Overrides are what differs from THIS, so saving in the editor never freezes a role's colour. */
+export function inheritedPalette(s: Pick<EditorState, "base" | "system">): Record<Mode, Palette> {
+  const r = resolveDesign({ id: "x", name: "x", base: s.base, ...(s.system ?? {}) });
+  return { light: r.light, dark: r.dark };
 }
 
 /** A blank editor starts from a system's own palette, so "new" already looks like something. */
@@ -62,6 +75,7 @@ export function stateFromRecord(rec: { def: DesignDef; revision: number; default
     fonts: { body: rec.def.fonts?.body ?? "", display: rec.def.fonts?.display ?? "", mono: rec.def.fonts?.mono ?? "" },
     radius: { on: !!rec.def.radius, sm: snap.radius?.sm ?? 3, md: snap.radius?.md ?? 6, lg: snap.radius?.lg ?? 10 },
     isDefault: !!rec.default, revision: rec.revision,
+    ...(systemOf(rec.def) ? { system: systemOf(rec.def) } : {}),
   };
 }
 
@@ -75,11 +89,12 @@ export function toDefinition(s: EditorState, basePal: Record<Mode, Palette>): De
     ...(Object.keys(light).length || Object.keys(dark).length ? { colors: { ...(Object.keys(light).length ? { light } : {}), ...(Object.keys(dark).length ? { dark } : {}) } } : {}),
     ...(fonts && Object.keys(fonts).length ? { fonts } : {}),
     ...(s.radius.on ? { radius: { sm: s.radius.sm, md: s.radius.md, lg: s.radius.lg } } : {}),
+    ...(s.system ?? {}),
   };
 }
 
 export function snapshotOf(s: EditorState): DesignSnapshot {
-  return resolveDesign({ id: s.id || "preview", name: s.name || "Preview", base: s.base, colors: { light: s.light, dark: s.dark }, ...(Object.values(s.fonts).some(Boolean) ? { fonts: Object.fromEntries(Object.entries(s.fonts).filter(([, v]) => v)) } : {}), ...(s.radius.on ? { radius: { sm: s.radius.sm, md: s.radius.md, lg: s.radius.lg } } : {}) });
+  return resolveDesign({ id: s.id || "preview", name: s.name || "Preview", base: s.base, ...(s.system ?? {}), colors: { light: s.light, dark: s.dark }, ...(Object.values(s.fonts).some(Boolean) ? { fonts: Object.fromEntries(Object.entries(s.fonts).filter(([, v]) => v)) } : {}), ...(s.radius.on ? { radius: { sm: s.radius.sm, md: s.radius.md, lg: s.radius.lg } } : {}) });
 }
 
 /** "Brand Blue!" → "brand-blue"; the id a person would type anyway. */

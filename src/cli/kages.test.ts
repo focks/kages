@@ -6,7 +6,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -354,6 +354,28 @@ test("designs: set from a brand colour, list, show, use on a Kage, delete", asyn
   assert.equal((await cli([...ws, "designs", "set", "--id", "x", "--name", "X", "--local"])).code, 0, "a design with nothing overridden is valid: it is just the base system");
   assert.equal((await cli([...ws, "designs", "delete", "x", "--local"])).code, 0);
   assert.equal((await cli([...ws, "designs", "delete", "x", "--local"])).code, 1, "a second delete is not_found");
+});
+
+test("designs: import an Artifacts design-system folder, read its card, export it and import the export back", async () => {
+  const dir = tmpWorkspace(), ws = ["-C", join(dir, ".kages")];
+  const src = new URL("../engine/design-system/__fixtures__/aalo/", import.meta.url).pathname;
+  const imp = await cli([...ws, "designs", "import", src, "--default", "--local"]);
+  assert.equal(imp.code, 0, imp.err);
+  assert.match(imp.out, /design 'aalo' imported \(revision 1\)/);
+  assert.match(imp.out, /roles guessed from token names/);
+  assert.match((await cli([...ws, "designs", "list", "--local"])).out, /\* aalo\s+core\s+rev 1\s+Aalo\s+· 101 tokens, light\/dark, from github/);
+  assert.match((await cli([...ws, "designs", "card", "aalo", "--local"])).out, /^# Aalo — design system card/);
+  const out = join(dir, "export");
+  const exp = await cli([...ws, "designs", "export", "aalo", "-o", out, "--local"]);
+  assert.equal(exp.code, 0, exp.err);
+  assert.deepEqual(readdirSync(out).sort(), ["README.md", "adoption.md", "pages.md", "tokens.json"]);
+  // A single tokens.json with --readme imports too; the export imports back under a new id.
+  const again = await cli([...ws, "designs", "import", join(out, "tokens.json"), "--readme", join(out, "README.md"), "--id", "aalo-copy", "--local"]);
+  assert.equal(again.code, 0, again.err);
+  const show = JSON.parse((await cli([...ws, "designs", "show", "aalo-copy", "--json", "--local"])).out);
+  assert.equal(show.definition.readme, readFileSync(join(src, "README.md"), "utf8"));
+  assert.equal((await cli([...ws, "designs", "import", join(dir, "missing"), "--local"])).code, 1);
+  assert.equal((await cli([...ws, "designs", "export", "ghost", "-o", out, "--local"])).code, 1);
 });
 
 test("project: share is stable, link reads it back, unshare kills it", async () => {

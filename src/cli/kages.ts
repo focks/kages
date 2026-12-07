@@ -31,6 +31,7 @@ import { configCmd } from "./config-cmd.ts";
 import { renderBriefMd, parseBriefMd } from "../store/brief-md.ts";
 import type { WorkspaceBrief } from "../store/brief.ts";
 import { installCmd } from "./install-cmd.ts";
+import { readDesignFiles, writeDesignFiles } from "./design-files.ts";
 import { gitignoreCmd } from "./gitignore-cmd.ts";
 import { adviceLogCmd } from "./advice-log-cmd.ts";
 import { chooseSink } from "./advice-sinks.ts";
@@ -136,8 +137,10 @@ workspace  (the files Kages keeps next to your project)
                                 workspace brief, and keep working files out of git
   brief show | set --file b.json | import --file b.md | export [-o f]   [--base-revision n] [--merge]
                                 the workspace brief: product truth every agent should load first
-  designs list | show <id> [--css] | set (--file d.json | --id i --name n [--base core|ledger|atelier] [--brand #hex]) [--default] [--base-revision n] | delete <id> | use <kage> <id|none> [--keep-system]
+  designs list | show <id> [--css] | card <id> | set (--file d.json | --id i --name n [--base core|ledger|atelier] [--brand #hex]) [--default] [--base-revision n] | delete <id> | use <kage> <id|none> [--keep-system]
                                 workspace designs: colours, type and corners a Kage can wear; --brand generates a contrast-checked palette
+  designs import <dir|tokens.json> [--readme README.md] [--id i] [--name n] [--base b] [--default] | export <id> -o <dir>
+                                design systems in the Claude Artifacts format: README brand book + tokens.json (DTCG maps are converted)
   project share <repo> [--title t] [--all] | link <repo> | unshare <repo>
                                 one link for a whole project: /r/<uuid> lists its Kages that are published with a public link (never publishes)
   doctor [--fix] [--strict] [--online] [--area a,b] [--json]
@@ -739,9 +742,9 @@ async function run(cmd: string, rest: string[], flags: ParsedArgs["flags"], ctx:
     case "designs": case "design": {
       const sub = rest[0] ?? "list";
       if (sub === "list") return report(await op("list_designs", {}), (d) => {
-        const r = d as { designs: Array<{ id: string; name: string; base: string; default: boolean; revision: number; fonts: Record<string, string> }>; default: string | null };
-        if (!r.designs.length) { out("no designs yet. Create one: kages designs set --brand '#0b5fff' --id brand --name Brand   (or --file design.json)"); return; }
-        for (const x of r.designs) out(`${x.default ? "*" : " "} ${x.id.padEnd(20)} ${x.base.padEnd(8)} rev ${x.revision}  ${x.name}${Object.values(x.fonts).length ? "  · " + [...new Set(Object.values(x.fonts))].join(", ") : ""}`);
+        const r = d as { designs: Array<{ id: string; name: string; base: string; default: boolean; revision: number; fonts: Record<string, string>; system?: { tokens: number; themes: string[]; source?: string } }>; default: string | null };
+        if (!r.designs.length) { out("no designs yet. Create one: kages designs set --brand '#0b5fff' --id brand --name Brand   (or --file design.json, or kages designs import <folder>)"); return; }
+        for (const x of r.designs) out(`${x.default ? "*" : " "} ${x.id.padEnd(20)} ${x.base.padEnd(8)} rev ${x.revision}  ${x.name}${x.system ? `  · ${x.system.tokens} tokens, ${x.system.themes.join("/")}${x.system.source ? `, from ${x.system.source}` : ""}` : Object.values(x.fonts).length ? "  · " + [...new Set(Object.values(x.fonts))].join(", ") : ""}`);
         out("\n* = new Kages start in this design");
       });
       if (sub === "show") {
@@ -768,13 +771,31 @@ async function run(cmd: string, rest: string[], flags: ParsedArgs["flags"], ctx:
           out(`design '${r.id}' saved (revision ${r.revision})`); for (const w of r.warnings ?? []) out(`! ${w}`);
         });
       }
+      if (sub === "card") { const id = rest[1]; if (!id) throw new Error("usage: kages designs card <id>"); return report(await op("get_design_card", { id }), (d) => out((d as { markdown: string }).markdown)); }
+      if (sub === "import") {
+        const src = rest[1]; if (!src) throw new Error("usage: kages designs import <dir|tokens.json> [--readme README.md] [--id i] [--name n] [--base b] [--default]");
+        const files = readDesignFiles(src, flag<string>(flags, "readme"));
+        const params = { files, ...Object.fromEntries((["id", "name", "base"] as const).filter((k) => flag<string>(flags, k)).map((k) => [k, flag<string>(flags, k)])), ...(flags.default === true ? { default: true } : {}) };
+        return report(await op("import_design", params, true), (d) => {
+          const r = d as { id: string; revision: number; notes: string[]; dropped: string[]; warnings?: string[] };
+          out(`design '${r.id}' imported (revision ${r.revision})`);
+          for (const n of r.notes) out(`  ${n}`);
+          if (r.dropped.length) { out(`  not kept (${r.dropped.length}):`); for (const x of r.dropped) out(`    - ${x}`); }
+          for (const w of r.warnings ?? []) out(`! ${w}`);
+        });
+      }
+      if (sub === "export") {
+        const id = rest[1], dir = flag<string>(flags, "out");
+        if (!id || !dir) throw new Error("usage: kages designs export <id> -o <dir>");
+        return report(await op("export_design", { id }), (d) => { const names = writeDesignFiles(dir, (d as { files: Record<string, string> }).files); out(`wrote ${names.join(", ")} to ${dir}`); });
+      }
       if (sub === "delete") { const id = rest[1]; if (!id) throw new Error("usage: kages designs delete <id>"); return report(await op("delete_design", { id }, true), () => out(`design '${id}' deleted; Kages using it keep the look they were saved with`)); }
       if (sub === "use") {
         const [, name, id] = rest;
         if (!name || !id) throw new Error("usage: kages designs use <kage> <design-id|none> [--keep-system]");
         return report(await op("set_kage_design", { name, design: id === "none" ? "" : id, keepSystem: flags["keep-system"] === true }, true), (d) => { const r = d as { unchanged?: boolean }; out(r.unchanged ? `${name} already has no design` : id === "none" ? `${name}: design removed (new version)` : `${name} now uses '${id}' (new version)`); });
       }
-      throw new Error(`unknown designs command '${sub}' (list, show, set, delete, use)`);
+      throw new Error(`unknown designs command '${sub}' (list, show, card, set, import, export, delete, use)`);
     }
     case "project": case "projects": {
       const [sub, repo] = [rest[0], rest[1]];
