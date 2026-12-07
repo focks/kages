@@ -21,7 +21,7 @@
       "interface": {
         "displayName": "Kages",
         "shortDescription": "Build shareable Kages",
-        "longDescription": "Create versioned, interactive pages by assembling blocks from a design system, validate and preview them, and share a link. Includes six skills: start here, design, visuals, page forms, conversion and visual review.",
+        "longDescription": "Create versioned, interactive pages by assembling blocks from a design system, validate and preview them, and share a link. Includes seven skills: start here, design, design systems, visuals, page forms, conversion and visual review.",
         "developerName": "Kages",
         "category": "Productivity",
         "capabilities": [

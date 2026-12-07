@@ -17,14 +17,15 @@ of rediscovering it. When you find a new reusable pattern, add it as a skill.
 
 ### Authoring (shipped)
 
-Agents outside this repo get six skills (`npm run build:plugins`, `kages install`), composed by
+Agents outside this repo get seven skills (`npm run build:plugins`, `kages install`), composed by
 `src/packs/shipped-skills.ts`. Edit the source skill in the right-hand column, then run
 `npm run build:form-skills && npm run build:plugins`; never edit `plugins/**/skills`.
 
 | Shipped skill | What it covers | Source skills (edit these) |
 | --- | --- | --- |
-| `kages` | Entry point: sign-in, choosing a design system, authoring rules, catalog, examples. | `src/packs/packs.ts`, `src/packs/login-skill.ts` (generated, no skill dir) |
+| `kages` | Entry point: sign-in, choosing a design system (incl. the workspace's brand design systems), authoring rules, catalog, examples. | `src/packs/packs.ts`, `src/packs/login-skill.ts` (generated, no skill dir) |
 | `kages-design` | How a Kage looks and reads: the Kage contract, treatment, palettes, data colours, copy. | `kage-design` (entry), `artifact-design`, `artifact-art-direction`, `coherent-presentation` |
+| `kages-design-systems` | Building or updating a brand design system from a codebase, token file or design doc: tokens.json, README brand book, roles, import, contrast check. | `design-systems` (with `reference/`) |
 | `kages-visuals` | Choosing and drawing diagrams, charts and scenes; how interactive each is; version pins. | `diagram-authoring` (entry), `kage-diagramming`, `graph-interaction-levels` |
 | `kages-page-forms` | Whole-page shapes, one reference each. | `report-kages`, `answer-pages`, `research-briefs`, `field-guides`, `slide-decks`, `src/packs/decision-skill.ts` |
 | `kages-convert` | Markdown, data, documents and webpages into a Kage. | `src/packs/convert-skill.ts` |

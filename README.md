@@ -173,14 +173,14 @@ kages mcp                                   # run the stdio server
 kages setup skills --harness claude --harness codex
 ```
 
-`setup skills` installs the same six skills where each harness loads them
+`setup skills` installs the same seven skills where each harness loads them
 (`~/.claude/skills/<skill>/`, `~/.agents/skills/<skill>/`)
 and prints the one-liner to register the server (`claude mcp add kages -- kages mcp`).
 Start with `/onboarding`: sign in, then run `kages auth login --url https://getkages.com` (or your own instance's URL) and `kages remote get_setup`. Workspace provisioning is automatic. From the connected agent call `get_setup`, then `get_context`; the latter includes the authoring skill and `get_authoring_guide` retrieves references without relying on prompts.
 
 Signed in (`kages auth login`) the server acts on your cloud workspace; without login cloud creation is blocked. For intentional offline work use `kages mcp --local`. Local publishing has no hosted URL.
 
-Six skills are installed (`kages install`, or the plugins): `kages` (start here: sign-in, design systems, authoring rules, catalog and examples), `kages-design`, `kages-visuals`, `kages-page-forms`, `kages-convert` and `kages-review`. Source conversion is one skill with a reference per source:
+Seven skills are installed (`kages install`, or the plugins): `kages` (start here: sign-in, choosing a design system, authoring rules, catalog and examples), `kages-design`, `kages-design-systems` (build a brand design system from a codebase or token file), `kages-visuals`, `kages-page-forms`, `kages-convert` and `kages-review`. Source conversion is one skill with a reference per source:
 
 | Source | `kages-convert` reference |
 | --- | --- |

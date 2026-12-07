@@ -1,4 +1,4 @@
-// `kages setup skills` — install the six shipped Kages skills (the same files the
+// `kages setup skills` — install the seven shipped Kages skills (the same files the
 // plugins carry) into a coding harness, so an agent there can author Kages. MCP has
 // no skill primitive, so each harness loads these from its own filesystem convention:
 //   claude → ~/.claude/skills/<skill>/…   (Claude Code skills)

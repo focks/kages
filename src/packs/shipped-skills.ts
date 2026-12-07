@@ -1,4 +1,4 @@
-// The six skills every harness receives, composed from one set of sources. Plugins, `kages install`,
+// The seven skills every harness receives, composed from one set of sources. Plugins, `kages install`,
 // `kages setup skills` and get_authoring_guide all read this module, so an agent gets the same file
 // at the same path whichever way it arrived. Bodies come from the developer skills (packed into
 // form-skills.json because the single-file CLI cannot read .claude/ at runtime), the converter
@@ -6,7 +6,7 @@
 //
 // Failure mode guarded: a body that names a sibling by its developer or pre-merge name sends the
 // agent looking for a skill that is not installed. Every such name is rewritten to a path inside
-// the six, and shipped-skills.test.ts fails on any kages-* name that is not one of them.
+// the seven, and shipped-skills.test.ts fails on any kages-* name that is not one of them.
 import formSkillsJson from "./form-skills.json" with { type: "json" };
 import { yamlStr } from "./frontmatter.ts";
 import { kagesSkillFiles } from "./packs.ts";
@@ -14,7 +14,7 @@ import { CONVERT_FINISH, CONVERT_SOURCES, CONVERT_START } from "./convert-skill.
 import { decisionSkillMd } from "./decision-skill.ts";
 import { systems } from "../engine/data.ts";
 
-export const SHIPPED = ["kages", "kages-design", "kages-visuals", "kages-page-forms", "kages-convert", "kages-review"] as const;
+export const SHIPPED = ["kages", "kages-design", "kages-design-systems", "kages-visuals", "kages-page-forms", "kages-convert", "kages-review"] as const;
 export type ShippedName = (typeof SHIPPED)[number];
 export interface ShippedSkill { name: ShippedName; description: string; files: Record<string, string> }
 type Home = { skill: ShippedName; path: string };
@@ -42,6 +42,7 @@ const DEV_HOMES: Record<string, Home> = {
   "slide-decks": { skill: "kages-page-forms", path: "reference/slide-deck.md" },
   "decision-guide": { skill: "kages-page-forms", path: "reference/decision-guide.md" },
   "visual-review": { skill: "kages-review", path: "SKILL.md" },
+  "design-systems": { skill: "kages-design-systems", path: "SKILL.md" },
 };
 
 /** Every name that shipped before the six-skill layout, and where its content lives now. get_authoring_guide
@@ -85,6 +86,7 @@ const referencesSection = (refs: [string, string][]) => `\n\n## References in th
 
 const DESCRIPTIONS: Record<Exclude<ShippedName, "kages">, string> = {
   "kages-design": "Decide how a Kage looks and reads: the Kage contract, treatment, type and colour from the system, palettes and data colours, copy and naming. Use before creating or restyling any Kage, once the kages skill is loaded.",
+  "kages-design-systems": "Build or update a design system (brand book, tokens, roles) from a codebase, token file or design doc, import it and check its contrast. Use when the user asks for a brand or design system, or wants Kages to look like an existing product.",
   "kages-visuals": "Pick and draw the right figure in a Kage (diagram, boundary diagram, scene, chart, timeline, stepper) with real labels, layout and the right level of interactivity. Use before adding any diagram, chart or illustration.",
   "kages-page-forms": "Starting shapes for a whole page: report, answer page, research brief, decision guide, field guide and slide deck, each with its own rules. Use when deciding what kind of page a Kage should be.",
   "kages-convert": "Turn an existing source into a Kage without losing content: Markdown, CSV/JSON/spreadsheets, PDF/DOCX/text or a webpage. Use when the user supplies a file, export or URL to convert.",
@@ -167,6 +169,12 @@ ${CONVERT_FINISH}`;
   };
 }
 
+// Its references ship whole: build-form-skills packs each as "design-systems/reference/<file>".
+const designSystems = () => ({
+  "SKILL.md": skillMd("kages-design-systems", DESCRIPTIONS["kages-design-systems"], rename(body("design-systems"))),
+  ...Object.fromEntries([...forms.keys()].filter((k) => k.startsWith("design-systems/")).map((k) => [k.slice("design-systems/".length), rename(body(k))])),
+});
+
 const review = () => ({ "SKILL.md": skillMd("kages-review", DESCRIPTIONS["kages-review"], retitle(rename(body("visual-review")), "Kages review")) });
 
 const descriptionOf = (md: string) => {
@@ -174,7 +182,7 @@ const descriptionOf = (md: string) => {
   return line.startsWith('"') ? (JSON.parse(line) as string) : line;
 };
 
-/** The six skills, each as path → content relative to its own directory. `shellEscape` keeps Claude Code's
+/** The seven skills, each as path → content relative to its own directory. `shellEscape` keeps Claude Code's
  *  `! <command>` hint out of the copies for other harnesses. */
 // Pure and costly (every example, catalog and card), and MCP asks for it on each guide lookup: build once per wording.
 const built = new Map<boolean, ShippedSkill[]>();
@@ -186,11 +194,11 @@ export function shippedSkills(o: { shellEscape?: boolean } = { shellEscape: true
 
 function buildSkills(shellEscape: boolean): ShippedSkill[] {
   const kages = kagesSkillFiles({ shellEscape });
-  const files: Record<ShippedName, Record<string, string>> = { kages, "kages-design": design(), "kages-visuals": visuals(), "kages-page-forms": pageForms(), "kages-convert": convert(), "kages-review": review() };
+  const files: Record<ShippedName, Record<string, string>> = { kages, "kages-design": design(), "kages-design-systems": designSystems(), "kages-visuals": visuals(), "kages-page-forms": pageForms(), "kages-convert": convert(), "kages-review": review() };
   return SHIPPED.map((name) => ({ name, description: name === "kages" ? descriptionOf(kages["SKILL.md"]) : DESCRIPTIONS[name], files: files[name] }));
 }
 
-/** All six as one tree keyed `<skill>/<path>`, the shape of a plugin's skills/ directory. */
+/** All seven as one tree keyed `<skill>/<path>`, the shape of a plugin's skills/ directory. */
 export const skillTree = (skills: ShippedSkill[]): Record<string, string> =>
   Object.fromEntries(skills.flatMap((s) => Object.entries(s.files).map(([p, c]) => [`${s.name}/${p}`, c])));
 
@@ -212,7 +220,7 @@ export function brokenLinks(tree: Record<string, string>): string[] {
 
 export interface NamedGuide { name: string; description: string; markdown: string; files: Record<string, string>; movedTo?: string }
 
-/** Everything get_authoring_guide, MCP prompts and MCP resources answer to by name: the five task skills (the
+/** Everything get_authoring_guide, MCP prompts and MCP resources answer to by name: the six task skills (the
  *  entry skill is served per system instead) and, for one release, every pre-merge name. An old name returns its
  *  new file behind a one-line notice saying where it moved. */
 let guides: NamedGuide[] | undefined;

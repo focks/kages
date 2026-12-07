@@ -60,7 +60,7 @@ const DESIGN_WORKFLOW = `## Design before choosing blocks
 
 1. Call get_setup and verify the intended cloud workspace (or explicitly requested local mode). If not ready, complete login before creating. Then call get_context and use the workspace's real audience, evidence and constraints. Search existing Kages for reusable work.
 2. Identify the reader's task, the main takeaway and the evidence that supports it. Add a visual or interaction only when the task calls for one. Put these in brief.job, brief.primaryAction and brief.notes; set brief.mode to read, operate, persuade or experience.
-3. Choose a visual direction from the content and any supplied reference. Infer a sensible default; ask only if a missing preference materially changes the result. Use the workspace design when provided. Read the kages-design skill for the treatment, and kages-page-forms (reference/slide-deck.md) when the page is presented one slide at a time. Default to review-brief: page width:reading, plain sections with inset:0, a concise verdict, useful facts, findings with evidence and fixes, a next action, verified checks, an ordered work list and an evidence-limits footer. Omit any region the task does not need. Use a specialized format only when the reader’s job requires it; use canvas for an actual analytical workspace. Keep ordinary sections inherited; use local palettes only for meaningful emphasis. Declare the same chart colorDomain across related views so filtering and ranking do not change category colors. Labels must also convey the meaning.
+3. Choose a visual direction from the content and any supplied reference. Infer a sensible default; ask only if a missing preference materially changes the result. Build on the chosen workspace design system. Read the kages-design skill for the treatment, and kages-page-forms (reference/slide-deck.md) when the page is presented one slide at a time. Default to review-brief: page width:reading, plain sections with inset:0, a concise verdict, useful facts, findings with evidence and fixes, a next action, verified checks, an ordered work list and an evidence-limits footer. Omit any region the task does not need. Use a specialized format only when the reader’s job requires it; use canvas for an actual analytical workspace. Keep ordinary sections inherited; use local palettes only for meaningful emphasis. Declare the same chart colorDomain across related views so filtering and ranking do not change category colors. Labels must also convey the meaning.
 4. Compose a clear opening, evidence beside the claims and concrete next steps. Add a dominant visual or interaction only when it helps the reader’s task. Vary the rhythm with page, section, grid and split. Navigation is optional. Use an ordinary level:1 opening by default. A hero with palette and backdrop:wash needs a content-specific reason; ordinary chapters stay smaller. Avoid equal emphasis, repetitive cards, and diagrams added merely to fill space.
 5. Decide how alive the page should be. A report or an answer is read: keep it static, complete at rest, with no control unless it changes a real comparison (see the report form in kages-page-forms and interaction levels in kages-visuals). When the reader's job does need a control, make it change a result, chart, recommendation or explanation through state and bindings. Give diagrams meaningful labels, directional edges and role colours; interactive selection should reveal a useful detail. Prefer layout:auto for readable phone diagrams. Use imagery when it explains the subject; provide real sources and alt text.
 
@@ -90,10 +90,22 @@ const SHARING = `## Share with people
 
 share_kage sets who can open a published Kage: private (only you), workspace (you and the people you invited), link or public. To add someone to your workspace, call invite_member with their email (owner only; role viewer, the only role today). It returns a single-use link, valid 7 days, that only that Google account can accept; Kages does not send email, so give the link to the user to pass on. A viewer opens every Kage shared with workspace visibility and can comment; private Kages stay yours, and viewers cannot create or edit. list_members shows members and pending invites, remove_member revokes access from the next request, cancel_invite kills an unused link, and list_workspaces lists the workspaces you can open. CLI: \`kages members [list|invite <email>|remove <user-id>|cancel <invite-id>|workspaces]\`.`;
 
+// Only in the shipped entry skill, for the same 9,000-character cap: get_context already returns designSystems
+// with its own instruction to ask when there are several.
+const CHOOSE_DESIGN = `## Choose the workspace design system
+
+Before creating, read \`designSystems\` from get_setup or get_context: the workspace's brand design systems, each a Kage of kind design-system built on one of the systems above (\`default\` marks the one new Kages get).
+
+- One: build on it.
+- Several: ask the user which, naming each, unless the request already makes it clear (it names one, or the subject is that brand's product).
+- None, and the user wants a brand or product look: build one first with the kages-design-systems skill. Otherwise build on the system alone.
+
+Pass its id as \`design\` to create_kage, generate_kage or outline_to_kage (CLI \`kages create <file> --design <id>\`); \`design: ""\` builds on none. Read its README brand book and card before authoring (kages-design). In the hand-off, say which design system the Kage uses.`;
+
 const SKILL_DESC = "Build Kages, versioned interactive pages assembled from design-system blocks: sign-in, systems, authoring rules and the block catalog. Use for any Kages task, before the other kages-* skills.";
 
 /** What each sibling skill owns, so the entry point can route without loading them. */
-const SIBLINGS = "`kages-design` (look and copy), `kages-visuals` (figures), `kages-page-forms` (page shapes), `kages-convert` (existing sources) and `kages-review` (render and fix)";
+const SIBLINGS = "`kages-design` (look and copy), `kages-design-systems` (build a brand design system), `kages-visuals` (figures), `kages-page-forms` (page shapes), `kages-convert` (existing sources) and `kages-review` (render and fix)";
 
 const pinOf = (id: string) => `${id}@${systems[id].version.split(".")[0]}`;
 
@@ -121,7 +133,7 @@ ${choose}
 
 Set the document's \`system\` to the pin. Sign-in help: [login](${referenceRoot}/login.md).
 
-${DESIGN_WORKFLOW}
+${sys ? "" : `${CHOOSE_DESIGN}\n\n`}${DESIGN_WORKFLOW}
 ${sys ? "" : `\n${SHARING}\n`}
 ## References
 

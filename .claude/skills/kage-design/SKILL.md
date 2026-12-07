@@ -124,7 +124,9 @@ your choices. Dress the page with `set_kage_design`; do not invent a palette.
 `get_context` returns its README brand book and token card; `get_design_card {id}` has
 every token's usage note and the contrast report. Follow the README by token
 name (`color-fg-primary` on `color-bg-secondary`), never by value, and add no
-colour, type size or spacing it lacks. No README: use only its tokens.
+colour, type size or spacing it lacks. No README: use only its tokens. None
+at all and the user wants a brand or product look: build one with
+`design-systems` first.
 
 **Ground it in the subject.** Name one concrete subject, its audience and the
 page's single job. Include at least one detail only this subject has, such as

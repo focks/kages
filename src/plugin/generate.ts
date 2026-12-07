@@ -17,14 +17,14 @@ export interface Target { id: string; /** root directory of the target, relative
 
 const json = (v: unknown) => JSON.stringify(v, null, 2) + "\n";
 
-/** Skills: the six shipped skills (src/packs/shipped-skills.ts), identical in every target but for the shell hint. */
+/** Skills: the seven shipped skills (src/packs/shipped-skills.ts), identical in every target but for the shell hint. */
 function skillFiles(o: { shellEscape: boolean } = { shellEscape: true }): Files {
   const f: Files = {};
   for (const skill of shippedSkills(o)) for (const [path, content] of Object.entries(skill.files)) f[`skills/${skill.name}/${path}`] = content;
   return f;
 }
 
-const SKILLS_LINE = "Skills: `kages` (start here: sign-in, systems, authoring rules, catalog and examples), `kages-design`, `kages-visuals`, `kages-page-forms` (report, answer page, research brief, decision guide, field guide, slide deck), `kages-convert` (Markdown, data, documents, webpages) and `kages-review`.";
+const SKILLS_LINE = "Skills: `kages` (start here: sign-in, systems, authoring rules, catalog and examples), `kages-design`, `kages-design-systems` (build a brand design system from a codebase), `kages-visuals`, `kages-page-forms` (report, answer page, research brief, decision guide, field guide, slide deck), `kages-convert` (Markdown, data, documents, webpages) and `kages-review`.";
 
 function claudeTarget(o: Required<PluginOptions>): Target {
   const files: Files = skillFiles();
@@ -118,7 +118,7 @@ function codexTarget(o: Required<PluginOptions>): Target {
     extensions: { "com.openai": { interface: {
       displayName: "Kages",
       shortDescription: "Build shareable Kages",
-      longDescription: "Create versioned, interactive pages by assembling blocks from a design system, validate and preview them, and share a link. Includes six skills: start here, design, visuals, page forms, conversion and visual review.",
+      longDescription: "Create versioned, interactive pages by assembling blocks from a design system, validate and preview them, and share a link. Includes seven skills: start here, design, design systems, visuals, page forms, conversion and visual review.",
       developerName: "Kages", category: "Productivity", capabilities: ["Read", "Write"],
       websiteURL: "https://github.com/focks/kages",
       defaultPrompt: ["Use Kages to turn this document into an interactive page.", "Use Kages to build a dashboard for these figures and share it."],
