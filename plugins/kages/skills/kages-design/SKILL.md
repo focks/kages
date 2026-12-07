@@ -117,8 +117,11 @@ what must not be invented, and `list_designs` for the workspace design.
 Precedence is the user's own words, then the workspace brief and design, then
 your choices. Dress the page with `set_kage_design`; do not invent a palette.
 
-**Read the design system first.** `get_context` returns the workspace or Kage
-design system's README brand book and token card; `get_design_card {id}` has
+**Choose and read the design system first.** A design system is a Kage (kind
+`design-system`); `get_setup` and `get_context` list the workspace's as
+`designSystems`. With several, ask the user which to build on, pass its id as
+`design` to `create_kage` (none = the default), and say which you used.
+`get_context` returns its README brand book and token card; `get_design_card {id}` has
 every token's usage note and the contrast report. Follow the README by token
 name (`color-fg-primary` on `color-bg-secondary`), never by value, and add no
 colour, type size or spacing it lacks. No README: use only its tokens.

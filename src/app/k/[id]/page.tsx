@@ -8,7 +8,7 @@
 // an outsider. The Kage renders in its OWN design
 // system — the system is fixed at creation and not swappable here.
 
-import { use, useEffect, useState, useRef } from "react";
+import { Suspense, use, useEffect, useState, useRef } from "react";
 import { CommentStage } from "@/components/dashboard/comments/comment-stage";
 import { useGuestComments } from "@/components/dashboard/comments/use-guest-comments";
 import type { KageDoc, Json } from "@/engine/types";
@@ -16,6 +16,8 @@ import { KageUsage } from "@/components/dashboard/kage-usage";
 import { PublishedActions } from "@/components/dashboard/published-actions";
 import { SlidesPrint } from "@/components/dashboard/slides-print";
 import { KageRenderer } from "@/runtime/SandboxedKage";
+import { DesignPage } from "@/components/dashboard/designs/design-page";
+import { Palette } from "lucide-react";
 
 export default function SharedKagePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -56,6 +58,9 @@ export default function SharedKagePage({ params }: { params: Promise<{ id: strin
   }
   if (!doc) return <div className="grid min-h-svh place-items-center p-6 text-sm text-muted-foreground">Loading…</div>;
 
+  // A design system is a Kage with no blocks: its link opens its browsable page (Claude Artifacts' Design System view).
+  if (doc.kind === "design-system") return <DesignSystemView doc={doc} uuid={id} />;
+
   if (printView && doc.kind === "slides") return <SlidesPrint doc={doc} />;
 
   if (printView) return <div className="bg-background">
@@ -74,6 +79,9 @@ export default function SharedKagePage({ params }: { params: Promise<{ id: strin
       {/* One bar: the title on the left, the comment toggle on the right. The design system and version are machine detail, so they live in the tooltip, not the chrome. */}
       <header hidden={present} className={present ? "hidden" : "flex min-h-12 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2"}>
         <span title={doc.system} className="min-w-0 flex-1 truncate font-display text-[15px] font-[650] tracking-[-0.01em]">{doc.title}</span>
+        {/* The design system this Kage is built on, as its version pinned it. /designs/<id> resolves to its page for
+            anyone who can open it, else to the list. */}
+        {doc.resolved?.design && <a href={`/designs/${encodeURIComponent(doc.resolved.design.id)}`} className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground hover:text-foreground" title="Design system"><Palette aria-hidden className="size-3.5" />{doc.resolved.design.name}</a>}
         <PublishedActions doc={doc} uuid={id} readerState={() => readerState.current} onPresent={() => setPresent(true)} />
         <div ref={setSlot} className="flex shrink-0 items-center gap-1" />
         <KageUsage name={doc.id} uuid={id} placement="header" className="basis-full sm:basis-auto" />
@@ -83,6 +91,20 @@ export default function SharedKagePage({ params }: { params: Promise<{ id: strin
         <CommentStage doc={doc} api={guest} toolbarSlot={slot} className="min-h-0 flex-1" fill navigation onState={state => { readerState.current = state; }} />
       </div>
       {present && <button className="fixed right-3 top-3 z-40 rounded-md border border-input bg-background px-3 py-2 text-xs" onClick={() => setPresent(false)}>Exit presentation</button>}
+    </div>
+  );
+}
+
+/** A design system's /k page: the same one-bar header as any Kage (title, agent usage), then its browsable page. */
+function DesignSystemView({ doc, uuid }: { doc: KageDoc; uuid: string }) {
+  return (
+    <div className="min-h-dvh bg-background">
+      <header className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2">
+        <span className="min-w-0 flex-1 truncate font-display text-[15px] font-[650] tracking-[-0.01em]">{doc.title}</span>
+        <KageUsage name={doc.id} uuid={uuid} placement="header" className="basis-full sm:basis-auto" />
+      </header>
+      {/* The page keeps its open tab in ?tab=, and useSearchParams needs a Suspense boundary. */}
+      <Suspense><DesignPage doc={doc} uuid={uuid} /></Suspense>
     </div>
   );
 }

@@ -136,6 +136,11 @@ function chartData(role: string, p: Props): string {
  * all rows and disclosure/tab content are exported, subject to block visibility.
  * Large exports fail explicitly rather than silently dropping rows or prose. */
 export function kageMarkdown(doc: KageDoc, state?: Record<string, Json>): { markdown: string; notes: string[] } {
+  // A design system has no blocks; its readable form is its brand book (README, then each section), as written.
+  if (doc.kind === "design-system") {
+    const ds = doc.designSystem;
+    return { markdown: ['# ' + text(doc.title || doc.id), ds?.readme ?? "", ...(ds?.sections ?? []).map((x) => x.markdown)].filter(Boolean).join("\n\n") + "\n", notes: ds?.readme ? [] : ["This design system has no brand book; its tokens are in the JSON."] };
+  }
   const session = new KageSession({ ...doc, state: { ...doc.state, ...state } });
   const expanded = session.instances(), seen = new Set<string>(), notes = new Set<string>();
   const chunks: string[] = ['# ' + text(doc.title || doc.id)];

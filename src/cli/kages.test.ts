@@ -361,7 +361,7 @@ test("designs: import an Artifacts design-system folder, read its card, export i
   const src = new URL("../engine/design-system/__fixtures__/aalo/", import.meta.url).pathname;
   const imp = await cli([...ws, "designs", "import", src, "--default", "--local"]);
   assert.equal(imp.code, 0, imp.err);
-  assert.match(imp.out, /design 'aalo' imported \(revision 1\)/);
+  assert.match(imp.out, /design system 'aalo' imported as Kage aalo v1 \(\/k\/[0-9a-f-]+\)/);
   assert.match(imp.out, /roles guessed from token names/);
   assert.match((await cli([...ws, "designs", "list", "--local"])).out, /\* aalo\s+core\s+rev 1\s+Aalo\s+· 101 tokens, light\/dark, from github/);
   assert.match((await cli([...ws, "designs", "card", "aalo", "--local"])).out, /^# Aalo — design system card/);
@@ -376,6 +376,19 @@ test("designs: import an Artifacts design-system folder, read its card, export i
   assert.equal(show.definition.readme, readFileSync(join(src, "README.md"), "utf8"));
   assert.equal((await cli([...ws, "designs", "import", join(dir, "missing"), "--local"])).code, 1);
   assert.equal((await cli([...ws, "designs", "export", "ghost", "-o", out, "--local"])).code, 1);
+});
+
+test("designs: a design system is a Kage; create --design builds on one, default sets the default, migrate is idempotent", async () => {
+  const dir = tmpWorkspace(), ws = ["-C", join(dir, ".kages")];
+  const src = new URL("../engine/design-system/__fixtures__/aalo/", import.meta.url).pathname;
+  assert.equal((await cli([...ws, "designs", "import", src, "--local"])).code, 0);
+  assert.match((await cli([...ws, "designs", "import", src, "--local"])).out, /as Kage aalo v2/, "a second import is the next version");
+  const made = await cli([...ws, "create", FIXTURE, "--design", "aalo", "--local"]);
+  assert.equal(made.code, 0, made.err);
+  assert.match(made.out, /on design system Aalo \(aalo\)/);
+  assert.equal((await cli([...ws, "designs", "default", "aalo", "--local"])).code, 0);
+  assert.equal((await cli([...ws, "designs", "default", "ghost", "--local"])).code, 1);
+  assert.match((await cli([...ws, "designs", "migrate", "--local"])).out, /nothing to migrate/);
 });
 
 test("project: share is stable, link reads it back, unshare kills it", async () => {

@@ -35,6 +35,9 @@ export const designRow = (r: Row) => {
 const kageOf = (v: { name: string; uuid: string; v: number; visibility: string }) => ({ name: v.name, uuid: v.uuid, version: v.v, visibility: v.visibility, path: `/k/${v.uuid}` });
 const DEPRECATED = "Deprecated: a design system is a Kage of kind design-system now (list_kages kind:design-system, get_kage, patch_kage); this wrapper stays for old clients. ";
 
+/** The share id of a design's Kage (its /k/<uuid> page), or null for a design not yet migrated. */
+const uuidOf = (c: OpContext, r: Row) => (r.kage && c.store.head(r.kage)?.uuid) || null;
+
 /** Contrast and token problems as one-line warnings. Advice, never a block: an in-progress design must save. */
 function warningsFor(def: DesignDef, issues: TokenIssue[]): string[] {
   const out: string[] = [];
@@ -70,14 +73,14 @@ function importFiles(p: Params): Record<string, string> | string {
 export const DESIGN_OPS: OpSpec[] = [
   { name: "list_designs", summary: DEPRECATED + "The workspace's designs and design systems (colours for light and dark, type, corner radius, and for a system its token count, themes and source) and which one new Kages start in. A Kage picks one with its `design` field", params: [], run: (c) => {
     const r = c.store.listDesigns(c.author);
-    return r.ok ? ok({ designs: r.value.designs.map(designRow), default: r.value.designs.find((d) => d.default)?.id ?? null, fonts: FONTS.map((f) => ({ name: f.name, kind: f.kind })) }) : fail(r.error.code, r.error.msg);
+    return r.ok ? ok({ designs: r.value.designs.map((d) => ({ ...designRow(d), uuid: uuidOf(c, d) })), default: r.value.designs.find((d) => d.default)?.id ?? null, fonts: FONTS.map((f) => ({ name: f.name, kind: f.kind })) }) : fail(r.error.code, r.error.msg);
   } },
   { name: "get_design", summary: DEPRECATED + "One design definition (for a design system: its README brand book, sections, full tokens and roles), the complete resolved snapshot a Kage version would pin, its generated CSS and its contrast check against the 21 text pairs", params: ["id"], run: (c, p) => {
     const r = c.store.getDesign(String(p.id), c.author);
     if (!r.ok) return fail(r.error.code, r.error.msg);
     const snapshot = resolveDesign(r.value.record.def);
     const rows = designContrast(snapshot);
-    return ok({ ...designRow(r.value.record), definition: r.value.record.def, snapshot, css: designCss(snapshot), contrast: { failing: rows.filter((x) => !x.ok), checked: rows.length } });
+    return ok({ ...designRow(r.value.record), uuid: uuidOf(c, r.value.record), definition: r.value.record.def, snapshot, css: designCss(snapshot), contrast: { failing: rows.filter((x) => !x.ok), checked: rows.length } });
   } },
   { name: "set_design", summary: DEPRECATED + "Create or replace a workspace design (admin): writes the next version of its design-system Kage. `definition` is {id, name, base: core|ledger|atelier, colors?: {light?, dark?}, fonts?: {body?, display?, mono?}, radius?: {sm?, md?, lg?}}: only the roles you set change, the rest come from `base`. A design system adds readme (markdown brand book), sections [{name, markdown}], tokens (the Claude Artifacts tokens.json grammar) and roles {kages slot: token name}; prefer import_design for those. Or pass `brand` (a hex colour) to generate a complete contrast-checked palette. baseRevision: 0 = must be new; default:true makes it the design new Kages start in", params: ["definition", "brand?", "baseRevision?", "default?"], write: true, run: (c, p) => {
     let input = p.definition;

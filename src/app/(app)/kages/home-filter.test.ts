@@ -17,15 +17,15 @@ test("projects are listed after All and Pinned, sorted, de-duplicated", () => {
 });
 
 test("each choice maps to a query patch that clears the other choice", () => {
-  assert.deepEqual(filterPatch("all"), { scope: "auto", repo: "" });
-  assert.deepEqual(filterPatch("pinned"), { scope: "pinned", repo: "" });
-  assert.deepEqual(filterPatch("project:ops"), { scope: "auto", repo: "ops" });
+  assert.deepEqual(filterPatch("all"), { scope: "auto", repo: "", kind: "" });
+  assert.deepEqual(filterPatch("pinned"), { scope: "pinned", repo: "", kind: "" });
+  assert.deepEqual(filterPatch("project:ops"), { scope: "auto", repo: "ops", kind: "" });
 });
 
 test("an unknown or malformed value falls back to All", () => {
-  assert.deepEqual(filterPatch("nonsense"), { scope: "auto", repo: "" });
-  assert.deepEqual(filterPatch("project:"), { scope: "auto", repo: "" });
-  assert.deepEqual(filterPatch("project:Bad Name"), { scope: "auto", repo: "" });
+  assert.deepEqual(filterPatch("nonsense"), { scope: "auto", repo: "", kind: "" });
+  assert.deepEqual(filterPatch("project:"), { scope: "auto", repo: "", kind: "" });
+  assert.deepEqual(filterPatch("project:Bad Name"), { scope: "auto", repo: "", kind: "" });
 });
 
 test("the current query reads back as the control's value", () => {
@@ -39,4 +39,10 @@ test("the current query reads back as the control's value", () => {
 
 test("value and patch round-trip", () => {
   for (const v of ["all", "pinned", "project:ops"]) assert.equal(filterValue(filterPatch(v)), v);
+});
+
+test("design systems are a choice once the workspace has one, and read back from ?kind=", () => {
+  assert.deepEqual(filterOptions(["ops"], true).map((o) => o.value), ["all", "pinned", "kind:design-system", "project:ops"]);
+  assert.deepEqual(filterPatch("kind:design-system"), { scope: "auto", repo: "", kind: "design-system" });
+  assert.equal(filterValue({ scope: "auto", repo: "", kind: "design-system" }), "kind:design-system");
 });

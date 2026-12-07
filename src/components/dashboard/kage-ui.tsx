@@ -126,7 +126,11 @@ export function relTime(iso: string): string {
 }
 
 export interface KageCard {
-  docKind?: "page" | "slides"; slideCount?: number;
+  docKind?: "page" | "slides" | "design-system"; slideCount?: number;
+  /** A design system's cover: paper, surface, ink and accent per theme, and the fonts it sets. */
+  cover?: { light: string[]; dark: string[]; fonts: { body?: string; display?: string; mono?: string } };
+  /** The design system this Kage is built on, as its version pinned it. */
+  design?: { id: string; name: string };
   name: string; ref: string; uuid: string; repo: string; title: string; system: string; blocks: number;
   version: number; state: string; visibility: string; lastAuthor: string; createdAt: string;
   validation: { ok: boolean; errors: number; warnings: number };

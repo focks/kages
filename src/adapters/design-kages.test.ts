@@ -221,7 +221,10 @@ test("a legacy design whose id is taken by an ordinary Kage migrates under anoth
 test("no authoring UI is left: the design editor is gone and nothing imports it", () => {
   const root = new URL("../../", import.meta.url);
   assert.ok(!existsSync(new URL("src/components/dashboard/designs/design-editor.tsx", root)));
-  for (const f of ["src/components/dashboard/designs/design-page.tsx", "src/app/(app)/settings/designs-section.tsx"]) {
-    assert.doesNotMatch(readFileSync(new URL(f, root), "utf8"), /DesignEditor|design-editor|set_design|delete_design|import_design/, f);
+  // Only reading and the one default control: no op call that writes a design or changes a Kage's design.
+  for (const f of ["src/components/dashboard/designs/design-page.tsx", "src/app/(app)/settings/designs-section.tsx", "src/components/dashboard/library/detail-sheet.tsx", "src/app/k/[id]/page.tsx", "src/app/(app)/kages/page.tsx"]) {
+    const src = readFileSync(new URL(f, root), "utf8");
+    assert.doesNotMatch(src, /DesignEditor|design-editor|DesignSelect|DesignPicker/, f);
+    assert.doesNotMatch(src, /op\([^)]*"(set_design|delete_design|import_design|set_kage_design|migrate_designs)"/, f);
   }
 });

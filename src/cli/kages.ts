@@ -89,7 +89,8 @@ author  (operate on a .kage.json file, or a stored name; offline)
                                 unsupported syntax is rejected whole, drops are listed as notes
 
 manage  (your CLOUD workspace when signed in, else the local ./.kages; --local forces local)
-  create <file> [--repo r]      store a new Kage (validated + signed)
+  create <file> [--repo r] [--design <id|none>]
+                                store a new Kage (validated + signed), built on a workspace design system (none given = the default)
   patch  <name> <patch.json> [--dry-run] [--base-version n] [--advice full|quiet|off]
                                 apply RFC 6902 ops, new version; --dry-run reports what would happen
   share <name> --visibility private|workspace|link|public
@@ -140,7 +141,10 @@ workspace  (the files Kages keeps next to your project)
   designs list | show <id> [--css] | card <id> | set (--file d.json | --id i --name n [--base core|ledger|atelier] [--brand #hex]) [--default] [--base-revision n] | delete <id> | use <kage> <id|none> [--keep-system]
                                 workspace designs: colours, type and corners a Kage can wear; --brand generates a contrast-checked palette
   designs import <dir|tokens.json> [--readme README.md] [--id i] [--name n] [--base b] [--default] | export <id> -o <dir>
-                                design systems in the Claude Artifacts format: README brand book + tokens.json (DTCG maps are converted)
+                                design systems in the Claude Artifacts format: README brand book + tokens.json (DTCG maps are converted).
+                                A design system is a Kage: import creates it, then each import is its next version
+  designs default <id|none> | migrate
+                                the design system new Kages start in (admin); turn pre-Kage workspace designs into Kages
   project share <repo> [--title t] [--all] | link <repo> | unshare <repo>
                                 one link for a whole project: /r/<uuid> lists its Kages that are published with a public link (never publishes)
   doctor [--fix] [--strict] [--online] [--area a,b] [--json]
@@ -453,11 +457,16 @@ async function run(cmd: string, rest: string[], flags: ParsedArgs["flags"], ctx:
       return 0;
     }
     case "create": {
-      need(1, "create <file> [--repo r]");
+      need(1, "create <file> [--repo r] [--design <id|name|none>]");
       const doc = JSON.parse(readFileSync(rest[0], "utf8"));
       // Sent as a param: the local context's repo never reaches a cloud workspace.
       const repo = flag<string>(flags, "repo");
-      return report(await op("create_kage", { doc, ...(repo ? { repo } : {}) }, true), (d) => { out(`created ${(d as any).version.ref}`); adviceLines(d); });
+      // A workspace design system (`kages designs list`); none = the workspace default, "none" = no design system.
+      const design = flag<string>(flags, "design");
+      return report(await op("create_kage", { doc, ...(repo ? { repo } : {}), ...(design !== undefined ? { design: design === "none" ? "" : String(design) } : {}) }, true), (d) => {
+        const v = (d as { version: { ref: string; doc: { design?: string }; resolved?: { design?: { name: string } } } }).version;
+        out(`created ${v.ref}${v.resolved?.design ? ` on design system ${v.resolved.design.name} (${v.doc.design})` : ""}`); adviceLines(d);
+      });
     }
     case "share":
       need(1, "share <name> --visibility private|workspace|link|public");
@@ -777,8 +786,8 @@ async function run(cmd: string, rest: string[], flags: ParsedArgs["flags"], ctx:
         const files = readDesignFiles(src, flag<string>(flags, "readme"));
         const params = { files, ...Object.fromEntries((["id", "name", "base"] as const).filter((k) => flag<string>(flags, k)).map((k) => [k, flag<string>(flags, k)])), ...(flags.default === true ? { default: true } : {}) };
         return report(await op("import_design", params, true), (d) => {
-          const r = d as { id: string; revision: number; notes: string[]; dropped: string[]; warnings?: string[] };
-          out(`design '${r.id}' imported (revision ${r.revision})`);
+          const r = d as { id: string; revision: number; notes: string[]; dropped: string[]; warnings?: string[]; kage?: { name: string; version: number; path: string } };
+          out(`design system '${r.id}' imported as Kage ${r.kage?.name ?? r.id} v${r.kage?.version ?? r.revision}${r.kage ? ` (${r.kage.path})` : ""}`);
           for (const n of r.notes) out(`  ${n}`);
           if (r.dropped.length) { out(`  not kept (${r.dropped.length}):`); for (const x of r.dropped) out(`    - ${x}`); }
           for (const w of r.warnings ?? []) out(`! ${w}`);
@@ -795,7 +804,17 @@ async function run(cmd: string, rest: string[], flags: ParsedArgs["flags"], ctx:
         if (!name || !id) throw new Error("usage: kages designs use <kage> <design-id|none> [--keep-system]");
         return report(await op("set_kage_design", { name, design: id === "none" ? "" : id, keepSystem: flags["keep-system"] === true }, true), (d) => { const r = d as { unchanged?: boolean }; out(r.unchanged ? `${name} already has no design` : id === "none" ? `${name}: design removed (new version)` : `${name} now uses '${id}' (new version)`); });
       }
-      throw new Error(`unknown designs command '${sub}' (list, show, card, set, import, export, delete, use)`);
+      if (sub === "default") {
+        const id = rest[1]; if (!id) throw new Error("usage: kages designs default <id|none>");
+        return report(await op("set_default_design", { id: id === "none" ? "" : id }, true), (d) => { const r = d as { id: string | null; published?: boolean }; out(r.id ? `new Kages now start in '${r.id}'${r.published ? " (shared with the workspace)" : ""}` : "no default design system"); });
+      }
+      if (sub === "migrate") return report(await op("migrate_designs", {}, true), (d) => {
+        const r = d as { migrated: Array<{ id: string; kage: string }>; skipped: Array<{ id: string; reason: string }> };
+        out(r.migrated.length ? `migrated ${r.migrated.length} design(s) into design-system Kages:` : "nothing to migrate");
+        for (const m of r.migrated) out(`  ${m.id} -> Kage ${m.kage}`);
+        for (const x of r.skipped) out(`! skipped ${x.id}: ${x.reason}`);
+      });
+      throw new Error(`unknown designs command '${sub}' (list, show, card, set, import, export, delete, use, default, migrate)`);
     }
     case "project": case "projects": {
       const [sub, repo] = [rest[0], rest[1]];
