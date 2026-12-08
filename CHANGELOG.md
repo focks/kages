@@ -5,6 +5,13 @@ All notable changes are recorded here, newest first. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
+The authored `boundary-diagram` is the default figure; the auto-layout `diagram` block is kept for exploring a large graph.
+
+- **`boundary-diagram` is the default figure** (#66). The `kages-visuals` skill teaches it for architecture, flows, pipelines, guard flows, lifecycles, sequences, data flow, navigation maps and ERDs, with a new "Draw it" section (canvas per column, grid, cards, orthogonal routing, labels, phone) and a review checklist that checks lines and crossings. Mermaid imports are redrawn as boundary-diagrams. The related design, diagramming, page-form and convert skills match. Every system's catalogue now says the same: `diagram` is explore-only. Contracts and renderers are unchanged; the design-system bundle has a new pinned version.
+- Examples: architecture-explainer, reader-account-explorer, artifact-field-guide, signal-field-guide and the slides example use boundary-diagrams, with selection moved to a choice control. A new `figure-patterns` example shows a guard flow and an ERD. systems-classroom keeps `diagram` as the explore demo.
+
 ## [0.3.0] - 2026-12-08
 
 Design systems become Kages, with a shipped skill for building them; the `html` block for pasted rich text; the `slides` Kage kind; one origin at `https://getkages.com`.

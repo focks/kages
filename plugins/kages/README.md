@@ -1,6 +1,6 @@
 # Kages plugin
 
-Everything you need to author, review and refine Kages from Claude Code, installed in one step (version 0.3.0):
+Everything you need to author, review and refine Kages from Claude Code, installed in one step (version 0.4.0):
 
 - **MCP tools**: the full Kages operation set, served by the signed-in stdio server (`kages mcp`, fetched with npx).
 - Skills: `kages` (start here: sign-in, systems, authoring rules, catalog and examples), `kages-design`, `kages-design-systems` (build a brand design system from a codebase), `kages-visuals`, `kages-page-forms` (report, answer page, research brief, decision guide, field guide, slide deck), `kages-convert` (Markdown, data, documents, webpages) and `kages-review`.
