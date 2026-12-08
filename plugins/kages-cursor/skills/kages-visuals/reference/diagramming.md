@@ -42,15 +42,26 @@ layer, dashed for optional); otherwise put the meaning on the mark.
 Agents never write SVG here. The blocks below draw it; these rules keep the
 result as deliberate as a hand-drawn figure.
 
-- **Pick the block by how much you must place.** `diagram` places nodes
-  itself: flows read left to right when every rank fits the column (about 260px
-  a rank) and top to bottom otherwise, and each node can carry a mono `detail`
-  line. Use it for short pipelines, state machines and graphs; never force
-  `layout:"vertical"` on a flow. `boundary-diagram` is authored: zones, cards,
-  ports and routed edges at coordinates you choose. Use it when boundaries,
-  tables, lanes or a flow longer than the column holds carry the meaning.
-  `scene` is for custom geometry. A plan or order of work is a numbered `table`
-  or `timeline`, never a `stepper` (see `kages-visuals`).
+- **Draw figures as a `boundary-diagram`.** It is authored: zones, cards,
+  ports and routed edges at coordinates you choose, so the figure reads the way
+  the question does. It is the default for architecture, flows, pipelines,
+  approval and guard flows, lifecycles, sequences, navigation maps and ERDs.
+  The auto-layout `diagram` block picks its own ranks and rows, cannot draw a
+  boundary, and its labels shrink or drop when the column is narrow; keep it
+  for the one job it is better at, a graph of nine or more nodes the reader
+  explores (`explore:true`). `scene` is for custom geometry. A plan or order of
+  work is a numbered `table` or `timeline`, never a `stepper` (see
+  `kages-visuals`).
+
+- **Plan on a grid before coordinates.** Write the rows and columns first:
+  main path on one row, branches and stores in the row above or below their
+  owner, a corridor row (40-60 units) for returns and long jumps. Then one card
+  width per column (say 200-280), one gap (60-120, wider where an edge label
+  sits), and `x = margin + column × (width + gap)`. Zones wrap their members
+  with 20-24 units of padding and a 36-unit band at the top for the label.
+  Edges between neighbours need no `via`; an edge that changes row gets one
+  elbow at the gutter's centre; a return gets two, out into the corridor and
+  back.
 
 - **Size the canvas to the page, then let it fit.** A `boundary-diagram`
   centres in its column and scales down to fit, to no less than 72%; below that
@@ -86,6 +97,15 @@ result as deliberate as a hand-drawn figure.
   cards at one `y`), the same card width and gap in every lane, and the parties
   in the same left-to-right order. Steps that exist in only one lane leave a
   visible gap in the other, so the reader sees what was removed.
+
+- **Navigation maps and guard flows.** For an app's screens, give each area
+  its own zone (the tabs, the main flow, what sits behind a menu), cards with
+  the screen's name and at most one mono line (`PIN-gated`), entries from the
+  tabs into the flow by short elbows, a menu's pages off one vertical spine, and
+  long jumps (a home card straight to a result) through the corridor above the
+  zones. For a guard flow, put the checks on one row in the order they run,
+  each card's mono line naming its condition, and drop every deny edge to an
+  outcome card directly below its check.
 
 - **Theme through palettes, never literals.** Colour comes from a card's or
   edge's `palette` (ocean, mint, violet, amber, rose) and the system's tokens,

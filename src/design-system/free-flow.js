@@ -191,7 +191,10 @@
       shell: { use: "Optional workspace frame with sidebar, header and main regions. Omit sidebar when it is not useful; page is another root choice.", avoid: "Nested workspace shells." },
       tabs: { use: "Switch between sibling views, including primary navigation when it fits the artifact." },
       stack: { use: "Local rows and columns. Use grid for responsive collections, split for unequal panes and page for a canvas.", avoid: "Undeclared styling; gap is a token spacing step." },
-      text: { use: "Headings, short copy and long-form prose. Compose report chapters with sections; use $tpl for state-driven text." }
+      text: { use: "Headings, short copy and long-form prose. Compose report chapters with sections; use $tpl for state-driven text." },
+      // "{contract}" keeps the contract's own mechanics; "drop" removes a superseded sentence from them.
+      "boundary-diagram": { use: "The default figure for architecture, flows, guard flows, lifecycles, sequences, navigation maps and ERDs: zones for real boundaries, titled cards with mono lines, orthogonal labelled edges, a takeaway caption. For a selectable detail, bind a choice beside it. {contract}", drop: "Use when spatial boundaries, heterogeneous cards and nested endpoints carry meaning; use diagram for auto layout. " },
+      diagram: { use: "Explore-only: nine or more nodes the reader searches, zooms and selects (explore:true, selection driving another block). Draw every other figure as a boundary-diagram. {contract}", avoid: "The default figure; small or static flows, architectures, sequences or ERDs." }
     }
   };
   var originalCatalog = catalog;
@@ -203,7 +206,8 @@
       if (c.system !== "core") return; // structural system overrides keep their own guidance
       var old = "  use: " + c.agent.use + (c.agent.avoid ? " · avoid: " + c.agent.avoid : "");
       var notes = authoring.guidance[role];
-      text = text.replace(old, "  use: " + notes.use + (notes.avoid ? " · avoid: " + notes.avoid : ""));
+      var use = notes.use.replace("{contract}", c.agent.use.replace(notes.drop || "", ""));
+      text = text.replace(old, "  use: " + use + (notes.avoid ? " · avoid: " + notes.avoid : ""));
     });
     return (text.split("\n").slice(0, 2).join("\n") + "\n" + authoring.composition + "\n" + text.split("\n").slice(2).join("\n")).split("\n").map(function (line) { return line.trimEnd(); }).join("\n");
   };

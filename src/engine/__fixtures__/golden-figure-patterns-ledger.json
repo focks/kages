@@ -1,0 +1,821 @@
+{
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "system": "ledger",
+    "portable": true
+  },
+  "description": "Kage \"Figure patterns — a guard flow and an ERD\" · system ledger@2.23.0 · 8 blocks\nstate {}\n- root [core/page@1.0.0]\n  children:\n    - intro [core/section@1.1.0] title=\"Two authored figures\"\n    - flow-section [core/section@1.1.0] title=\"What stops a request\"\n      children:\n        - guards-note [core/rich-text@1.1.0]\n        - guards [core/boundary-diagram@1.2.0] label=\"An API request passes three checks before the handler runs\"\n    - erd-section [core/section@1.1.0] title=\"Where a version is stored\"\n      children:\n        - tables-note [core/rich-text@1.1.0]\n        - tables [core/boundary-diagram@1.2.0] label=\"workspaces, kages and kage_versions with their keys\"",
+  "envelope": {
+    "title": "Figure patterns — a guard flow and an ERD",
+    "root": "root",
+    "state_json": "{}",
+    "data_json": null,
+    "blocks": [
+      {
+        "id": "root",
+        "type": "page",
+        "props": {
+          "width": "wide",
+          "inset": null,
+          "gap": 8
+        },
+        "slots": {
+          "header": [],
+          "children": [
+            "intro",
+            "flow-section",
+            "erd-section"
+          ],
+          "footer": []
+        },
+        "bind": [],
+        "on": [],
+        "visible_json": null,
+        "repeat_json": null
+      },
+      {
+        "id": "intro",
+        "type": "section",
+        "props": {
+          "title": "Two authored figures",
+          "eyebrow": null,
+          "description": "Boundary diagrams drawn on a grid: the main path on one row, branches below their owner, short labels beside their own edge, one accent.",
+          "level": null,
+          "tone": null,
+          "inset": 0,
+          "gap": null,
+          "palette": null,
+          "scale": null,
+          "backdrop": null
+        },
+        "slots": {
+          "children": [],
+          "actions": []
+        },
+        "bind": [],
+        "on": [],
+        "visible_json": null,
+        "repeat_json": null
+      },
+      {
+        "id": "flow-section",
+        "type": "section",
+        "props": {
+          "title": "What stops a request",
+          "eyebrow": null,
+          "description": null,
+          "level": 2,
+          "tone": null,
+          "inset": 0,
+          "gap": 4,
+          "palette": null,
+          "scale": null,
+          "backdrop": null
+        },
+        "slots": {
+          "children": [
+            "guards-note",
+            "guards"
+          ],
+          "actions": []
+        },
+        "bind": [],
+        "on": [],
+        "visible_json": null,
+        "repeat_json": null
+      },
+      {
+        "id": "guards-note",
+        "type": "rich-text",
+        "props": {
+          "nodes_json": "[{\"kind\":\"paragraph\",\"text\":\"Read the top row left to right: that is the path a request takes when every check passes. Each refusal sits directly under the check that makes it, so no line crosses another.\"}]"
+        },
+        "slots": {},
+        "bind": [],
+        "on": [],
+        "visible_json": null,
+        "repeat_json": null
+      },
+      {
+        "id": "guards",
+        "type": "boundary-diagram",
+        "props": {
+          "label": "An API request passes three checks before the handler runs",
+          "width": 1180,
+          "height": 304,
+          "zones": null,
+          "cards": [
+            {
+              "id": "request",
+              "x": 20,
+              "y": 20,
+              "width": 180,
+              "height": 84,
+              "label": null,
+              "title": "Request",
+              "subtitle": null,
+              "lines": [
+                {
+                  "text": "POST /api/orders",
+                  "y": 60,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                }
+              ],
+              "rules": null,
+              "style": null,
+              "outline": null,
+              "palette": null,
+              "header": null,
+              "children": null
+            },
+            {
+              "id": "auth",
+              "x": 260,
+              "y": 20,
+              "width": 180,
+              "height": 84,
+              "label": null,
+              "title": "Authenticate",
+              "subtitle": null,
+              "lines": [
+                {
+                  "text": "session or token",
+                  "y": 60,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                }
+              ],
+              "rules": null,
+              "style": null,
+              "outline": null,
+              "palette": null,
+              "header": null,
+              "children": null
+            },
+            {
+              "id": "limit",
+              "x": 500,
+              "y": 20,
+              "width": 180,
+              "height": 84,
+              "label": null,
+              "title": "Rate limit",
+              "subtitle": null,
+              "lines": [
+                {
+                  "text": "60 per minute",
+                  "y": 60,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                }
+              ],
+              "rules": null,
+              "style": null,
+              "outline": null,
+              "palette": null,
+              "header": null,
+              "children": null
+            },
+            {
+              "id": "role",
+              "x": 740,
+              "y": 20,
+              "width": 180,
+              "height": 84,
+              "label": null,
+              "title": "Authorize",
+              "subtitle": null,
+              "lines": [
+                {
+                  "text": "role ≥ editor",
+                  "y": 60,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                }
+              ],
+              "rules": null,
+              "style": null,
+              "outline": null,
+              "palette": null,
+              "header": null,
+              "children": null
+            },
+            {
+              "id": "handler",
+              "x": 980,
+              "y": 20,
+              "width": 180,
+              "height": 84,
+              "label": null,
+              "title": "Handler",
+              "subtitle": null,
+              "lines": [
+                {
+                  "text": "writes the order",
+                  "y": 60,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                }
+              ],
+              "rules": null,
+              "style": null,
+              "outline": null,
+              "palette": null,
+              "header": null,
+              "children": null
+            },
+            {
+              "id": "auth-no",
+              "x": 260,
+              "y": 200,
+              "width": 180,
+              "height": 84,
+              "label": null,
+              "title": "401",
+              "subtitle": null,
+              "lines": [
+                {
+                  "text": "unauthorized",
+                  "y": 60,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                }
+              ],
+              "rules": null,
+              "style": null,
+              "outline": null,
+              "palette": "rose",
+              "header": null,
+              "children": null
+            },
+            {
+              "id": "limit-no",
+              "x": 500,
+              "y": 200,
+              "width": 180,
+              "height": 84,
+              "label": null,
+              "title": "429",
+              "subtitle": null,
+              "lines": [
+                {
+                  "text": "too many requests",
+                  "y": 60,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                }
+              ],
+              "rules": null,
+              "style": null,
+              "outline": null,
+              "palette": "rose",
+              "header": null,
+              "children": null
+            },
+            {
+              "id": "role-no",
+              "x": 740,
+              "y": 200,
+              "width": 180,
+              "height": 84,
+              "label": null,
+              "title": "403",
+              "subtitle": null,
+              "lines": [
+                {
+                  "text": "forbidden",
+                  "y": 60,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                }
+              ],
+              "rules": null,
+              "style": null,
+              "outline": null,
+              "palette": "rose",
+              "header": null,
+              "children": null
+            }
+          ],
+          "edges": [
+            {
+              "from": "request",
+              "to": "auth",
+              "fromSide": "right",
+              "toSide": "left",
+              "fromPort": null,
+              "toPort": null,
+              "via": null,
+              "style": null,
+              "palette": null,
+              "arrows": null,
+              "label": null,
+              "labelX": null,
+              "labelY": null
+            },
+            {
+              "from": "auth",
+              "to": "limit",
+              "fromSide": "right",
+              "toSide": "left",
+              "fromPort": null,
+              "toPort": null,
+              "via": null,
+              "style": null,
+              "palette": null,
+              "arrows": null,
+              "label": null,
+              "labelX": null,
+              "labelY": null
+            },
+            {
+              "from": "limit",
+              "to": "role",
+              "fromSide": "right",
+              "toSide": "left",
+              "fromPort": null,
+              "toPort": null,
+              "via": null,
+              "style": null,
+              "palette": null,
+              "arrows": null,
+              "label": null,
+              "labelX": null,
+              "labelY": null
+            },
+            {
+              "from": "role",
+              "to": "handler",
+              "fromSide": "right",
+              "toSide": "left",
+              "fromPort": null,
+              "toPort": null,
+              "via": null,
+              "style": null,
+              "palette": null,
+              "arrows": null,
+              "label": null,
+              "labelX": null,
+              "labelY": null
+            },
+            {
+              "from": "auth",
+              "to": "auth-no",
+              "fromSide": "bottom",
+              "toSide": "top",
+              "fromPort": null,
+              "toPort": null,
+              "via": null,
+              "style": null,
+              "palette": null,
+              "arrows": null,
+              "label": "no session",
+              "labelX": 360,
+              "labelY": 158
+            },
+            {
+              "from": "limit",
+              "to": "limit-no",
+              "fromSide": "bottom",
+              "toSide": "top",
+              "fromPort": null,
+              "toPort": null,
+              "via": null,
+              "style": null,
+              "palette": null,
+              "arrows": null,
+              "label": "over limit",
+              "labelX": 600,
+              "labelY": 158
+            },
+            {
+              "from": "role",
+              "to": "role-no",
+              "fromSide": "bottom",
+              "toSide": "top",
+              "fromPort": null,
+              "toPort": null,
+              "via": null,
+              "style": null,
+              "palette": null,
+              "arrows": null,
+              "label": "missing role",
+              "labelX": 840,
+              "labelY": 158
+            }
+          ],
+          "caption": "Each check either passes the request to the right or refuses it with its own status below; only a request that clears all three reaches the handler. Limits are illustrative."
+        },
+        "slots": {},
+        "bind": [],
+        "on": [],
+        "visible_json": null,
+        "repeat_json": null
+      },
+      {
+        "id": "erd-section",
+        "type": "section",
+        "props": {
+          "title": "Where a version is stored",
+          "eyebrow": null,
+          "description": null,
+          "level": 2,
+          "tone": null,
+          "inset": 0,
+          "gap": 4,
+          "palette": null,
+          "scale": null,
+          "backdrop": null
+        },
+        "slots": {
+          "children": [
+            "tables-note",
+            "tables"
+          ],
+          "actions": []
+        },
+        "bind": [],
+        "on": [],
+        "visible_json": null,
+        "repeat_json": null
+      },
+      {
+        "id": "tables-note",
+        "type": "rich-text",
+        "props": {
+          "nodes_json": "[{\"kind\":\"paragraph\",\"text\":\"Parents sit on the left. Each foreign key leaves its child table from the row of the key column and points at the parent key it references.\"}]"
+        },
+        "slots": {},
+        "bind": [],
+        "on": [],
+        "visible_json": null,
+        "repeat_json": null
+      },
+      {
+        "id": "tables",
+        "type": "boundary-diagram",
+        "props": {
+          "label": "workspaces, kages and kage_versions with their keys",
+          "width": 1160,
+          "height": 280,
+          "zones": null,
+          "cards": [
+            {
+              "id": "workspaces",
+              "x": 20,
+              "y": 20,
+              "width": 280,
+              "height": 152,
+              "label": null,
+              "title": "workspaces",
+              "subtitle": null,
+              "lines": [
+                {
+                  "text": "id  PK",
+                  "y": 74,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                },
+                {
+                  "text": "text",
+                  "y": 74,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": "end"
+                },
+                {
+                  "text": "rev",
+                  "y": 96,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                },
+                {
+                  "text": "bigint",
+                  "y": 96,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": "end"
+                },
+                {
+                  "text": "meta",
+                  "y": 118,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                },
+                {
+                  "text": "jsonb",
+                  "y": 118,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": "end"
+                },
+                {
+                  "text": "updated_at",
+                  "y": 140,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                },
+                {
+                  "text": "timestamptz",
+                  "y": 140,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": "end"
+                }
+              ],
+              "rules": null,
+              "style": null,
+              "outline": null,
+              "palette": null,
+              "header": true,
+              "children": null
+            },
+            {
+              "id": "kages",
+              "x": 420,
+              "y": 20,
+              "width": 280,
+              "height": 130,
+              "label": null,
+              "title": "kages",
+              "subtitle": null,
+              "lines": [
+                {
+                  "text": "workspace_id  PK FK",
+                  "y": 74,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                },
+                {
+                  "text": "text",
+                  "y": 74,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": "end"
+                },
+                {
+                  "text": "name  PK",
+                  "y": 96,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                },
+                {
+                  "text": "text",
+                  "y": 96,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": "end"
+                },
+                {
+                  "text": "head_seq",
+                  "y": 118,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                },
+                {
+                  "text": "bigint",
+                  "y": 118,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": "end"
+                }
+              ],
+              "rules": null,
+              "style": null,
+              "outline": null,
+              "palette": null,
+              "header": true,
+              "children": null
+            },
+            {
+              "id": "kage_versions",
+              "x": 820,
+              "y": 20,
+              "width": 320,
+              "height": 240,
+              "label": null,
+              "title": "kage_versions",
+              "subtitle": null,
+              "lines": [
+                {
+                  "text": "workspace_id  PK FK",
+                  "y": 74,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                },
+                {
+                  "text": "text",
+                  "y": 74,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": "end"
+                },
+                {
+                  "text": "name  PK FK",
+                  "y": 96,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                },
+                {
+                  "text": "text",
+                  "y": 96,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": "end"
+                },
+                {
+                  "text": "seq  PK",
+                  "y": 118,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                },
+                {
+                  "text": "bigint",
+                  "y": 118,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": "end"
+                },
+                {
+                  "text": "uuid",
+                  "y": 140,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                },
+                {
+                  "text": "text",
+                  "y": 140,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": "end"
+                },
+                {
+                  "text": "state",
+                  "y": 162,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                },
+                {
+                  "text": "text",
+                  "y": 162,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": "end"
+                },
+                {
+                  "text": "visibility",
+                  "y": 184,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                },
+                {
+                  "text": "text",
+                  "y": 184,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": "end"
+                },
+                {
+                  "text": "record",
+                  "y": 206,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": "accent",
+                  "align": null
+                },
+                {
+                  "text": "jsonb",
+                  "y": 206,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": "end"
+                },
+                {
+                  "text": "created_at",
+                  "y": 228,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": null
+                },
+                {
+                  "text": "timestamptz",
+                  "y": 228,
+                  "x": null,
+                  "font": "mono",
+                  "emphasis": null,
+                  "align": "end"
+                }
+              ],
+              "rules": null,
+              "style": null,
+              "outline": null,
+              "palette": null,
+              "header": true,
+              "children": null
+            }
+          ],
+          "edges": [
+            {
+              "from": "kages",
+              "to": "workspaces",
+              "fromSide": "left",
+              "toSide": "right",
+              "fromPort": 0.5230769230769231,
+              "toPort": 0.4473684210526316,
+              "via": null,
+              "style": null,
+              "palette": null,
+              "arrows": null,
+              "label": "n:1",
+              "labelX": 348,
+              "labelY": 80
+            },
+            {
+              "from": "kage_versions",
+              "to": "kages",
+              "fromSide": "left",
+              "toSide": "right",
+              "fromPort": 0.32916666666666666,
+              "toPort": 0.6076923076923076,
+              "via": null,
+              "style": null,
+              "palette": null,
+              "arrows": null,
+              "label": "n:1",
+              "labelX": 748,
+              "labelY": 91
+            }
+          ],
+          "caption": "Every version row keeps the full signed record, so kage_versions is the table that grows; kages only points at its head. Columns from the normalized-model migration."
+        },
+        "slots": {},
+        "bind": [],
+        "on": [],
+        "visible_json": null,
+        "repeat_json": null
+      }
+    ],
+    "kind": null,
+    "compositions_json": null
+  }
+}

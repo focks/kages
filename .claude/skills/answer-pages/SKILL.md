@@ -23,7 +23,7 @@ or raw command output gets no Kage.
    context (who, scale, today's state) as `stat` or `badge` rows.
 3. **One section per sub-question**, each heading phrased as the question it
    answers ("What is shared today", "What does each level stop"). Inside: the
-   claim in prose, then the evidence block — a `table`, `diagram`, chart or
+   claim in prose, then the evidence block — a `table`, `boundary-diagram`, chart or
    `code` — beside it, never three screens away.
 4. **A comparison matrix** when options are weighed: rows are problems or
    criteria, columns are options, cells from a closed vocabulary (yes / partly

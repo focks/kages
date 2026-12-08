@@ -15,7 +15,7 @@ so each level must earn itself.
 | Level | Reach for it when | What it requires |
 | --- | --- | --- |
 | **static** (the default) | The picture explains itself; the `caption` carries the takeaway. | Nothing. This is most diagrams. |
-| `interactive:true` | The selection *drives another block*: a detail panel, a filtered grid, a recolored section. | Bind `selected` to state, handle `select`, and make the consequence visible next to the graph. |
+| `interactive:true` | The selection *drives another block*: a detail panel, a filtered grid, a recolored section, and a `choice` control beside a static figure cannot do it. | Bind `selected` to state, handle `select`, and make the consequence visible next to the graph. |
 | `explore:true` | Nine or more nodes, or named `group`s worth collapsing; readers will genuinely search, zoom and trace. | Everything above, plus meaningful groups when grouping applies. |
 
 Two rules of thumb:
@@ -37,10 +37,14 @@ The same bar applies to selectable charts (`donut-chart`, `heatmap`,
 `funnel-chart`, `treemap`, `map`): set `interactive` only when the selection
 filters or drives something, and say so in the caption.
 
-`boundary-diagram` is a separate static form for authored zones, heterogeneous
-cards and child endpoints. Its focusable contained scroll region is navigation,
-not selectable graph state: it has no `interactive` or `explore` prop. Use the
-ordinary `diagram` ladder when selection must drive another block.
+Figures are drawn as a static `boundary-diagram` by default (see
+`diagram-authoring`). Its focusable contained scroll region is navigation, not
+selectable graph state: it has no `interactive` or `explore` prop. When a
+small figure's selection should drive a detail panel, keep the figure static
+and put the selection in a labelled `choice` or `tabs` control beside it,
+bound to the same state. Climb to the `diagram` block only for `explore`: nine
+or more nodes, or groups worth collapsing, that the reader will search, zoom
+and select.
 
 ## How version pins really work
 
@@ -59,5 +63,5 @@ A block `type` accepts `name`, `name@major[.minor]` and `system/name@major`
   version of a role is the wrong tool, not to change its look.
 
 So "give me the simpler diagram" is never an older version: the head contract
-is all the levels in one block, and the simple diagram is the same `diagram`
-with the chrome left off.
+is all the levels in one block. The simpler figure is a static
+`boundary-diagram`.

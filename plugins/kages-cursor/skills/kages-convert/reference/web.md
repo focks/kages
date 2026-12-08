@@ -8,6 +8,6 @@ Clarify only if needed whether the user wants a faithful conversion of their sup
 
 ## Recompose with native blocks
 
-Map headings and prose to section/rich-text, chapter navigation to guide, alternatives to tabs, FAQs to disclosure, real datasets to charts/tables, and understandable relationships to diagram. Use canvas lead/support for a tool or dashboard. Inspect contracts and examples through get_authoring_guide. Kages never executes the source HTML/CSS/JavaScript, embeds arbitrary websites, or inherits their backend services.
+Map headings and prose to section/rich-text, chapter navigation to guide, alternatives to tabs, FAQs to disclosure, real datasets to charts/tables, and understandable relationships to a boundary-diagram (see kages-visuals). Use canvas lead/support for a tool or dashboard. Inspect contracts and examples through get_authoring_guide. Kages never executes the source HTML/CSS/JavaScript, embeds arbitrary websites, or inherits their backend services.
 
 Use real image sources only when accessible and appropriate; resolve relative URLs against the original page and preserve alt text/captions. Replace an unavailable form, login or backend action with an explicit explanation or a link to the original service. Do not create decorative controls that imply a working action. If a necessary behavior has no installed contract, state the gap rather than inventing a block type.

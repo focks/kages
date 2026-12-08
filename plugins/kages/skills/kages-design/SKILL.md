@@ -143,14 +143,14 @@ brand colour with a workspace design. Running text stays at reading width
 (`page` `width:"reading"`).
 
 **Use blocks instead of hand-building them.** When a block exists for the job
-(`table`, `data-grid`, a chart, `diagram`, `timeline`, `stepper`, `deck`,
+(`table`, `data-grid`, a chart, `boundary-diagram`, `timeline`, `stepper`, `deck`,
 `references`), use it. Do not imitate one with nested cards and text. A
 composition is for a pattern you repeat inside this document, not a substitute
 for a missing block.
 
 **Sketch elsewhere, build in blocks.** To work out a system's shape first, an
 installed Archify (`archify` skill) can sketch it from code or a description.
-Carry the nodes and edges into a `diagram` block or `kages from-mermaid`; never
+Carry the nodes and edges into a `boundary-diagram` (`kages-visuals`); never
 put Archify's HTML into a Kage (`kages-visuals`).
 
 **Choose tone deliberately.** `tone` and `palette` mark meaning: one accent
@@ -195,7 +195,7 @@ row.
 object. Use it for the one element that needs setting apart. Open with `stat`
 tiles only when those figures are the point of the page.
 
-**Draw diagrams and charts to scale.** Diagrams follow `kages-visuals/reference/diagramming.md`: depict the mechanism, label the arrows, align to a grid, caption the claim.
+**Draw diagrams to scale.** Draw figures as a `boundary-diagram` and follow `kages-visuals/reference/diagramming.md`: depict the mechanism, zones only for real boundaries, label the arrows, align to a grid, caption the claim.
 
 **Draw charts to scale.** Follow `kages-design/reference/coherent-presentation.md`: one scale, labels that
 name values the chart reaches, a `takeaway` beside each chart and a `source`.

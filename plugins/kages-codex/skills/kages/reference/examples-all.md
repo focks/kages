@@ -37,4 +37,5 @@ Capability demonstrations the app seeds and the tests check. They are not templa
 - [Evidence Workbench — explore, import and compare](examples/evidence-workbench.kage.json) — operate
 - [Signal Field Guide — evidence you can explore](examples/signal-field-guide.kage.json) — read
 - [Systems Classroom — explore a living diagram](examples/systems-classroom.kage.json) — experience
+- [Figure patterns — a guard flow and an ERD](examples/figure-patterns.kage.json) — read
 - [Illustrative system boundaries](examples/system-boundary-example.kage.json) — read
