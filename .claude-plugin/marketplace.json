@@ -10,7 +10,7 @@
       "name": "kages",
       "source": "./plugins/kages",
       "description": "MCP tools for the Kages operation set, the authoring skills, improvement moves and an edit hook.",
-      "version": "0.3.0"
+      "version": "0.4.0"
     }
   ]
 }
