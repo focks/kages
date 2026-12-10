@@ -37,11 +37,11 @@ test("consumer needs select all three recommendations and reset restores the sta
   assert.equal(s.getState().ownData, false);
 });
 
-test("diagram selection changes the explanation and the colour to match the selected role", () => {
+test("picking a role changes the explanation and the colour to match it", () => {
   const s = new KageSession(showcaseExamples()[0]);
-  s.dispatch("flow", "select", { id: "provider" });
+  s.dispatch("role", "change", { value: "provider" });
   const id = Object.keys(s.instances().blocks).find(id => id.startsWith("detail~"))!;
-  assert.equal(s.read("flow")?.selected, "provider");
+  assert.equal(s.read("role")?.value, "provider");
   assert.equal(s.read(id)?.title, "You own the relationship");
   assert.equal(s.read(id)?.palette, "violet");
 });

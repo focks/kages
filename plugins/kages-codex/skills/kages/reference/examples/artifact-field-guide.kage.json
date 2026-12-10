@@ -197,61 +197,120 @@
       "type": "alert",
       "props": {
         "title": "How to use this guide",
-        "text": "Choose a chapter in the rail or use the next/previous links. Explore the map, tick the review checklist, then filter the caveats. Your choices stay while you move between chapters.",
+        "text": "Choose a chapter in the rail or use the next/previous links. Read the map, pick a layer, tick the review checklist, then filter the caveats. Your choices stay while you move between chapters.",
         "tone": "info"
       }
     },
     "flow": {
-      "type": "diagram",
+      "type": "boundary-diagram",
       "props": {
         "label": "From authoring to a reader",
-        "interactive": true,
-        "caption": "Select a layer to see its responsibility. Color follows the selected layer.",
-        "nodes": [
+        "caption": "An agent writes a document, the shared engine checks and renders it, and the reader works with the result. Each layer keeps its colour below.",
+        "width": 840,
+        "height": 128,
+        "cards": [
           {
             "id": "author",
-            "label": "Authoring agent",
-            "group": "Intent",
-            "palette": "violet"
+            "title": "Authoring agent",
+            "x": 20,
+            "y": 20,
+            "width": 200,
+            "height": 84,
+            "palette": "violet",
+            "lines": [
+              {
+                "text": "intent",
+                "y": 60,
+                "font": "mono"
+              }
+            ]
           },
           {
             "id": "engine",
-            "label": "Shared engine",
-            "group": "Contracts",
-            "palette": "ocean"
+            "title": "Shared engine",
+            "x": 320,
+            "y": 20,
+            "width": 200,
+            "height": 84,
+            "palette": "ocean",
+            "lines": [
+              {
+                "text": "contracts",
+                "y": 60,
+                "font": "mono"
+              }
+            ]
           },
           {
             "id": "reader",
-            "label": "Reader & controls",
-            "group": "Experience",
-            "palette": "mint"
+            "title": "Reader & controls",
+            "x": 620,
+            "y": 20,
+            "width": 200,
+            "height": 84,
+            "palette": "mint",
+            "lines": [
+              {
+                "text": "experience",
+                "y": 60,
+                "font": "mono"
+              }
+            ]
           }
         ],
         "edges": [
           {
             "from": "author",
             "to": "engine",
-            "label": "document"
+            "fromSide": "right",
+            "toSide": "left",
+            "label": "document",
+            "labelX": 230,
+            "labelY": 54
           },
           {
             "from": "engine",
             "to": "reader",
-            "label": "render"
+            "fromSide": "right",
+            "toSide": "left",
+            "label": "render",
+            "labelX": 540,
+            "labelY": 54
+          }
+        ]
+      }
+    },
+    "layer-pick": {
+      "type": "choice",
+      "props": {
+        "label": "Read about a layer",
+        "options": [
+          {
+            "value": "author",
+            "label": "Authoring agent"
+          },
+          {
+            "value": "engine",
+            "label": "Shared engine"
+          },
+          {
+            "value": "reader",
+            "label": "Reader & controls"
           }
         ]
       },
       "bind": {
-        "selected": {
+        "value": {
           "$state": "layer"
         }
       },
       "on": {
-        "select": [
+        "change": [
           {
             "do": "set",
             "path": "layer",
             "value": {
-              "$event": "id"
+              "$event": "value"
             }
           }
         ]
@@ -870,6 +929,7 @@
           "overview-intro",
           "overview-note",
           "flow",
+          "layer-pick",
           "layer-detail"
         ]
       }

@@ -1,7 +1,7 @@
 {
-  "base": "/ds/versions/2442e99b5d87c8b8d8d45312c785084b3b394780622e88e3677a543e9bc9ac51",
+  "base": "/ds/versions/8b878ebc3e4e69123130b31fdbcaacb027c245a0afe19aeacf298b5d6d4be409",
   "integrity": {
-    "bundle.js": "sha384-CxOaTGHfT4NFpVgfL9g5X+kVFC8KqRBgJc3/bssfjrQRVmubreUvZtbrIdWSuEc4",
+    "bundle.js": "sha384-FZwrYwAvENFYjfQBi7UwMyjLJeGYUr1HdzyBmZDDqGLxH+Qr3oQCyP3AqiToTNKF",
     "bundle.css": "sha384-bnK2VuKAfkIUr3HGeVX9YglFTfx7OVDu1BgBqUd4z+SAheOoy97ASiAHD6uFTvau",
     "tokens.css": "sha384-si2CvdRmXAHbowURyyaaOwR9xFjb0oziwQd2sDh/X5oJO1M6z7dIkNKYKV/nYBly"
   },

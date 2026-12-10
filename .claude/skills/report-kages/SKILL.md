@@ -61,9 +61,9 @@ whole job, the interaction budget was spent right.
    when those numbers are the point; captions in sentences.
 3. **Urgent findings first.** Prefer a table with when / finding / evidence / fix, followed by any concrete next action and a verified-working table. Use one section per topic, level 2, heading phrased as what the section
    establishes. Inside: the claim in prose, then its evidence — `table`,
-   chart, `diagram`, `code` — *beside* the claim, never three screens away.
+   chart, `boundary-diagram`, `code` — *beside* the claim, never three screens away.
    Say what each evidence block shows and where it came from. `code`,
-   `diagram` and `image` have a `caption` prop; charts use `takeaway` and
+   `boundary-diagram` and `image` have a `caption` prop; charts use `takeaway` and
    `source`; a `table` has neither, so follow it with `text` at
    `variant:"caption"`.
 4. **Closed vocabularies in cells.** A comparison or status matrix uses a

@@ -9,7 +9,7 @@
     "audience": "A data provider considering access for an external consumer",
     "job": "Understand ownership, decide which account fits, and explore warehouse usage.",
     "primaryAction": "Change the consumer's needs and inspect the recommendation.",
-    "notes": "Violet = provider, ocean = access, mint = consumer, amber = usage. A selectable diagram anchors the explanation. Calculator defaults are illustrative, not rates or measurements.",
+    "notes": "Violet = provider, ocean = access, mint = consumer, amber = usage. A role picker beside a static diagram anchors the explanation. Calculator defaults are illustrative, not rates or measurements.",
     "evidence": [
       {
         "block": "flow",
@@ -76,7 +76,7 @@
       "props": {
         "eyebrow": "Snowflake / Reader accounts",
         "title": "Your data. Their questions. Your compute bill.",
-        "description": "Explore who owns what, decide whether a reader account fits, and see how warehouse usage changes the commitment.",
+        "description": "See who owns what, decide whether a reader account fits, and see how warehouse usage changes the commitment.",
         "level": 1,
         "scale": "hero",
         "palette": "ocean",
@@ -93,7 +93,7 @@
       "type": "text",
       "props": {
         "variant": "caption",
-        "text": "An interactive field guide · Select a node. Change a scenario. See what follows."
+        "text": "An interactive field guide · Pick a role. Change a scenario. See what follows."
       }
     },
     "flow-region": {
@@ -107,64 +107,121 @@
       "slots": {
         "children": [
           "flow",
+          "role",
           "detail"
         ]
       }
     },
     "flow": {
-      "type": "diagram",
+      "type": "boundary-diagram",
       "props": {
         "label": "Provider account grants access through a share to a reader account",
-        "layout": "auto",
-        "interactive": true,
-        "caption": "Select any node to explore its role. Colour follows that role throughout this guide.",
-        "nodes": [
+        "caption": "The provider owns and pays for the reader account; the reader only sees what the share exposes. Each role keeps its colour throughout this guide.",
+        "width": 1040,
+        "height": 128,
+        "cards": [
           {
             "id": "provider",
-            "label": "Provider account",
-            "group": "OWNER · VIOLET",
-            "palette": "violet"
+            "title": "Provider account",
+            "x": 20,
+            "y": 20,
+            "width": 240,
+            "height": 84,
+            "palette": "violet",
+            "lines": [
+              {
+                "text": "owns, pays credits",
+                "y": 60,
+                "font": "mono"
+              }
+            ]
           },
           {
             "id": "share",
-            "label": "Share",
-            "group": "ACCESS · OCEAN",
-            "palette": "ocean"
+            "title": "Share",
+            "x": 400,
+            "y": 20,
+            "width": 240,
+            "height": 84,
+            "palette": "ocean",
+            "lines": [
+              {
+                "text": "read-only objects",
+                "y": 60,
+                "font": "mono"
+              }
+            ]
           },
           {
             "id": "reader",
-            "label": "Reader account",
-            "group": "CONSUMER · MINT",
-            "palette": "mint"
+            "title": "Reader account",
+            "x": 780,
+            "y": 20,
+            "width": 240,
+            "height": 84,
+            "palette": "mint",
+            "lines": [
+              {
+                "text": "queries only",
+                "y": 60,
+                "font": "mono"
+              }
+            ]
           }
         ],
         "edges": [
           {
             "from": "provider",
             "to": "share",
+            "fromSide": "right",
+            "toSide": "left",
             "label": "grants access",
-            "palette": "violet"
+            "labelX": 274,
+            "labelY": 54
           },
           {
             "from": "share",
             "to": "reader",
+            "fromSide": "right",
+            "toSide": "left",
             "label": "shared data",
-            "palette": "ocean"
+            "labelX": 662,
+            "labelY": 54
+          }
+        ]
+      }
+    },
+    "role": {
+      "type": "choice",
+      "props": {
+        "label": "Read about a role",
+        "options": [
+          {
+            "value": "provider",
+            "label": "Provider account"
+          },
+          {
+            "value": "share",
+            "label": "Share"
+          },
+          {
+            "value": "reader",
+            "label": "Reader account"
           }
         ]
       },
       "bind": {
-        "selected": {
+        "value": {
           "$state": "node"
         }
       },
       "on": {
-        "select": [
+        "change": [
           {
             "do": "set",
             "path": "node",
             "value": {
-              "$event": "id"
+              "$event": "value"
             }
           }
         ]

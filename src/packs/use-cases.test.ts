@@ -57,15 +57,15 @@ test("flashcards: search narrows the deck, and every card keeps its own answer c
   assert.equal(instances(s, "card~").length, 0); assert.ok(shown(s, "none"));
 });
 
-test("architecture explainer: selecting a part of the diagram describes it", () => {
+test("architecture explainer: picking a part of the service describes it", () => {
   const s = session("architecture-explainer");
   assert.equal(instances(s, "part-row~").length, 1, "one part is described at the start");
-  s.dispatch("map", "select", { id: "db" });
+  s.dispatch("picker", "change", { value: "db" });
   const row = instances(s, "part-row~")[0], role = instances(s, "part-role~")[0], links = instances(s, "part-links~")[0];
   assert.equal(s.read(row)?.title, "Database");
   assert.match(String(s.read(role)?.text), /records that must not be lost/);
   assert.equal(s.read(links)?.text, "Talks to: API");
-  s.dispatch("map", "select", { id: "nope" });
+  s.dispatch("picker", "change", { value: "nope" });
   assert.equal(instances(s, "part-row~").length, 0); assert.ok(shown(s, "part"), "an unknown selection falls back to the prompt");
 });
 

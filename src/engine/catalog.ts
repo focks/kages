@@ -29,9 +29,12 @@ export function catalog(systemId: string): string {
     // New authoring guidance must reach catalog-only clients too. Published
     // refs keep their metadata, and structural Ledger/Atelier overrides keep
     // their specific advice rather than inheriting Core's presentation notes.
-    const guidance = authoring.guidance as Record<string, { use: string; avoid?: string }>;
+    // "{contract}" keeps the contract's own use text in an override, minus its superseded "drop" sentence.
+    const guidance = authoring.guidance as Record<string, { use: string; avoid?: string; drop?: string }>;
     const notes = c.system === "core" ? guidance[name] ?? c.agent : c.agent;
-    if (notes.use) out.push("  use: " + notes.use + (notes.avoid ? " · avoid: " + notes.avoid : ""));
+    const drop = "drop" in notes ? String(notes.drop ?? "") : "";
+    const use = notes.use?.replace("{contract}", String(c.agent.use ?? "").replace(drop, ""));
+    if (use) out.push("  use: " + use + (notes.avoid ? " · avoid: " + notes.avoid : ""));
   });
   return out.map((line) => line.trimEnd()).join("\n");
 }

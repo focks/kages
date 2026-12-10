@@ -18,21 +18,21 @@ palettes provide contrast-checked light/dark tokens; do not hardcode raw colors
 into document data. `scale:hero`, `level:1`, and `backdrop:wash` create a strong
 opening. Keep ordinary chapters quieter. `inherit` preserves workspace branding.
 
-Use `diagram` nodes `{id,label,group?,palette?}` and edges
-`{from,to,label?,palette?}` for directed relationships. Auto layout layers DAGs
-by edges and switches to vertical on narrow containers. Cycles use a grid;
-complex graphs can scroll. For automatic `diagram`, explicit x/y retains an older geometry renderer.
-Use `boundary-diagram` for authored zones, rich cards and child endpoints;
-its explicit coordinates are the supported form for that task. Avoid a giant architecture map
-when several small diagrams would explain the relationships better.
+Draw figures as a `boundary-diagram` (`diagram-authoring`): zones for real
+boundaries, cards with a title and mono detail lines, orthogonal edges with
+short labels, one card in the role colour that carries the point. Its
+coordinates are authored, so the figure reads the way the question does and
+scrolls at full size on a phone. The auto-layout `diagram` block is only for a
+large graph the reader explores. Avoid a giant architecture map when several
+small figures would explain the relationships better.
 
-Most diagrams should stay static with the takeaway in the caption; the
-static → interactive → explore ladder is `graph-interaction-levels`, and lint
-(`selection-unused`, `needless-explore`) holds the floor. When a graph does
-earn interaction, set `interactive:true`, bind `selected` to state, and handle
-`select` (`$event:id`) to update a detail panel. The entire node supports click,
-Enter, and Space. Give controls a consequence, an alternate state, and reset.
-Use the `reader-account-explorer` starter as the complete reference.
+Most figures stay static with the takeaway in the caption; the static →
+interactive → explore ladder is `graph-interaction-levels`, and lint
+(`selection-unused`, `needless-explore`) holds the floor. When the reader
+should pick a part and read about it, keep the figure static and put a
+labelled `choice` beside it, bound to the state that drives the detail panel
+(the `reader-account-explorer` starter). Give controls a consequence, an
+alternate state, and reset.
 
 Validate and lint, then screenshot at 390 and 1200 pixels and in dark mode.
 Inspect the images; test the primary interaction, changed result and reset in
