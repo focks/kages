@@ -20,13 +20,17 @@ export function legacyHostRedirect(host: string, url: URL): string | null {
 
 /** The signed-in home. `/` is the landing page for everyone; the Kages list lives here. */
 export const DASHBOARD = "/kages";
+export const AUTH_CALLBACK_PATH = "/auth/callback";
+export const AUTH_RETURN_COOKIE = "kages-auth-return";
 
 /** A local path a redirect may follow (same rule as web-safety's safeNext, without needing an origin). */
 const localPath = (p: string | null): p is string => !!p && p.startsWith("/") && !p.startsWith("//") && !/[\\\u0000-\u001f]/.test(p);
 
 /** Where the OAuth callback sends a fresh session when the sign-in named no destination. */
-export function callbackNext(params: URLSearchParams): string {
-  return params.get("next") || DASHBOARD;
+export function callbackNext(params: URLSearchParams, browserReturn?: string): string {
+  const next = params.get("next");
+  if (localPath(next)) return next;
+  return browserReturn && localPath(browserReturn) ? browserReturn : DASHBOARD;
 }
 
 /** The callback URL for an OAuth `code` that landed on the wrong path, or null. Supabase falls back to its Site
@@ -37,9 +41,10 @@ export function authCodeRedirect(url: URL, signedIn: boolean): string | null {
   const code = url.searchParams.get("code");
   if (!code || signedIn || /^\/(auth|api)(\/|$)/.test(url.pathname)) return null;
   const next = url.searchParams.get("next");
-  const to = new URL("/auth/callback", url);
+  const to = new URL(AUTH_CALLBACK_PATH, url);
   to.searchParams.set("code", code);
-  to.searchParams.set("next", localPath(next) ? next : DASHBOARD);
+  // A fabricated default would override the return path saved before OAuth.
+  if (localPath(next)) to.searchParams.set("next", next);
   return to.toString();
 }
 
