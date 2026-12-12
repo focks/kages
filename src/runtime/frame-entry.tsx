@@ -5,6 +5,7 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { EmbeddedKageRenderer, type KageRendererProps } from "./EmbeddedKageRenderer.tsx";
 import type { HostBridge } from "../host/bridge.ts";
+import { playRequest } from "./play.ts";
 
 const root = createRoot(document.getElementById("root")!);
 let port: MessagePort | undefined;
@@ -14,6 +15,8 @@ let revision = 0;
 let renderStarted = 0;
 let firstSlideMs: number | undefined;
 let current: KageRendererProps | undefined;
+// Set by the host on each render: only a host that draws a player says so; raw embeds never do.
+let player = false;
 let sequence = 0;
 const pending = new Map<number, (v: unknown) => void>();
 const rpc = (method: string, args: unknown[]) => new Promise<unknown>(resolve => {
@@ -50,6 +53,7 @@ window.addEventListener("message", event => {
     if (data.type !== "render") return;
     renderStarted = performance.now(); firstSlideMs = undefined;
     current = data.props as KageRendererProps;
+    player = data.player === true;
     document.documentElement.dataset.kagesChapter = typeof data.chapter === "string" && /^(?:[a-z][a-z0-9-]{0,47}|[1-9][0-9]?)$/.test(data.chapter) ? data.chapter : "";
     document.documentElement.classList.toggle("dark", !!data.dark);
     root.render(<EmbeddedKageRenderer key={++revision} {...current} bridge={bridge} onState={state => port!.postMessage({ type: "state", state })} />);
@@ -60,6 +64,13 @@ window.addEventListener("message", event => {
 window.addEventListener("kages-navigate", ((event: CustomEvent) => {
   const chapter = event.detail?.chapter;
   if (typeof chapter === "string" && /^(?:[a-z][a-z0-9-]{0,47}|[1-9][0-9]?)$/.test(chapter)) port?.postMessage({ type: "navigate", chapter, mode: event.detail?.mode });
+}) as EventListener);
+// Cancelling tells the youtube block the host will play it; otherwise its link opens YouTube in a new tab.
+window.addEventListener("kages-play", ((event: CustomEvent) => {
+  const request = playRequest(event.detail);
+  if (!request || !player || !port) return;
+  event.preventDefault();
+  port.postMessage({ type: "play", ...request });
 }) as EventListener);
 // Union display:contents wrappers so discussion pins keep their semantic anchors.
 function rectOf(el: Element, depth = 0): DOMRect | { left: number; top: number; width: number; height: number } | null {

@@ -186,3 +186,20 @@ and the rules that keep it:
   place. `src/design-system/lists.test.ts` fails when 4x the rows take much more than 4x as long.
 - **Screenshots.** The artifact is a cross-process iframe, and Chrome does not paint it beyond the viewport that was set
   when it loaded, so `kages screenshot` grows the viewport to the page height and captures without `captureBeyondViewport`.
+
+## Third-party players (`youtube`)
+
+A YouTube iframe cannot play inside the artifact frame: the frame has an opaque origin and
+sends no referrer, so YouTube answers with error 153 (verified in Chrome). Never add a
+`frame-src` to the sandbox CSP to "fix" this. The `youtube` block is a facade (thumbnail from
+`i.ytimg.com` + a link to `youtube.com/watch`), and playback crosses to the host:
+
+- The block dispatches a cancelable `kages-play` window event `{provider, id, start, portrait, title}`.
+- `frame-entry.tsx` cancels it and posts `{type: "play"}` only when the host's `render` message
+  said `player: true`; `SandboxedKage` sends that and draws `VideoLightbox` (native modal
+  `<dialog>`, `youtube-nocookie.com`, Escape/backdrop/Close). Raw embeds (`embed-html.ts`) never
+  announce a player, so the link's default (new tab) runs there.
+- Both boundaries rebuild the request with `playRequest()` (`src/runtime/play.ts`): only an
+  11-character id reaches the player URL, never an author's string.
+- A lightbox must not `close()` in an effect cleanup: React re-runs effects in development and
+  the queued `close` event dismisses the remounted dialog.

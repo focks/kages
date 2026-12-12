@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Kages","components":[{"name":"CoreShell"},{"name":"CoreSidebar"},{"name":"CoreDropdown"},{"name":"CoreTabs"},{"name":"CoreButton"},{"name":"CoreTextInput"},{"name":"CoreCard"},{"name":"CoreStack"},{"name":"CoreText"},{"name":"CoreBadge"},{"name":"CoreStat"},{"name":"CoreTable"},{"name":"LedgerSidebar"},{"name":"LedgerDropdown"},{"name":"LedgerTabs"},{"name":"LedgerButton"},{"name":"LedgerCard"},{"name":"LedgerStat"},{"name":"AtelierSidebar"},{"name":"AtelierDropdown"},{"name":"AtelierTabs"},{"name":"AtelierButton"},{"name":"AtelierCard"},{"name":"AtelierStat"},{"name":"KageRenderer"},{"name":"CorePage"},{"name":"CoreSection"},{"name":"CoreGrid"},{"name":"CoreSplit"},{"name":"CoreImage"},{"name":"CoreCode"},{"name":"CoreList"},{"name":"CoreDivider"},{"name":"CoreTextarea"},{"name":"CoreSlider"},{"name":"CoreCheckbox"},{"name":"CoreBarChart"},{"name":"CoreSectionV2"},{"name":"CoreComposition"},{"name":"CoreLink"},{"name":"CoreRichText"},{"name":"CoreTextField"},{"name":"CoreNumberInput"},{"name":"CoreDateInput"},{"name":"CoreChoice"},{"name":"CoreMultiselect"},{"name":"CoreForm"},{"name":"CoreScene"},{"name":"CoreDiagram"},{"name":"CoreLineChart"},{"name":"CoreScatterChart"},{"name":"CoreDiagramV2"},{"name":"CoreAreaChart"},{"name":"CoreDonutChart"},{"name":"CoreGauge"},{"name":"CoreSparkline"},{"name":"CoreHeatmap"},{"name":"CoreAlert"},{"name":"CoreAccordion"},{"name":"CoreStepper"},{"name":"CoreTimeline"},{"name":"CoreModal"},{"name":"CoreSwitch"},{"name":"CoreCombobox"},{"name":"CoreTree"},{"name":"CoreDataGrid"},{"name":"CoreKanban"},{"name":"CoreCalendar"},{"name":"CoreCarousel"},{"name":"CoreMarkdown"},{"name":"CoreMath"},{"name":"CoreDeck"},{"name":"CoreSlides"},{"name":"CoreSlide"},{"name":"CoreComboChart"},{"name":"CoreStackedBarChart"},{"name":"CoreFunnelChart"},{"name":"CoreTreemap"},{"name":"CoreSankey"},{"name":"CoreMap"},{"name":"CoreTabPanel"},{"name":"CoreCodeTabs"},{"name":"CoreAnchor"},{"name":"CoreToc"},{"name":"CoreVideo"},{"name":"CoreAudio"},{"name":"CoreGallery"},{"name":"CoreGlossary"},{"name":"CoreReferences"},{"name":"CoreDateRange"},{"name":"CoreFileUpload"},{"name":"CoreGuide"},{"name":"CoreDisclosure"},{"name":"CoreCanvas"},{"name":"CoreTableV2"},{"name":"CoreCartesianPlot"},{"name":"CoreGraphExplorer"},{"name":"CoreGraphExplorerV2"},{"name":"CoreHistogram"},{"name":"CoreBoxPlot"},{"name":"CoreWaterfall"},{"name":"CoreSmallMultiples"},{"name":"CoreCsvImport"},{"name":"CoreSourceStatus"},{"name":"CoreCanvasV2"},{"name":"CoreGuideV2"},{"name":"CorePreciseDiagram"},{"name":"CoreGraphExplorerV3"},{"name":"CoreGraphExplorerV4"},{"name":"CoreBoundaryDiagramV2"},{"name":"CoreBoundaryDiagram"},{"name":"CoreBoundaryDiagramV3"},{"name":"CoreHtml"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Kages","components":[{"name":"CoreShell"},{"name":"CoreSidebar"},{"name":"CoreDropdown"},{"name":"CoreTabs"},{"name":"CoreButton"},{"name":"CoreTextInput"},{"name":"CoreCard"},{"name":"CoreStack"},{"name":"CoreText"},{"name":"CoreBadge"},{"name":"CoreStat"},{"name":"CoreTable"},{"name":"LedgerSidebar"},{"name":"LedgerDropdown"},{"name":"LedgerTabs"},{"name":"LedgerButton"},{"name":"LedgerCard"},{"name":"LedgerStat"},{"name":"AtelierSidebar"},{"name":"AtelierDropdown"},{"name":"AtelierTabs"},{"name":"AtelierButton"},{"name":"AtelierCard"},{"name":"AtelierStat"},{"name":"KageRenderer"},{"name":"CorePage"},{"name":"CoreSection"},{"name":"CoreGrid"},{"name":"CoreSplit"},{"name":"CoreImage"},{"name":"CoreCode"},{"name":"CoreList"},{"name":"CoreDivider"},{"name":"CoreTextarea"},{"name":"CoreSlider"},{"name":"CoreCheckbox"},{"name":"CoreBarChart"},{"name":"CoreSectionV2"},{"name":"CoreComposition"},{"name":"CoreLink"},{"name":"CoreRichText"},{"name":"CoreTextField"},{"name":"CoreNumberInput"},{"name":"CoreDateInput"},{"name":"CoreChoice"},{"name":"CoreMultiselect"},{"name":"CoreForm"},{"name":"CoreScene"},{"name":"CoreDiagram"},{"name":"CoreLineChart"},{"name":"CoreScatterChart"},{"name":"CoreDiagramV2"},{"name":"CoreAreaChart"},{"name":"CoreDonutChart"},{"name":"CoreGauge"},{"name":"CoreSparkline"},{"name":"CoreHeatmap"},{"name":"CoreAlert"},{"name":"CoreAccordion"},{"name":"CoreStepper"},{"name":"CoreTimeline"},{"name":"CoreModal"},{"name":"CoreSwitch"},{"name":"CoreCombobox"},{"name":"CoreTree"},{"name":"CoreDataGrid"},{"name":"CoreKanban"},{"name":"CoreCalendar"},{"name":"CoreCarousel"},{"name":"CoreMarkdown"},{"name":"CoreMath"},{"name":"CoreDeck"},{"name":"CoreSlides"},{"name":"CoreSlide"},{"name":"CoreComboChart"},{"name":"CoreStackedBarChart"},{"name":"CoreFunnelChart"},{"name":"CoreTreemap"},{"name":"CoreSankey"},{"name":"CoreMap"},{"name":"CoreTabPanel"},{"name":"CoreCodeTabs"},{"name":"CoreAnchor"},{"name":"CoreToc"},{"name":"CoreVideo"},{"name":"CoreYoutube"},{"name":"CoreAudio"},{"name":"CoreGallery"},{"name":"CoreGlossary"},{"name":"CoreReferences"},{"name":"CoreDateRange"},{"name":"CoreFileUpload"},{"name":"CoreGuide"},{"name":"CoreDisclosure"},{"name":"CoreCanvas"},{"name":"CoreTableV2"},{"name":"CoreCartesianPlot"},{"name":"CoreGraphExplorer"},{"name":"CoreGraphExplorerV2"},{"name":"CoreHistogram"},{"name":"CoreBoxPlot"},{"name":"CoreWaterfall"},{"name":"CoreSmallMultiples"},{"name":"CoreCsvImport"},{"name":"CoreSourceStatus"},{"name":"CoreCanvasV2"},{"name":"CoreGuideV2"},{"name":"CorePreciseDiagram"},{"name":"CoreGraphExplorerV3"},{"name":"CoreGraphExplorerV4"},{"name":"CoreBoundaryDiagramV2"},{"name":"CoreBoundaryDiagram"},{"name":"CoreBoundaryDiagramV3"},{"name":"CoreHtml"}]} */
 /*
  * Kages reference bundle.
  *   - 3 design systems (core, ledger, atelier) = token scope + component map
@@ -2140,6 +2140,35 @@ function slideFindings(doc, contractOf) {
     return h("figure", { className: "kg-media kg-media--video" }, src ? h("video", { controls: true, preload: "metadata", playsInline: true, src: src, poster: p.poster ? imageSource(p.poster) : undefined, "aria-label": p.label }, mediaTracks(p)) : h("div", { className: "kg-missing", role: "alert" }, "Video source must be an https URL or a local path."),
       p.caption ? h("figcaption", null, p.caption) : null, transcript(p));
   }
+  // Facade, not a player: YouTube refuses the opaque frame (see src/runtime/play.ts).
+  var YT_ID = /^[A-Za-z0-9_-]{11}$/;
+  function youtubeRef(v) {
+    if (typeof v !== "string" || v.length > 300) return undefined;
+    var s = v.trim(), m;
+    if (YT_ID.test(s)) return { id: s, short: false };
+    m = /^https:\/\/youtu\.be\/([A-Za-z0-9_-]{11})(?:[?#][^\s]*)?$/.exec(s);
+    if (m) return { id: m[1], short: false };
+    m = /^https:\/\/(?:www\.|m\.)?youtube(?:-nocookie)?\.com\/(?:(shorts|embed|live)\/([A-Za-z0-9_-]{11})(?:[?#/][^\s]*)?|watch\?(?:[^#\s]*&)?v=([A-Za-z0-9_-]{11})(?:[&#][^\s]*)?)$/.exec(s);
+    return m ? { id: m[2] || m[3], short: m[1] === "shorts" } : undefined;
+  }
+  function CoreYoutube(p) {
+    var ref = youtubeRef(p.video);
+    if (!ref) return h("figure", { className: "kg-media kg-youtube" }, h("div", { className: "kg-missing", role: "alert" }, "YouTube video must be a youtube.com or youtu.be link, or an 11-character video id."));
+    var start = typeof p.start === "number" && isFinite(p.start) ? Math.max(0, Math.min(86400, Math.floor(p.start))) : 0;
+    var shape = choice(p.shape, ["auto", "landscape", "portrait"], "auto"), portrait = shape === "auto" ? ref.short : shape === "portrait";
+    var title = String(p.title == null ? "" : p.title).slice(0, 200);
+    var watch = "https://www.youtube.com/watch?v=" + ref.id + (start ? "&t=" + start + "s" : "");
+    function play(e) {
+      if (typeof window === "undefined") return;
+      var handled = !window.dispatchEvent(new CustomEvent("kages-play", { cancelable: true, detail: { provider: "youtube", id: ref.id, start: start, portrait: portrait, title: title } }));
+      if (handled) e.preventDefault();
+    }
+    return h("figure", { className: "kg-media kg-youtube" + (portrait ? " kg-youtube--portrait" : "") },
+      h("a", { className: "kg-youtube__play", href: watch, target: "_blank", rel: "noopener noreferrer", onClick: play, "aria-label": "Play video: " + (title || "YouTube video") },
+        h("img", { src: "https://i.ytimg.com/vi/" + ref.id + "/hqdefault.jpg", alt: "", loading: "lazy", decoding: "async" }),
+        h("span", { className: "kg-youtube__button", "aria-hidden": "true" })),
+      title || p.caption ? h("figcaption", null, title ? h("strong", { className: "kg-youtube__title" }, title) : null, title && p.caption ? " " : null, p.caption ? String(p.caption) : null) : null);
+  }
   function CoreAudio(p) {
     var src = mediaSource(p.src);
     return h("figure", { className: "kg-media kg-media--audio" }, src ? h("audio", { controls: true, preload: "metadata", src: src, "aria-label": p.label }, mediaTracks(p)) : h("div", { className: "kg-missing", role: "alert" }, "Audio source must be an https URL or a local path."),
@@ -2178,6 +2207,7 @@ function slideFindings(doc, contractOf) {
     anchor: { summary: "Invisible jump target; place it just before a heading so a table of contents can link to it.", props: { name: S("string", { required: true }) } },
     toc: { summary: "On-this-page outline of links that scroll to anchors, highlighting the section in view.", props: { title: S("string"), items: S("array", { required: true, items: S("object", { properties: { label: S("string"), target: S("string"), level: S("number", { enum: [1, 2, 3] }) }, requiredKeys: ["label", "target"] }) }), sticky: S("boolean"), value: S("string") }, local: { value: { type: "string", default: "" } }, events: { select: { payload: { target: "string" } } }, outputs: ["value"] },
     video: { summary: "Video with native controls, optional poster, captions and transcript; never autoplays.", props: Object.assign({ label: S("string", { required: true }), src: SRC, poster: S("string") }, MEDIA_EXTRA) },
+    youtube: { summary: "YouTube video shown as a thumbnail with a play button; plays in a player over the page, or on YouTube when the page has none.", props: { video: S("string", { required: true }), title: S("string", { required: true }), caption: S("string"), start: S("number"), shape: S("string", { enum: ["auto", "landscape", "portrait"] }) } },
     audio: { summary: "Audio with native controls, optional captions and transcript; never autoplays.", props: Object.assign({ label: S("string", { required: true }), src: SRC }, MEDIA_EXTRA) },
     glossary: { summary: "Terms and their meanings as a description list.", props: { title: S("string"), items: S("array", { required: true, items: S("object", { properties: { term: S("string"), definition: S("string") }, requiredKeys: ["term", "definition"] }) }) } },
     references: { summary: "Numbered sources a page cites; rich-text cite runs link to them by id.", props: { title: S("string"), items: S("array", { required: true, items: S("object", { properties: { id: S("string"), label: S("string"), href: S("string"), detail: S("string") }, requiredKeys: ["id", "label"] }) }) } },
@@ -2188,13 +2218,14 @@ function slideFindings(doc, contractOf) {
     "code-tabs": "tabs: [{id,label,language?,code}]. Use for the same snippet in several languages or shells. Code is literal text; the copy button copies the visible tab.",
     anchor: "name becomes a jump target (letters, digits, - and _). Put one before each heading you want to link to.",
     toc: "items: [{label,target,level?}] where target is an anchor name defined by an `anchor` block on the same page. sticky keeps it in view while scrolling. Every target needs a matching anchor.",
-    video: "src is an https URL or local path. Add captions [{src,lang,label}] and a transcript for accessibility. No autoplay, no embeds of third-party players.",
+    video: "src is an https URL or local path. Add captions [{src,lang,label}] and a transcript for accessibility. No autoplay. For a YouTube video use the youtube block.",
+    youtube: "video is a youtube.com / youtu.be / Shorts link or an 11-character id. title names the video (it is the play button's label). start is seconds. shape auto makes Shorts portrait and everything else 16:9. Use this, not video, for anything hosted on YouTube.",
     audio: "src is an https URL or local path. Add a transcript for accessibility. No autoplay.",
     glossary: "items: [{term,definition}] in the order to read them; one sentence per definition. Put it near the end of a long page. Define a term where it is first used too.",
     references: "items: [{id,label,href?,detail?}] in citation order; the list is numbered 1, 2, 3… in that order. In prose, cite with a rich-text run {text:\"1\",cite:\"<id>\"} whose text is the item's position. href is https; detail is the publisher or author. Every cited id must exist here, and every claim from a source should cite it.",
     gallery: "items: [{src,alt,caption?}] with the image block's source rules. Thumbnails open a lightbox; arrows navigate, Escape closes. index -1 means closed."
   };
-  Object.assign(freeFlowExports, { CoreTabPanel: CoreTabPanel, CoreCodeTabs: CoreCodeTabs, CoreAnchor: CoreAnchor, CoreToc: CoreToc, CoreVideo: CoreVideo, CoreAudio: CoreAudio, CoreGallery: CoreGallery, CoreGlossary: CoreGlossary, CoreReferences: CoreReferences });
+  Object.assign(freeFlowExports, { CoreTabPanel: CoreTabPanel, CoreCodeTabs: CoreCodeTabs, CoreAnchor: CoreAnchor, CoreToc: CoreToc, CoreVideo: CoreVideo, CoreYoutube: CoreYoutube, CoreAudio: CoreAudio, CoreGallery: CoreGallery, CoreGlossary: CoreGlossary, CoreReferences: CoreReferences });
   Object.keys(CONTENT).forEach(function (name) {
     var I = CONTENT[name]; I.role = name; I.slots = I.slots || {}; I.events = I.events || {}; I.outputs = I.outputs || [];
     interfaces["kages/" + name + "@1"] = I;
@@ -3206,9 +3237,9 @@ function slideFindings(doc, contractOf) {
   };
   function extend(base, own) { var o = {}, k; for (k in base) o[k] = base[k]; for (k in own) o[k] = own[k]; return o; }
   var systems = {
-    core: { id: "core", name: "Kages Core", version: "1.26.0", className: "kg-sys-core", extends: null, summary: "Neutral lattice system. The base every other system extends.", components: core },
-    ledger: { id: "ledger", name: "Ledger", version: "2.23.0", className: "kg-sys-ledger", extends: "core@1", summary: "Dense, square, mono-numeral system for data and operations tools.", components: extend(core, ledger) },
-    atelier: { id: "atelier", name: "Atelier", version: "1.22.0", className: "kg-sys-atelier", extends: "core@1", summary: "Soft, editorial, serif system for consumer and storytelling artifacts.", components: extend(core, atelier) }
+    core: { id: "core", name: "Kages Core", version: "1.27.0", className: "kg-sys-core", extends: null, summary: "Neutral lattice system. The base every other system extends.", components: core },
+    ledger: { id: "ledger", name: "Ledger", version: "2.24.0", className: "kg-sys-ledger", extends: "core@1", summary: "Dense, square, mono-numeral system for data and operations tools.", components: extend(core, ledger) },
+    atelier: { id: "atelier", name: "Atelier", version: "1.23.0", className: "kg-sys-atelier", extends: "core@1", summary: "Soft, editorial, serif system for consumer and storytelling artifacts.", components: extend(core, atelier) }
   };
 
   /* resolve a block `type` against a system:

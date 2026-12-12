@@ -5,6 +5,9 @@ All notable changes are recorded here, newest first. The format follows
 
 ## [Unreleased]
 
+### Added
+- `youtube` block: a YouTube video (link, Shorts link or id) shown as a thumbnail that plays in a lightbox over the host page, or opens on YouTube where the host has no player. Design systems core 1.27.0, ledger 2.24.0, atelier 1.23.0.
+
 ## [0.4.0] - 2026-12-08
 
 The authored `boundary-diagram` is the default figure; the auto-layout `diagram` block is kept for exploring a large graph.

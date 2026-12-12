@@ -13,6 +13,13 @@ const list = (items: unknown): any[] => Array.isArray(items) ? items : [];
 // Passive links only. Parentheses are encoded so a source URL cannot terminate
 // its Markdown destination and introduce another link or image.
 const url = (v: unknown): string | null => typeof v === 'string' && /^(https?:\/\/|mailto:|#|\/(?!\/))/i.test(v) && !/[\s<>\\]/.test(v) ? v.replace(/\(/g, '%28').replace(/\)/g, '%29') : null;
+// Mirrors youtubeRef in content.js: the export links a watch URL rebuilt from the id, never the author's string.
+const youtubeWatch = (v: unknown) => {
+  if (typeof v !== 'string' || v.length > 300) return undefined;
+  const s = v.trim(), m = /^[A-Za-z0-9_-]{11}$/.test(s) ? [s, s] : /^https:\/\/youtu\.be\/([A-Za-z0-9_-]{11})(?:[?#]\S*)?$/.exec(s) ?? /^https:\/\/(?:www\.|m\.)?youtube(?:-nocookie)?\.com\/(?:(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})(?:[?#/]\S*)?|watch\?(?:[^#\s]*&)?v=([A-Za-z0-9_-]{11})(?:[&#]\S*)?)$/.exec(s);
+  const id = m && (m[1] || m[2]);
+  return id ? 'https://www.youtube.com/watch?v=' + id : undefined;
+};
 const link = (label: unknown, href: unknown) => url(href) ? `[${text(label)}](${url(href)})` : text(label);
 function fence(source: string, min: number): string {
   return '`'.repeat((source.match(/`+/g) ?? []).reduce((n, run) => Math.max(n, run.length + 1), min));
@@ -185,6 +192,7 @@ export function kageMarkdown(doc: KageDoc, state?: Record<string, Json>): { mark
     else if (role === 'gallery' || role === 'carousel') {
       heading(); for (const item of list(p.items ?? p.slides)) { if (item.title) add('### ' + text(item.title)); if (item.text) add(text(item.text)); if (item.src) picture(item); }
     }
+    else if (role === 'youtube') { heading(); add(link('Watch on YouTube: ' + (p.title || 'video'), youtubeWatch(p.video))); if (p.caption) add(text(p.caption)); }
     else if (role === 'video' || role === 'audio') { heading(); add(link('Open ' + role, p.src)); if (p.caption) add(text(p.caption)); if (p.transcript) add(text(p.transcript)); }
     else if (role === 'math') add(p.display ? '$$\n' + value(p.tex) + '\n$$' : '$' + value(p.tex) + '$');
     else if (role === 'divider') add('---');

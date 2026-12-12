@@ -122,3 +122,20 @@ test("tab panel, code tabs, toc and gallery publish their state", () => {
   assert.equal(m.read("photos")?.index, -1); m.dispatch("photos", "change", { index: 2 }); assert.equal(m.read("photos")?.index, 2);
   m.dispatch("photos", "change", { index: -1 }); assert.equal(m.read("photos")?.index, -1);
 });
+
+test("youtube is a facade: a thumbnail and a link built from a checked id, never a frame", () => {
+  const forms = ["vBta1im1BqI", "https://youtu.be/vBta1im1BqI", "https://www.youtube.com/watch?v=vBta1im1BqI&t=5", "https://youtube.com/watch?feature=share&v=vBta1im1BqI", "https://m.youtube.com/watch?v=vBta1im1BqI", "https://www.youtube-nocookie.com/embed/vBta1im1BqI", "https://youtube.com/live/vBta1im1BqI?si=x"];
+  for (const video of forms) {
+    const v = render("CoreYoutube", { video, title: "Fractions" });
+    assert.match(v, /href="https:\/\/www\.youtube\.com\/watch\?v=vBta1im1BqI"/, video);
+    assert.match(v, /src="https:\/\/i\.ytimg\.com\/vi\/vBta1im1BqI\/hqdefault\.jpg"/, video);
+    assert.doesNotMatch(v, /<iframe|kg-youtube--portrait/, video);
+  }
+  const short = render("CoreYoutube", { video: "https://youtube.com/shorts/YWBWkozqIiU", title: "Short", start: 75.6 });
+  assert.match(short, /kg-youtube--portrait/); assert.match(short, /watch\?v=YWBWkozqIiU&amp;t=75s/);
+  assert.doesNotMatch(render("CoreYoutube", { video: "https://youtube.com/shorts/YWBWkozqIiU", title: "S", shape: "landscape" }), /kg-youtube--portrait/);
+  for (const bad of ["https://evil.example/watch?v=vBta1im1BqI", "http://youtu.be/vBta1im1BqI", "https://youtu.be/vBta1im1BqI\"onerror=x", "https://www.youtube.com/vBta1im1BqI", "https://youtube.com.evil.example/watch?v=vBta1im1BqI", "javascript:alert(1)", "short", "", null, 5])
+    assert.match(render("CoreYoutube", { video: bad, title: "x" }), /kg-missing/, String(bad));
+  const hostile = render("CoreYoutube", { video: "vBta1im1BqI", title: "<img src=x onerror=alert(1)>", caption: "<b>c</b>" });
+  assert.doesNotMatch(hostile, /<img src=x|<b>/); assert.match(hostile, /aria-label="Play video: &lt;img/);
+});

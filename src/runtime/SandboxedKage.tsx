@@ -9,6 +9,8 @@ import { guideRoutes, chapterFromHash } from "./guide-navigation.ts";
 import { docWithSharedView } from "./shared-view.ts";
 import { htmlAffected, HTML_AFFECTED_MESSAGE } from "./html-security.ts";
 import { sandboxHtml } from "./sandbox.ts";
+import { playRequest, type PlayRequest } from "./play.ts";
+import { VideoLightbox } from "./VideoLightbox.tsx";
 import currentAssets from "../../public/ds/assets.json";
 import frameRuntime from "../../public/runtime/frame.json";
 
@@ -18,6 +20,7 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
   const renderFrame = React.useRef<(() => void) | undefined>(undefined);
   const [origin, setOrigin] = React.useState("");
   const [height, setHeight] = React.useState(48);
+  const [playing, setPlaying] = React.useState<PlayRequest | undefined>(undefined);
   const bridge = React.useMemo(() => { const b = new HostBridge(doc, { billing: "viewer", ...host }); if (!host?.model) b.permitAsk(); return b; }, [doc, host]); // The built-in stub costs nothing; a real gateway bills the viewer, so it waits for their consent.
   const current = React.useRef({ onState, bridge, onLayout, onMetrics, onReady, onError, onPresentation, presentation });
   current.current = { onState, bridge, onLayout, onMetrics, onReady, onError, onPresentation, presentation };
@@ -38,7 +41,7 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
     const routes = navigation ? guideRoutes(doc) : [];
     const dark = () => forceDark ?? document.documentElement.classList.contains("dark");
     let lastView = location.hash.split("~view=")[1] ?? "";
-    const render = () => port?.postMessage({ type: "render", dark: dark(), chapter: chapterFromHash(location.hash, routes), props: { presentation: current.current.presentation ?? (navigation && doc.kind === "slides" ? { view: slideLocation(doc, location.hash)?.mode, index: Number(slideLocation(doc, location.hash)?.chapter ?? 1) - 1 } : undefined), doc: navigation ? docWithSharedView(doc, location.hash) : doc, system, design, fill, assetIntegrity: assets.integrity, dsBase: new URL(assets.base, origin).href } });
+    const render = () => port?.postMessage({ type: "render", player: true, dark: dark(), chapter: chapterFromHash(location.hash, routes), props: { presentation: current.current.presentation ?? (navigation && doc.kind === "slides" ? { view: slideLocation(doc, location.hash)?.mode, index: Number(slideLocation(doc, location.hash)?.chapter ?? 1) - 1 } : undefined), doc: navigation ? docWithSharedView(doc, location.hash) : doc, system, design, fill, assetIntegrity: assets.integrity, dsBase: new URL(assets.base, origin).href } });
     renderFrame.current = render;
     const locationChanged = () => {
       if (!navigation) return;
@@ -77,6 +80,9 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
           setHeight(Math.max(48, Math.min(12000, data.height)));
         } else if (data?.type === "state" && data.state && typeof data.state === "object" && !Array.isArray(data.state)) {
           current.current.onState?.(data.state);
+        } else if (data?.type === "play") {
+          const request = playRequest(data);
+          if (request) setPlaying(request);
         } else if (data?.type === "host" && Number.isSafeInteger(data.id) && Array.isArray(data.args)) {
           const b = current.current.bridge;
           const [first, second] = data.args;
@@ -119,5 +125,5 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
   // A new design or theme restyles the open frame; only a changed document reloads it.
   React.useEffect(() => { livePort.current?.postMessage({ type: "design", design, dark: forceDark }); }, [design, forceDark]);
   if (frameDoc.error) return <div role="alert" className="kg-missing">{frameDoc.error}</div>;
-  return <iframe ref={frame} title={doc.title || "Kage artifact"} className={className} srcDoc={html || undefined} allow="fullscreen" allowFullScreen sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" style={{ width: "100%", height: fill ? "100%" : height, border: 0, display: "block" }} />;
+  return <>{playing && <VideoLightbox request={playing} onClose={() => setPlaying(undefined)} />}<iframe ref={frame} title={doc.title || "Kage artifact"} className={className} srcDoc={html || undefined} allow="fullscreen" allowFullScreen sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" style={{ width: "100%", height: fill ? "100%" : height, border: 0, display: "block" }} /></>;
 }

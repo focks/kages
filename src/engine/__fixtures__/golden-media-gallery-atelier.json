@@ -6,7 +6,7 @@
     "system": "atelier",
     "portable": true
   },
-  "description": "Kage \"Media gallery — video, audio and photos\" · system atelier@1.22.0 · 5 blocks\nstate {}\n- root [core/page@1.0.0]\n  children:\n    - intro [core/section@1.1.0] title=\"Show and tell\"\n    - clip [core/video@1.0.0] label=\"A flower blooming\"\n    - sound [core/audio@1.0.0] label=\"A dinosaur roar\"\n    - photos [core/gallery@1.0.0] label=\"Colour studies\" items=|||",
+  "description": "Kage \"Media gallery — video, audio and photos\" · system atelier@1.23.0 · 6 blocks\nstate {}\n- root [core/page@1.0.0]\n  children:\n    - intro [core/section@1.1.0] title=\"Show and tell\"\n    - clip [core/video@1.0.0] label=\"A flower blooming\"\n    - lesson [core/youtube@1.0.0] title=\"Fractions for class 4\"\n    - sound [core/audio@1.0.0] label=\"A dinosaur roar\"\n    - photos [core/gallery@1.0.0] label=\"Colour studies\" items=|||",
   "envelope": {
     "title": "Media gallery — video, audio and photos",
     "root": "root",
@@ -26,6 +26,7 @@
           "children": [
             "intro",
             "clip",
+            "lesson",
             "sound",
             "photos"
           ],
@@ -70,6 +71,22 @@
           "caption": "Time-lapse of a flower (CC0).",
           "transcript": "A flower bud opens slowly over several seconds.",
           "captions": null
+        },
+        "slots": {},
+        "bind": [],
+        "on": [],
+        "visible_json": null,
+        "repeat_json": null
+      },
+      {
+        "id": "lesson",
+        "type": "youtube",
+        "props": {
+          "video": "https://youtu.be/vBta1im1BqI",
+          "title": "Fractions for class 4",
+          "caption": "A YouTube lesson: it plays over the page when you press play.",
+          "start": null,
+          "shape": null
         },
         "slots": {},
         "bind": [],

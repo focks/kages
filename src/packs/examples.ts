@@ -292,9 +292,10 @@ export function contentExamples(system = "core"): KageDoc[] {
   };
   const media = base("media-gallery", "Media gallery — video, audio and photos");
   media.blocks = {
-    root: { type: "page", props: { width: "reading", gap: 6 }, slots: { children: ["intro", "clip", "sound", "photos"] } },
+    root: { type: "page", props: { width: "reading", gap: 6 }, slots: { children: ["intro", "clip", "lesson", "sound", "photos"] } },
     intro: { type: "section", props: { title: "Show and tell", description: "Passive, captionable media: nothing plays until you press play.", inset: 0 } },
     clip: { type: "video", props: { label: "A flower blooming", src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm", caption: "Time-lapse of a flower (CC0).", transcript: "A flower bud opens slowly over several seconds." } },
+    lesson: { type: "youtube", props: { video: "https://youtu.be/vBta1im1BqI", title: "Fractions for class 4", caption: "A YouTube lesson: it plays over the page when you press play." } },
     sound: { type: "audio", props: { label: "A dinosaur roar", src: "https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3", caption: "Sound sample (CC0).", transcript: "A deep, rumbling roar." } },
     photos: { type: "gallery", props: { label: "Colour studies", items: [
       { src: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAABD0lEQVR42tXCaUcDAADH4d/HKVlSMiVNymSZkpLaTDPLzDKrmYkkkkgiGUkkkUQSSSSRsa51N9u6b9136VWf4/94iDVkSGfVnimdNUeWdNadBulsuLKls+nOkU7ckyudLW+edLZ9+dLZ8RulsxsokM5ea6F09kNF0jkIF0vnsM0knUR7iXSSHaXSSXWWSSfdZZbOUXe5dI57LNI56a2QzmmfVTpn/ZXSOR+oks7FYLV0LiM10rkaqpXO9XCddG5G6qVzO2qTzt2YXTr34w7pPEw0Sudx0imdpymXdJ6n3dJ5mWmSzuusRzpvc17pvM/7pPOx0Cydz0W/dL6WAtL5Xm6Rzs9KUDq/0ZB0/mJh6f+cUAf8Hy6sbAAAAABJRU5ErkJggg==", alt: "Warm orange gradient", caption: "Ember" }, { src: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAABCUlEQVR42tXCi0ZDAQDH4d+TJCOJJJKYRBJJJJGMSSSRmtb1OI61day1rXWbmdXMzKx7rdvWzMyqtaR36jn+n4+21R3ptHsM6TjWTOl0rFvS6dz0Sadr2y+dbiMgnR7Tlk6vFZROny8knX5/WDoDexHpOO1D6QwGj6QzFDqRznD4TDoj0bh0RmMJ6YwdJ6UzfpqSzkT8QjqTibR0ppIZ6UynstKZOc9JZzadl44rU5COO3spnbnctXTm87fSWSjcS2fx6lE6SzdF6SzfPUtn5eFVOp5iSTrep3fpbLxUpLP1VpWOUa5Jx6zUpWNVG9LZrX1IJ1D/ko7d+JbO/uePdA6av9KJtv6k/wM3+M3PnpzlbQAAAABJRU5ErkJggg==", alt: "Cool teal gradient", caption: "Lagoon" },
