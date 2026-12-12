@@ -17,6 +17,8 @@ let firstSlideMs: number | undefined;
 let current: KageRendererProps | undefined;
 // Set by the host on each render: only a host that draws a player says so; raw embeds never do.
 let player = false;
+// The element that started playback; the host cannot reach it across the frame boundary, so it asks us to refocus it.
+let playTrigger: HTMLElement | null = null;
 let sequence = 0;
 const pending = new Map<number, (v: unknown) => void>();
 const rpc = (method: string, args: unknown[]) => new Promise<unknown>(resolve => {
@@ -49,6 +51,14 @@ window.addEventListener("message", event => {
       root.render(<EmbeddedKageRenderer key={revision} {...current} bridge={bridge} onState={state => port!.postMessage({ type: "state", state })} />);
       return;
     }
+    if (data.type === "restoreFocus") {
+      const trigger = playTrigger; playTrigger = null;
+      if (!trigger?.isConnected) return;
+      // The host focuses this frame just before sending this; across processes that focus
+      // lands after the message, and an element focused before it is dropped.
+      if (document.hasFocus()) trigger.focus(); else addEventListener("focus", () => trigger.focus(), { once: true });
+      return;
+    }
     if (data.type === "theme") { document.documentElement.classList.toggle("dark", !!data.dark); return; }
     if (data.type !== "render") return;
     renderStarted = performance.now(); firstSlideMs = undefined;
@@ -70,6 +80,8 @@ window.addEventListener("kages-play", ((event: CustomEvent) => {
   const request = playRequest(event.detail);
   if (!request || !player || !port) return;
   event.preventDefault();
+  // The block dispatches from its link, so the target is the trigger even if the frame was not focused.
+  playTrigger = event.target instanceof HTMLElement ? event.target : null;
   port.postMessage({ type: "play", ...request });
 }) as EventListener);
 // Union display:contents wrappers so discussion pins keep their semantic anchors.

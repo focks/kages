@@ -203,3 +203,10 @@ sends no referrer, so YouTube answers with error 153 (verified in Chrome). Never
   11-character id reaches the player URL, never an author's string.
 - A lightbox must not `close()` in an effect cleanup: React re-runs effects in development and
   the queued `close` event dismisses the remounted dialog.
+- Focus return crosses the frame: on close the host focuses the iframe and posts `restoreFocus`;
+  the frame refocuses the link that dispatched `kages-play` (the event is fired *from* the link, so
+  its target is the trigger). The frame is out of process, so the host's focus arrives after the
+  message; if `document.hasFocus()` is false, focus the link on the window's next `focus` event.
+- Stop Escape with a native listener on the dialog: React (and Base UI's sheet) listen at the
+  document, so a React `onKeyDown` stopPropagation is too late and Escape also closes the sheet.
+- `src/runtime/youtube-browser.test.ts` covers both (`KAGES_TEST_URL=<dev server>`).

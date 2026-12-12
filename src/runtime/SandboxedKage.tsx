@@ -125,5 +125,5 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
   // A new design or theme restyles the open frame; only a changed document reloads it.
   React.useEffect(() => { livePort.current?.postMessage({ type: "design", design, dark: forceDark }); }, [design, forceDark]);
   if (frameDoc.error) return <div role="alert" className="kg-missing">{frameDoc.error}</div>;
-  return <>{playing && <VideoLightbox request={playing} onClose={() => setPlaying(undefined)} />}<iframe ref={frame} title={doc.title || "Kage artifact"} className={className} srcDoc={html || undefined} allow="fullscreen" allowFullScreen sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" style={{ width: "100%", height: fill ? "100%" : height, border: 0, display: "block" }} /></>;
+  return <>{playing && <VideoLightbox request={playing} onClose={() => { setPlaying(undefined); frame.current?.focus(); livePort.current?.postMessage({ type: "restoreFocus" }); }} />}<iframe ref={frame} title={doc.title || "Kage artifact"} className={className} srcDoc={html || undefined} allow="fullscreen" allowFullScreen sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" style={{ width: "100%", height: fill ? "100%" : height, border: 0, display: "block" }} /></>;
 }

@@ -125,7 +125,7 @@
     var watch = "https://www.youtube.com/watch?v=" + ref.id + (start ? "&t=" + start + "s" : "");
     function play(e) {
       if (typeof window === "undefined") return;
-      var handled = !window.dispatchEvent(new CustomEvent("kages-play", { cancelable: true, detail: { provider: "youtube", id: ref.id, start: start, portrait: portrait, title: title } }));
+      var handled = !e.currentTarget.dispatchEvent(new CustomEvent("kages-play", { bubbles: true, cancelable: true, detail: { provider: "youtube", id: ref.id, start: start, portrait: portrait, title: title } }));
       if (handled) e.preventDefault();
     }
     return h("figure", { className: "kg-media kg-youtube" + (portrait ? " kg-youtube--portrait" : "") },
