@@ -15,10 +15,8 @@ const list = (items: unknown): any[] => Array.isArray(items) ? items : [];
 const url = (v: unknown): string | null => typeof v === 'string' && /^(https?:\/\/|mailto:|#|\/(?!\/))/i.test(v) && !/[\s<>\\]/.test(v) ? v.replace(/\(/g, '%28').replace(/\)/g, '%29') : null;
 // Mirrors youtubeRef in content.js: the export links a watch URL rebuilt from the id, never the author's string.
 const youtubeWatch = (v: unknown) => {
-  if (typeof v !== 'string' || v.length > 300) return undefined;
-  const s = v.trim(), m = /^[A-Za-z0-9_-]{11}$/.test(s) ? [s, s] : /^https:\/\/youtu\.be\/([A-Za-z0-9_-]{11})(?:[?#]\S*)?$/.exec(s) ?? /^https:\/\/(?:www\.|m\.)?youtube(?:-nocookie)?\.com\/(?:(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})(?:[?#/]\S*)?|watch\?(?:[^#\s]*&)?v=([A-Za-z0-9_-]{11})(?:[&#]\S*)?)$/.exec(s);
-  const id = m && (m[1] || m[2]);
-  return id ? 'https://www.youtube.com/watch?v=' + id : undefined;
+  const m = typeof v === 'string' && v.length < 300 && /^(?:https:\/\/(?:youtu\.be\/|(?:www\.|m\.)?youtube(?:-nocookie)?\.com\/(?:(shorts|embed|live)\/|watch\?(?:[^#\s]*&)?v=)))?([\w-]{11})(?:[?&#/]\S*)?$/.exec(v.trim());
+  return m ? 'https://www.youtube.com/watch?v=' + m[2] : undefined;
 };
 const link = (label: unknown, href: unknown) => url(href) ? `[${text(label)}](${url(href)})` : text(label);
 function fence(source: string, min: number): string {

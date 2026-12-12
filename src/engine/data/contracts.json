@@ -5611,7 +5611,7 @@
       "kages/youtube@1"
     ],
     "role": "youtube",
-    "summary": "YouTube video shown as a thumbnail with a play button; plays in a player over the page, or on YouTube when the page has none.",
+    "summary": "YouTube video as a thumbnail; plays over the page, or on YouTube.",
     "props": {
       "video": {
         "type": "string",
@@ -5654,7 +5654,7 @@
       "focus"
     ],
     "agent": {
-      "use": "video is a youtube.com / youtu.be / Shorts link or an 11-character id. title names the video (it is the play button's label). start is seconds. shape auto makes Shorts portrait and everything else 16:9. Use this, not video, for anything hosted on YouTube."
+      "use": "video: a YouTube or Shorts link, or an 11-char id. title labels the play button. start: seconds. Shorts are portrait. Use for anything on YouTube."
     },
     "limits": {}
   },

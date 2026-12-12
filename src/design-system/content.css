@@ -85,4 +85,4 @@
 .kg-youtube__play:focus-visible { outline: 3px solid var(--kg-focus); outline-offset: 2px; }
 .kg-youtube--portrait { justify-items: center; }
 .kg-youtube--portrait .kg-youtube__play { aspect-ratio: 9 / 16; width: min(100%, 22rem); }
-.kg-youtube__title { color: var(--kg-ink); font-weight: 600; }
+.kg-youtube figcaption strong { color: var(--kg-ink); font-weight: 600; }

@@ -4069,7 +4069,7 @@
     "outputs": []
   },
   "kages/youtube@1": {
-    "summary": "YouTube video shown as a thumbnail with a play button; plays in a player over the page, or on YouTube when the page has none.",
+    "summary": "YouTube video as a thumbnail; plays over the page, or on YouTube.",
     "props": {
       "video": {
         "type": "string",

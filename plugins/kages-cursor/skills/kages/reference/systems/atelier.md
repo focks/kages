@@ -405,9 +405,9 @@ Any catalog block can be the root. Choose the shape from the content: page for r
 - video → core/video@1.0.0 [kages/video@1] Video with native controls, optional poster, captions and transcript; never autoplays.
   props: label*:string, src*:string, poster:string, caption:string, transcript:string, captions:array
   use: src is an https URL or local path. Add captions [{src,lang,label}] and a transcript for accessibility. No autoplay. For a YouTube video use the youtube block.
-- youtube → core/youtube@1.0.0 [kages/youtube@1] YouTube video shown as a thumbnail with a play button; plays in a player over the page, or on YouTube when the page has none.
+- youtube → core/youtube@1.0.0 [kages/youtube@1] YouTube video as a thumbnail; plays over the page, or on YouTube.
   props: video*:string, title*:string, caption:string, start:number, shape:auto|landscape|portrait
-  use: video is a youtube.com / youtu.be / Shorts link or an 11-character id. title names the video (it is the play button's label). start is seconds. shape auto makes Shorts portrait and everything else 16:9. Use this, not video, for anything hosted on YouTube.
+  use: video: a YouTube or Shorts link, or an 11-char id. title labels the play button. start: seconds. Shorts are portrait. Use for anything on YouTube.
 - audio → core/audio@1.0.0 [kages/audio@1] Audio with native controls, optional captions and transcript; never autoplays.
   props: label*:string, src*:string, caption:string, transcript:string, captions:array
   use: src is an https URL or local path. Add a transcript for accessibility. No autoplay.
