@@ -4068,6 +4068,37 @@
     "events": {},
     "outputs": []
   },
+  "kages/youtube@1": {
+    "summary": "YouTube video as a thumbnail; plays over the page, or on YouTube.",
+    "props": {
+      "video": {
+        "type": "string",
+        "required": true
+      },
+      "title": {
+        "type": "string",
+        "required": true
+      },
+      "caption": {
+        "type": "string"
+      },
+      "start": {
+        "type": "number"
+      },
+      "shape": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "landscape",
+          "portrait"
+        ]
+      }
+    },
+    "role": "youtube",
+    "slots": {},
+    "events": {},
+    "outputs": []
+  },
   "kages/audio@1": {
     "summary": "Audio with native controls, optional captions and transcript; never autoplays.",
     "props": {

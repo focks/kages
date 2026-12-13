@@ -1,4 +1,4 @@
-# Kages Core (core@1.26.0)
+# Kages Core (core@1.27.0)
 
 Neutral lattice system. The base every other system extends.
 
@@ -16,7 +16,7 @@ Signature: Neutral lattice: structure from spacing steps and declared props, nev
 
 ---
 system: core
-version: 1.26.0
+version: 1.27.0
 tokens:
   colors:
     paper: { light: "#f4f2ec", dark: "#141513" }
@@ -162,7 +162,7 @@ Shadow `shadow-pop`: dropdown menus and popovers only. Light `0 6px 20px rgba(28
 
 ## Components
 
-87 roles: shell→core/shell@1.0.0, sidebar→core/sidebar@1.2.0, dropdown→core/dropdown@1.3.0, tabs→core/tabs@1.0.0, button→core/button@1.1.0, text-input→core/text-input@1.0.0, card→core/card@1.0.0, stack→core/stack@1.0.0, text→core/text@1.0.0, badge→core/badge@1.0.0, stat→core/stat@1.0.0, table→core/table@1.1.0, page→core/page@1.0.0, section→core/section@1.1.0, grid→core/grid@1.0.0, split→core/split@1.0.0, image→core/image@1.0.0, code→core/code@1.1.0, list→core/list@1.0.0, divider→core/divider@1.0.0, textarea→core/textarea@1.0.0, slider→core/slider@1.0.0, checkbox→core/checkbox@1.0.0, bar-chart→core/bar-chart@1.2.0, composition→core/composition@1.0.0, link→core/link@1.0.0, rich-text→core/rich-text@1.1.0, text-field→core/text-field@1.1.0, number-input→core/number-input@1.1.0, date-input→core/date-input@1.1.0, choice→core/choice@1.1.0, multiselect→core/multiselect@1.1.0, form→core/form@1.0.0, scene→core/scene@1.1.0, diagram→core/diagram@1.6.0, line-chart→core/line-chart@1.3.0, scatter-chart→core/scatter-chart@1.3.0, area-chart→core/area-chart@1.3.0, donut-chart→core/donut-chart@1.3.0, gauge→core/gauge@1.2.0, sparkline→core/sparkline@1.2.0, heatmap→core/heatmap@1.3.0, alert→core/alert@1.0.0, accordion→core/accordion@1.0.0, stepper→core/stepper@1.0.0, timeline→core/timeline@1.0.0, modal→core/modal@1.0.0, switch→core/switch@1.0.0, combobox→core/combobox@1.0.0, tree→core/tree@1.0.0, data-grid→core/data-grid@1.0.0, kanban→core/kanban@1.0.0, calendar→core/calendar@1.0.0, carousel→core/carousel@1.0.0, markdown→core/markdown@1.0.0, math→core/math@1.0.0, deck→core/deck@1.0.0, slides→core/slides@1.0.0, slide→core/slide@1.0.0, combo-chart→core/combo-chart@1.2.0, stacked-bar-chart→core/stacked-bar-chart@1.2.0, funnel-chart→core/funnel-chart@1.2.0, treemap→core/treemap@1.2.0, sankey→core/sankey@1.2.0, map→core/map@1.1.0, tab-panel→core/tab-panel@1.0.0, code-tabs→core/code-tabs@1.0.0, anchor→core/anchor@1.0.0, toc→core/toc@1.0.0, video→core/video@1.0.0, audio→core/audio@1.0.0, glossary→core/glossary@1.0.0, references→core/references@1.0.0, gallery→core/gallery@1.0.0, date-range→core/date-range@1.0.0, file-upload→core/file-upload@1.0.0, guide→core/guide@1.1.0, disclosure→core/disclosure@1.0.0, canvas→core/canvas@1.1.0, histogram-chart→core/histogram-chart@1.1.0, box-plot→core/box-plot@1.1.0, waterfall-chart→core/waterfall-chart@1.1.0, small-multiples→core/small-multiples@1.1.0, csv-import→core/csv-import@1.0.0, source-status→core/source-status@1.0.0, boundary-diagram→core/boundary-diagram@1.2.0, html→core/html@1.0.0.
+88 roles: shell→core/shell@1.0.0, sidebar→core/sidebar@1.2.0, dropdown→core/dropdown@1.3.0, tabs→core/tabs@1.0.0, button→core/button@1.1.0, text-input→core/text-input@1.0.0, card→core/card@1.0.0, stack→core/stack@1.0.0, text→core/text@1.0.0, badge→core/badge@1.0.0, stat→core/stat@1.0.0, table→core/table@1.1.0, page→core/page@1.0.0, section→core/section@1.1.0, grid→core/grid@1.0.0, split→core/split@1.0.0, image→core/image@1.0.0, code→core/code@1.1.0, list→core/list@1.0.0, divider→core/divider@1.0.0, textarea→core/textarea@1.0.0, slider→core/slider@1.0.0, checkbox→core/checkbox@1.0.0, bar-chart→core/bar-chart@1.2.0, composition→core/composition@1.0.0, link→core/link@1.0.0, rich-text→core/rich-text@1.1.0, text-field→core/text-field@1.1.0, number-input→core/number-input@1.1.0, date-input→core/date-input@1.1.0, choice→core/choice@1.1.0, multiselect→core/multiselect@1.1.0, form→core/form@1.0.0, scene→core/scene@1.1.0, diagram→core/diagram@1.6.0, line-chart→core/line-chart@1.3.0, scatter-chart→core/scatter-chart@1.3.0, area-chart→core/area-chart@1.3.0, donut-chart→core/donut-chart@1.3.0, gauge→core/gauge@1.2.0, sparkline→core/sparkline@1.2.0, heatmap→core/heatmap@1.3.0, alert→core/alert@1.0.0, accordion→core/accordion@1.0.0, stepper→core/stepper@1.0.0, timeline→core/timeline@1.0.0, modal→core/modal@1.0.0, switch→core/switch@1.0.0, combobox→core/combobox@1.0.0, tree→core/tree@1.0.0, data-grid→core/data-grid@1.0.0, kanban→core/kanban@1.0.0, calendar→core/calendar@1.0.0, carousel→core/carousel@1.0.0, markdown→core/markdown@1.0.0, math→core/math@1.0.0, deck→core/deck@1.0.0, slides→core/slides@1.0.0, slide→core/slide@1.0.0, combo-chart→core/combo-chart@1.2.0, stacked-bar-chart→core/stacked-bar-chart@1.2.0, funnel-chart→core/funnel-chart@1.2.0, treemap→core/treemap@1.2.0, sankey→core/sankey@1.2.0, map→core/map@1.1.0, tab-panel→core/tab-panel@1.0.0, code-tabs→core/code-tabs@1.0.0, anchor→core/anchor@1.0.0, toc→core/toc@1.0.0, video→core/video@1.0.0, youtube→core/youtube@1.0.0, audio→core/audio@1.0.0, glossary→core/glossary@1.0.0, references→core/references@1.0.0, gallery→core/gallery@1.0.0, date-range→core/date-range@1.0.0, file-upload→core/file-upload@1.0.0, guide→core/guide@1.1.0, disclosure→core/disclosure@1.0.0, canvas→core/canvas@1.1.0, histogram-chart→core/histogram-chart@1.1.0, box-plot→core/box-plot@1.1.0, waterfall-chart→core/waterfall-chart@1.1.0, small-multiples→core/small-multiples@1.1.0, csv-import→core/csv-import@1.0.0, source-status→core/source-status@1.0.0, boundary-diagram→core/boundary-diagram@1.2.0, html→core/html@1.0.0.
 
 ## Named rules
 
@@ -192,7 +192,7 @@ Don't:
 
 None: contrast pairs pass; colour tokens document usage.
 
-# Kages Core 1.26.0 (core)
+# Kages Core 1.27.0 (core)
 Neutral lattice system. The base every other system extends.
 Any catalog block can be the root. Choose the shape from the content: page for reading/wide/full canvases, section for heroes or chapters, grid for collections, split for two panes, stack for local flow. Navigation is optional; tabs may be primary navigation and sidebars suit persistent workspace navigation.
 
@@ -405,7 +405,10 @@ Any catalog block can be the root. Choose the shape from the content: page for r
   use: items: [{label,target,level?}] where target is an anchor name defined by an `anchor` block on the same page. sticky keeps it in view while scrolling. Every target needs a matching anchor.
 - video → core/video@1.0.0 [kages/video@1] Video with native controls, optional poster, captions and transcript; never autoplays.
   props: label*:string, src*:string, poster:string, caption:string, transcript:string, captions:array
-  use: src is an https URL or local path. Add captions [{src,lang,label}] and a transcript for accessibility. No autoplay, no embeds of third-party players.
+  use: src is an https URL or local path. Add captions [{src,lang,label}] and a transcript for accessibility. No autoplay. For a YouTube video use the youtube block.
+- youtube → core/youtube@1.0.0 [kages/youtube@1] YouTube video as a thumbnail; plays over the page, or on YouTube.
+  props: video*:string, title*:string, caption:string, start:number, shape:auto|landscape|portrait
+  use: video: a YouTube or Shorts link, or an 11-char id. title labels the play button. start: seconds. Shorts are portrait. Use for anything on YouTube.
 - audio → core/audio@1.0.0 [kages/audio@1] Audio with native controls, optional captions and transcript; never autoplays.
   props: label*:string, src*:string, caption:string, transcript:string, captions:array
   use: src is an https URL or local path. Add a transcript for accessibility. No autoplay.

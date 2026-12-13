@@ -5596,7 +5596,65 @@
       "focus"
     ],
     "agent": {
-      "use": "src is an https URL or local path. Add captions [{src,lang,label}] and a transcript for accessibility. No autoplay, no embeds of third-party players."
+      "use": "src is an https URL or local path. Add captions [{src,lang,label}] and a transcript for accessibility. No autoplay. For a YouTube video use the youtube block."
+    },
+    "limits": {}
+  },
+  "core/youtube@1.0.0": {
+    "$contract": "kages.contract/1",
+    "id": "core/youtube",
+    "version": "1.0.0",
+    "ref": "core/youtube@1.0.0",
+    "system": "core",
+    "name": "youtube",
+    "implements": [
+      "kages/youtube@1"
+    ],
+    "role": "youtube",
+    "summary": "YouTube video as a thumbnail; plays over the page, or on YouTube.",
+    "props": {
+      "video": {
+        "type": "string",
+        "required": true
+      },
+      "title": {
+        "type": "string",
+        "required": true
+      },
+      "caption": {
+        "type": "string"
+      },
+      "start": {
+        "type": "number"
+      },
+      "shape": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "landscape",
+          "portrait"
+        ]
+      }
+    },
+    "slots": {},
+    "local": {},
+    "events": {},
+    "commands": {},
+    "defaults": {},
+    "outputs": [],
+    "tokens": [
+      "paper",
+      "surface",
+      "sunken",
+      "ink",
+      "ink-muted",
+      "line",
+      "accent",
+      "accent-ink",
+      "focus"
+    ],
+    "agent": {
+      "use": "video: a YouTube or Shorts link, or an 11-char id. title labels the play button. start: seconds. Shorts are portrait. Use for anything on YouTube."
     },
     "limits": {}
   },

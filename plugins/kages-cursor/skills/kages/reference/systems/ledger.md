@@ -1,4 +1,4 @@
-# Ledger (ledger@2.23.0)
+# Ledger (ledger@2.24.0)
 
 Dense, square, mono-numeral system for data and operations tools.
 
@@ -16,7 +16,7 @@ Core's named rules also apply.
 
 ---
 system: ledger
-version: 2.23.0
+version: 2.24.0
 extends: core@1
 tokens:
   colors:
@@ -157,7 +157,7 @@ Structural overrides:
 - `card` → `ledger/card@2.0.0`
 - `stat` → `ledger/stat@2.0.0`
 
-Inherited from Core (81): shell, text-input, stack, text, badge, table, page, section, grid, split, image, code, list, divider, textarea, slider, checkbox, bar-chart, composition, link, rich-text, text-field, number-input, date-input, choice, multiselect, form, scene, diagram, line-chart, scatter-chart, area-chart, donut-chart, gauge, sparkline, heatmap, alert, accordion, stepper, timeline, modal, switch, combobox, tree, data-grid, kanban, calendar, carousel, markdown, math, deck, slides, slide, combo-chart, stacked-bar-chart, funnel-chart, treemap, sankey, map, tab-panel, code-tabs, anchor, toc, video, audio, glossary, references, gallery, date-range, file-upload, guide, disclosure, canvas, histogram-chart, box-plot, waterfall-chart, small-multiples, csv-import, source-status, boundary-diagram, html.
+Inherited from Core (82): shell, text-input, stack, text, badge, table, page, section, grid, split, image, code, list, divider, textarea, slider, checkbox, bar-chart, composition, link, rich-text, text-field, number-input, date-input, choice, multiselect, form, scene, diagram, line-chart, scatter-chart, area-chart, donut-chart, gauge, sparkline, heatmap, alert, accordion, stepper, timeline, modal, switch, combobox, tree, data-grid, kanban, calendar, carousel, markdown, math, deck, slides, slide, combo-chart, stacked-bar-chart, funnel-chart, treemap, sankey, map, tab-panel, code-tabs, anchor, toc, video, youtube, audio, glossary, references, gallery, date-range, file-upload, guide, disclosure, canvas, histogram-chart, box-plot, waterfall-chart, small-multiples, csv-import, source-status, boundary-diagram, html.
 
 ## Named rules
 
@@ -183,7 +183,7 @@ Don't:
 
 None: contrast pairs pass; colour tokens document usage.
 
-# Ledger 2.23.0 (ledger) extends core@1
+# Ledger 2.24.0 (ledger) extends core@1
 Dense, square, mono-numeral system for data and operations tools.
 Any catalog block can be the root. Choose the shape from the content: page for reading/wide/full canvases, section for heroes or chapters, grid for collections, split for two panes, stack for local flow. Navigation is optional; tabs may be primary navigation and sidebars suit persistent workspace navigation.
 
@@ -396,7 +396,10 @@ Any catalog block can be the root. Choose the shape from the content: page for r
   use: items: [{label,target,level?}] where target is an anchor name defined by an `anchor` block on the same page. sticky keeps it in view while scrolling. Every target needs a matching anchor.
 - video → core/video@1.0.0 [kages/video@1] Video with native controls, optional poster, captions and transcript; never autoplays.
   props: label*:string, src*:string, poster:string, caption:string, transcript:string, captions:array
-  use: src is an https URL or local path. Add captions [{src,lang,label}] and a transcript for accessibility. No autoplay, no embeds of third-party players.
+  use: src is an https URL or local path. Add captions [{src,lang,label}] and a transcript for accessibility. No autoplay. For a YouTube video use the youtube block.
+- youtube → core/youtube@1.0.0 [kages/youtube@1] YouTube video as a thumbnail; plays over the page, or on YouTube.
+  props: video*:string, title*:string, caption:string, start:number, shape:auto|landscape|portrait
+  use: video: a YouTube or Shorts link, or an 11-char id. title labels the play button. start: seconds. Shorts are portrait. Use for anything on YouTube.
 - audio → core/audio@1.0.0 [kages/audio@1] Audio with native controls, optional captions and transcript; never autoplays.
   props: label*:string, src*:string, caption:string, transcript:string, captions:array
   use: src is an https URL or local path. Add a transcript for accessibility. No autoplay.

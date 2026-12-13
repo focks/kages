@@ -6,7 +6,7 @@
     "system": "atelier",
     "portable": true
   },
-  "description": "Kage \"Figure patterns — a guard flow and an ERD\" · system atelier@1.22.0 · 8 blocks\nstate {}\n- root [core/page@1.0.0]\n  children:\n    - intro [core/section@1.1.0] title=\"Two authored figures\"\n    - flow-section [core/section@1.1.0] title=\"What stops a request\"\n      children:\n        - guards-note [core/rich-text@1.1.0]\n        - guards [core/boundary-diagram@1.2.0] label=\"An API request passes three checks before the handler runs\"\n    - erd-section [core/section@1.1.0] title=\"Where a version is stored\"\n      children:\n        - tables-note [core/rich-text@1.1.0]\n        - tables [core/boundary-diagram@1.2.0] label=\"workspaces, kages and kage_versions with their keys\"",
+  "description": "Kage \"Figure patterns — a guard flow and an ERD\" · system atelier@1.23.0 · 8 blocks\nstate {}\n- root [core/page@1.0.0]\n  children:\n    - intro [core/section@1.1.0] title=\"Two authored figures\"\n    - flow-section [core/section@1.1.0] title=\"What stops a request\"\n      children:\n        - guards-note [core/rich-text@1.1.0]\n        - guards [core/boundary-diagram@1.2.0] label=\"An API request passes three checks before the handler runs\"\n    - erd-section [core/section@1.1.0] title=\"Where a version is stored\"\n      children:\n        - tables-note [core/rich-text@1.1.0]\n        - tables [core/boundary-diagram@1.2.0] label=\"workspaces, kages and kage_versions with their keys\"",
   "envelope": {
     "title": "Figure patterns — a guard flow and an ERD",
     "root": "root",

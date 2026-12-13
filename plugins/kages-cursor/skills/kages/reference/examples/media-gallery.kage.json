@@ -15,6 +15,7 @@
         "children": [
           "intro",
           "clip",
+          "lesson",
           "sound",
           "photos"
         ]
@@ -35,6 +36,14 @@
         "src": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm",
         "caption": "Time-lapse of a flower (CC0).",
         "transcript": "A flower bud opens slowly over several seconds."
+      }
+    },
+    "lesson": {
+      "type": "youtube",
+      "props": {
+        "video": "https://youtu.be/vBta1im1BqI",
+        "title": "Fractions for class 4",
+        "caption": "A YouTube lesson: it plays over the page when you press play."
       }
     },
     "sound": {
