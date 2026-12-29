@@ -1,7 +1,7 @@
 # Authoring reference
 
 Expressions (closed set): $state, $block, $self, $event, $data, $item, $not, $eq, $neq, $and, $or, $if, $tpl, $filter, $count, $sum, $find, $map, $literal, $index, $scope, $input, $add, $sub, $mul, $div, $mod, $pow, $min, $max, $round, $lt, $lte, $gt, $gte, $concat, $sort, $format, $floor, $ceil, $abs, $join, $truncate
-Actions: set, toggle, setLocal, call, log, ask, agent, fetch, emit
+Actions: set, toggle, setLocal, call, log, ask, agent, fetch, emit, download, connector
 An expression is a JSON object whose first key is an operator; anything else is a literal.
 
 ## Advanced connected tasks

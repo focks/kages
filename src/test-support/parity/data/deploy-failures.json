@@ -1,0 +1,19 @@
+{
+  "illustrative": true,
+  "window": "2026-12-21 to 2026-12-27",
+  "total": 18,
+  "byService": [
+    { "label": "checkout", "value": 8 },
+    { "label": "search", "value": 5 },
+    { "label": "auth", "value": 3 },
+    { "label": "billing", "value": 2 }
+  ],
+  "failures": [
+    { "service": "checkout", "cause": "timeout", "count": 6, "firstSeen": "2026-12-22T09:14:00Z" },
+    { "service": "checkout", "cause": "config", "count": 2, "firstSeen": "2026-12-24T16:02:00Z" },
+    { "service": "search", "cause": "timeout", "count": 4, "firstSeen": "2026-12-23T11:40:00Z" },
+    { "service": "search", "cause": "oom", "count": 1, "firstSeen": "2026-12-26T03:21:00Z" },
+    { "service": "auth", "cause": "timeout", "count": 3, "firstSeen": "2026-12-25T07:55:00Z" },
+    { "service": "billing", "cause": "config", "count": 2, "firstSeen": "2026-12-27T18:10:00Z" }
+  ]
+}

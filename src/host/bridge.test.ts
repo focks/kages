@@ -48,6 +48,30 @@ test("connectors need viewer approval", () => {
   assert.equal(b.connectorCall("stripe").ok, false);
 });
 
+test("connector: provider calls are approved, tool-allowlisted, bounded and rate-limited", async () => {
+  const b = new HostBridge(doc(), {
+    connectors: { shopify: async ({ tool, args }) => ({ tool, args, rows: [1, 2, 3, 4] }) },
+    connectorTools: { shopify: ["list_orders"] },
+    connectorMaxItems: 2,
+    connectorLimit: 1,
+    connectorTimeoutMs: 20,
+  });
+  assert.equal((await b.callConnector("shopify", "list_orders", { status: "open" })).error?.code, "not_approved");
+  b.approveConnector("shopify");
+  const ok = await b.callConnector("shopify", "list_orders", { status: "open" });
+  assert.equal(ok.ok, true);
+  assert.deepEqual(ok.value, { tool: "list_orders", args: { status: "open" }, rows: [1, 2] });
+  assert.equal((await b.callConnector("shopify", "refund_order", {})).error?.code, "tool_not_allowed");
+  assert.equal((await b.callConnector("stripe", "list", {})).error?.code, "not_approved");
+  b.approveConnector("stripe");
+  assert.equal((await b.callConnector("stripe", "list", {})).error?.code, "no_provider");
+  assert.equal((await b.callConnector("shopify", "list_orders", {})).error?.code, "rate_limited");
+  assert.equal((await b.callConnector("shopify", "bad tool!", {})).error?.code, "bad_tool");
+
+  const slow = new HostBridge(doc({}), { approvedConnectors: ["slow"], connectors: { slow: (_req) => new Promise((_r, reject) => { const t = setTimeout(() => reject(new Error("late")), 200); _req.signal.addEventListener("abort", () => { clearTimeout(t); reject(Object.assign(new Error("x"), { name: "AbortError" })); }); }) }, connectorTimeoutMs: 15 });
+  assert.equal((await slow.callConnector("slow", "read", {})).error?.code, "timeout");
+});
+
 test("fetch: only declared sources, only allowlisted URLs", () => {
   const b = new HostBridge(doc(), { fetchAllowlist: ["https://api.shop.com/"] });
   assert.ok(b.fetch("orders").ok, "declared + allowlisted");
@@ -66,6 +90,21 @@ test("emit is rate-limited", () => {
   assert.ok(b.emit("x", {}).ok);
   assert.ok(b.emit("x", {}).ok);
   assert.equal(b.emit("x", {}).ok, false);
+});
+
+test("download: only inert text MIME types, plain basenames, bounded and rate-limited", () => {
+  const b = new HostBridge(doc(), { downloadMaxBytes: 20, downloadLimit: 2 });
+  assert.equal(b.download({ filename: "report.csv", mime: "text/csv", content: "a,b\n1,2" }).ok, true);
+  assert.deepEqual(b.download({ filename: "report.json", mime: "application/json; charset=utf-8", content: { ok: true } }).value, { filename: "report.json", mime: "application/json", bytes: 16 });
+  for (const [req, code] of [
+    [{ filename: "../x.csv", mime: "text/csv", content: "a" }, "bad_filename"],
+    [{ filename: "/x.csv", mime: "text/csv", content: "a" }, "bad_filename"],
+    [{ filename: "x.html", mime: "text/html", content: "<script>x</script>" }, "bad_mime"],
+    [{ filename: "x.svg", mime: "image/svg+xml", content: "<svg/>" }, "bad_mime"],
+    [{ filename: "x.csv", mime: "text/csv", content: { not: "text" } }, "bad_content"],
+    [{ filename: "x.csv", mime: "text/csv", content: "x".repeat(30) }, "too_large"],
+  ] as const) assert.equal(b.download(req as any).error?.code, code, JSON.stringify(req));
+  assert.equal(b.download({ filename: "x.csv", mime: "text/csv", content: "a" }).error?.code, "rate_limited");
 });
 
 // --- live data: load() adds network hardening on top of the fetch gates -------

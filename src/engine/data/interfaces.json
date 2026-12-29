@@ -6426,5 +6426,90 @@
     "local": {},
     "events": {},
     "outputs": []
+  },
+  "kages/diff@1": {
+    "summary": "Annotated diff with file headers, hunks, line numbers and severity-tagged margin notes.",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": true
+      },
+      "files": {
+        "type": "array",
+        "required": true,
+        "items": {
+          "type": "object",
+          "requiredKeys": [
+            "path"
+          ]
+        }
+      },
+      "language": {
+        "type": "string"
+      },
+      "caption": {
+        "type": "string"
+      },
+      "empty": {
+        "type": "string"
+      }
+    },
+    "role": "diff",
+    "slots": {},
+    "events": {},
+    "outputs": []
+  },
+  "kages/copy@1": {
+    "summary": "Button that copies bound text to the clipboard, with the exact text visible as a selectable fallback.",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": true
+      },
+      "text": {
+        "type": "string",
+        "required": true
+      }
+    },
+    "role": "copy",
+    "slots": {},
+    "events": {},
+    "outputs": []
+  },
+  "kages/motion-preview@1": {
+    "summary": "Live cubic-bezier motion preview that replays as its four curve values change, with reduced-motion respect.",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": true
+      },
+      "caption": {
+        "type": "string"
+      },
+      "x1": {
+        "type": "number",
+        "default": 0.25
+      },
+      "y1": {
+        "type": "number",
+        "default": 0.1
+      },
+      "x2": {
+        "type": "number",
+        "default": 0.25
+      },
+      "y2": {
+        "type": "number",
+        "default": 1
+      },
+      "duration": {
+        "type": "number",
+        "default": 900
+      }
+    },
+    "role": "motion-preview",
+    "slots": {},
+    "events": {},
+    "outputs": []
   }
 }

@@ -13,6 +13,7 @@ import { playRequest, type PlayRequest } from "./play.ts";
 import { VideoLightbox } from "./VideoLightbox.tsx";
 import currentAssets from "../../public/ds/assets.json";
 import frameRuntime from "../../public/runtime/frame.json";
+import { Button } from "@/components/ui/button";
 
 export function KageRenderer({ doc, system, className, onState, host, onLayout, onMetrics, onReady, onError, onPresentation, fill, navigation, design, dark: forceDark, presentation }: KageRendererProps) {
   const frame = React.useRef<HTMLIFrameElement>(null);
@@ -21,9 +22,12 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
   const [origin, setOrigin] = React.useState("");
   const [height, setHeight] = React.useState(48);
   const [playing, setPlaying] = React.useState<PlayRequest | undefined>(undefined);
+  const [approval, setApproval] = React.useState<{ name: string; resolve: (allow: boolean) => void } | null>(null);
+  const askApproval = React.useRef<(name: string) => Promise<boolean>>(() => Promise.resolve(false));
+  askApproval.current = (name) => new Promise<boolean>((resolve) => setApproval({ name, resolve }));
   const bridge = React.useMemo(() => { const b = new HostBridge(doc, { billing: "viewer", ...host }); if (!host?.model) b.permitAsk(); return b; }, [doc, host]); // The built-in stub costs nothing; a real gateway bills the viewer, so it waits for their consent.
-  const current = React.useRef({ onState, bridge, onLayout, onMetrics, onReady, onError, onPresentation, presentation });
-  current.current = { onState, bridge, onLayout, onMetrics, onReady, onError, onPresentation, presentation };
+  const current = React.useRef({ onState, bridge, onLayout, onMetrics, onReady, onError, onPresentation, presentation, host, askApproval });
+  current.current = { onState, bridge, onLayout, onMetrics, onReady, onError, onPresentation, presentation, host, askApproval };
   const assets = doc.resolved?.assets ?? currentAssets;
   // Each document edit restarts execution and clears failed block boundaries.
   const frameDoc = React.useMemo(() => {
@@ -85,10 +89,18 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
           if (request) setPlaying(request);
         } else if (data?.type === "host" && Number.isSafeInteger(data.id) && Array.isArray(data.args)) {
           const b = current.current.bridge;
-          const [first, second] = data.args;
+          const [first, second, third] = data.args;
           let value: unknown = { ok: false, error: { code: "forbidden", msg: "invalid host request" } };
           try {
-            if (typeof first === "string") {
+            if (data.method === "download" && first && typeof first === "object" && !Array.isArray(first)) value = b.download(first as { filename?: unknown; mime?: unknown; content?: unknown });
+            else if (data.method === "connector" && typeof first === "string" && typeof second === "string") {
+              // Viewer approval happens in host chrome, never inside the artifact frame.
+              if (!b.connectorCall(first).ok && current.current.host?.connectors?.[first]) {
+                const allowed = await current.current.askApproval.current(first);
+                if (allowed) b.approveConnector(first);
+              }
+              value = await b.callConnector(first, second, (third ?? null) as any);
+            } else if (typeof first === "string") {
               if (data.method === "ask" && (second === undefined || second && typeof second === "object")) value = await b.ask(first, second);
               else if (data.method === "load") value = await b.load(first);
               else if (data.method === "invokeAgent") value = await b.invokeAgent(first, second ?? null);
@@ -125,5 +137,19 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
   // A new design or theme restyles the open frame; only a changed document reloads it.
   React.useEffect(() => { livePort.current?.postMessage({ type: "design", design, dark: forceDark }); }, [design, forceDark]);
   if (frameDoc.error) return <div role="alert" className="kg-missing">{frameDoc.error}</div>;
-  return <>{playing && <VideoLightbox request={playing} onClose={() => { setPlaying(undefined); frame.current?.focus(); livePort.current?.postMessage({ type: "restoreFocus" }); }} />}<iframe ref={frame} title={doc.title || "Kage artifact"} className={className} srcDoc={html || undefined} allow="fullscreen" allowFullScreen sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" style={{ width: "100%", height: fill ? "100%" : height, border: 0, display: "block" }} /></>;
+  const settleApproval = (allow: boolean) => { if (!approval) return; const resolve = approval.resolve; setApproval(null); resolve(allow); };
+  return <>
+    {playing && <VideoLightbox request={playing} onClose={() => { setPlaying(undefined); frame.current?.focus(); livePort.current?.postMessage({ type: "restoreFocus" }); }} />}
+    <iframe ref={frame} title={doc.title || "Kage artifact"} className={className} srcDoc={html || undefined} allow="fullscreen" allowFullScreen sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads" referrerPolicy="no-referrer" style={{ width: "100%", height: fill ? "100%" : height, border: 0, display: "block" }} />
+    {approval && <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="kg-connector-approval-title" className="w-[min(24rem,calc(100vw-2rem))] rounded-xl border bg-background p-4 text-foreground shadow-pop">
+        <h2 id="kg-connector-approval-title" className="font-display text-sm font-[650]">Allow connector access?</h2>
+        <p className="mt-2 text-sm text-muted-foreground">This Kage wants to call the <strong className="text-foreground">{approval.name}</strong> connector on this page. Requests use your account; declining leaves the page on its fallback content.</p>
+        <div className="mt-4 flex gap-2">
+          <Button size="sm" onClick={() => settleApproval(true)}>Allow connector</Button>
+          <Button size="sm" variant="outline" onClick={() => settleApproval(false)}>Decline</Button>
+        </div>
+      </div>
+    </div>}
+  </>;
 }

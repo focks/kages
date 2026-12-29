@@ -36,8 +36,10 @@ Feature: Runtime sandbox and host bridge
 
   Scenario: Connector capability
     When a Kage source calls a connector
-    Then the viewer approves that connector first
+    Then the viewer approves that connector first in host chrome
     And tools that need per-action approval are refused
+    And the host provider runs the call under the viewer's identity with allowlisted tools, bounds, timeout and rate limit
+    And a denied or failed call settles on the authored fallback with sample provenance
 
   Scenario: Fetch allowlist
     Then proxy.fetch serves only URLs declared in sources, within a host-side allowlist
@@ -47,6 +49,12 @@ Feature: Runtime sandbox and host bridge
 
   Scenario: Emit is rate-limited
     Then emit(name, payload) is rate-limited by the host
+
+  Scenario: Download capability
+    When a Kage requests a file download
+    Then the host bridge allows only plain filenames, inert text MIME types and bounded content
+    And repeated downloads are rate-limited
+    And the frame saves the file only after the gate returns ok
 
   Scenario: Accessibility
     Then each contract states its keyboard model and components own their ARIA

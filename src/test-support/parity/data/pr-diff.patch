@@ -1,0 +1,8 @@
+--- a/src/limiter.ts
++++ b/src/limiter.ts
+@@ -12,4 +12,5 @@
+ export function allow(n: number) {
+-  return n > 0;
++  // Reject NaN and Infinity before the bucket check.
++  return Number.isFinite(n) && n > 0;
+ }

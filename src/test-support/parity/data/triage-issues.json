@@ -1,0 +1,47 @@
+{
+  "illustrative": true,
+  "columns": [
+    {
+      "id": "now",
+      "title": "Now"
+    },
+    {
+      "id": "next",
+      "title": "Next"
+    },
+    {
+      "id": "later",
+      "title": "Later"
+    },
+    {
+      "id": "cut",
+      "title": "Cut"
+    }
+  ],
+  "cards": [
+    {
+      "id": "i-142",
+      "title": "Fix null guard in export",
+      "description": "Crash reported on empty tables",
+      "column": "now"
+    },
+    {
+      "id": "i-151",
+      "title": "Document CLI flags",
+      "description": "New flags are undocumented",
+      "column": "next"
+    },
+    {
+      "id": "i-155",
+      "title": "Batch send notifications",
+      "description": "Would cut latency in half",
+      "column": "later"
+    },
+    {
+      "id": "i-160",
+      "title": "Redesign onboarding",
+      "description": "No owner and unclear payoff",
+      "column": "cut"
+    }
+  ]
+}

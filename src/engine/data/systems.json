@@ -94,7 +94,10 @@
       "csv-import": "core/csv-import@1.0.0",
       "source-status": "core/source-status@1.0.0",
       "boundary-diagram": "core/boundary-diagram@1.2.0",
-      "html": "core/html@1.0.0"
+      "html": "core/html@1.0.0",
+      "diff": "core/diff@1.0.0",
+      "copy": "core/copy@1.0.0",
+      "motion-preview": "core/motion-preview@1.0.0"
     }
   },
   "ledger": {
@@ -192,7 +195,10 @@
       "csv-import": "core/csv-import@1.0.0",
       "source-status": "core/source-status@1.0.0",
       "boundary-diagram": "core/boundary-diagram@1.2.0",
-      "html": "core/html@1.0.0"
+      "html": "core/html@1.0.0",
+      "diff": "core/diff@1.0.0",
+      "copy": "core/copy@1.0.0",
+      "motion-preview": "core/motion-preview@1.0.0"
     }
   },
   "atelier": {
@@ -290,7 +296,10 @@
       "csv-import": "core/csv-import@1.0.0",
       "source-status": "core/source-status@1.0.0",
       "boundary-diagram": "core/boundary-diagram@1.2.0",
-      "html": "core/html@1.0.0"
+      "html": "core/html@1.0.0",
+      "diff": "core/diff@1.0.0",
+      "copy": "core/copy@1.0.0",
+      "motion-preview": "core/motion-preview@1.0.0"
     }
   }
 }

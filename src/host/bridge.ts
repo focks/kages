@@ -19,6 +19,17 @@ export interface BridgeConfig {
   registeredAgents?: string[];
   /** Connectors the viewer has approved. */
   approvedConnectors?: string[];
+  /** Provider functions for viewer-approved connectors. Calls run host-side
+   *  under the viewer's identity; an unconfigured connector is refused. */
+  connectors?: Record<string, (req: { connector: string; tool: string; args: Json; signal: AbortSignal }) => Promise<Json>>;
+  /** Optional read-only tool allowlist per connector. When present, unlisted tools are refused. */
+  connectorTools?: Record<string, string[]>;
+  /** Wall-clock limit for one connector call, ms. */
+  connectorTimeoutMs?: number;
+  /** Max array items kept from a connector response. */
+  connectorMaxItems?: number;
+  /** Max connector calls before rate-limiting. */
+  connectorLimit?: number;
   /** Host-side URL allowlist for proxy.fetch (prefix match). */
   fetchAllowlist?: string[];
   /** The network primitive behind `load`. Absent → the platform `fetch`; tests
@@ -31,6 +42,10 @@ export interface BridgeConfig {
   fetchMaxBytes?: number;
   /** Max emit() calls before rate-limiting. */
   emitLimit?: number;
+  /** Largest accepted download body, bytes. */
+  downloadMaxBytes?: number;
+  /** Max download() calls before rate-limiting. */
+  downloadLimit?: number;
   /** A model gateway. Absent → a deterministic stub, so previews/tests work
    *  without a real provider. Provider-neutral: any model sits behind this. */
   model?: (req: { prompt: string; model?: string; schema?: Json }) => Promise<string>;
@@ -83,6 +98,9 @@ function bound(value: Json, max: number, depth = 0): Json {
 
 const deny = <T = Json>(code: string, msg: string): CapResult<T> => ({ ok: false, error: { code, msg } });
 
+/** Only inert text formats can leave through a download: no HTML, SVG, scripts or archives. */
+const DOWNLOAD_TYPES: Record<string, string> = { "text/csv": ".csv", "text/markdown": ".md", "text/plain": ".txt", "application/json": ".json" };
+
 /** Is `raw` covered by the allowlist? Entries are compared as parsed URLs, never as string prefixes: with
  *  `https://api.example.com` allowed, `https://api.example.com.evil.test/x` and `https://api.example.com@evil.test/`
  *  share the prefix but not the host. Scheme, host and port must match exactly; an entry's path, when it has one,
@@ -106,6 +124,8 @@ export class HostBridge {
   private shared = new Map<string, Json>();
   private askPermitted = false;
   private emitCount = 0;
+  private downloadCount = 0;
+  private connectorCount = 0;
   // Explicit fields (no parameter-property shorthand): native type-stripping
   // under `node --test` can't emit the implied assignment. See testing-conventions.
   private doc: KageDoc;
@@ -169,8 +189,36 @@ export class HostBridge {
 
   connectorCall(name: string): CapResult {
     if (!(this.cfg.approvedConnectors ?? []).includes(name)) return deny("not_approved", `connector '${name}' needs viewer approval`);
-    // Tools that need per-action approval are refused to artifacts entirely.
     return { ok: true, value: null };
+  }
+
+  /** Record a viewer's consent for one connector on this host bridge instance. */
+  approveConnector(name: string): void {
+    const current = this.cfg.approvedConnectors ?? [];
+    if (!current.includes(name)) this.cfg.approvedConnectors = [...current, name];
+  }
+
+  /** Run an approved read-only connector tool through the host provider. The
+   *  provider owns credentials; the artifact only names a connector and tool.
+   *  Calls are allowlisted when configured, bounded, time-limited and rate-limited. */
+  async callConnector(name: string, tool: string, args: Json = null): Promise<CapResult> {
+    const gate = this.connectorCall(name);
+    if (!gate.ok) return gate;
+    if (typeof tool !== "string" || !/^[A-Za-z0-9._:/-]{1,80}$/.test(tool)) return deny("bad_tool", "connector tool name is invalid");
+    const provider = this.cfg.connectors?.[name];
+    if (!provider) return deny("no_provider", `connector '${name}' has no provider on this host`);
+    const allowed = this.cfg.connectorTools;
+    if (allowed && !(Array.isArray(allowed[name]) && allowed[name].includes(tool))) return deny("tool_not_allowed", `tool '${tool}' is not allowed for connector '${name}'`);
+    if (this.connectorCount >= (this.cfg.connectorLimit ?? 20)) return deny("rate_limited", "connector call limit reached");
+    this.connectorCount++;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.cfg.connectorTimeoutMs ?? 5000);
+    try {
+      const value = await provider({ connector: name, tool, args, signal: controller.signal });
+      return { ok: true, value: bound(value, Math.max(1, Math.min(10_000, Math.floor(this.cfg.connectorMaxItems ?? 1000)))) };
+    } catch (e) {
+      return deny((e as Error).name === "AbortError" ? "timeout" : "connector_failed", "the connector call failed");
+    } finally { clearTimeout(timer); }
   }
 
   // --- fetch: only declared sources, host-side allowlist ----------------------
@@ -226,6 +274,36 @@ export class HostBridge {
   viewerProfile(): CapResult {
     if (!this.cfg.viewer) return deny("not_offered", "viewer profile not offered");
     return { ok: true, value: { name: this.cfg.viewer.name, avatar: this.cfg.viewer.avatar ?? null } };
+  }
+
+  // --- download: inert text files only, bounded and rate-limited --------------
+
+  /** Gate an artifact-initiated file download before the frame saves it. The
+   *  filename must be a plain basename with the extension its MIME type owns,
+   *  content must be text (JSON may be supplied as a value), and both size and
+   *  call count are bounded so a page cannot exhaust disk or loop. */
+  download(req: { filename?: unknown; mime?: unknown; content?: unknown } = {}): CapResult {
+    const filename = typeof req.filename === "string" ? req.filename.trim() : "";
+    if (!filename || filename.length > 120 || filename === "." || filename === ".." || /[\\/:*?"<>|\x00-\x1f]/.test(filename)) return deny("bad_filename", "download filename must be a plain name without folders");
+    const rawMime = typeof req.mime === "string" ? req.mime.split(";")[0].trim().toLowerCase() : "";
+    const ext = DOWNLOAD_TYPES[rawMime];
+    if (!ext) return deny("bad_mime", "downloads allow only " + Object.keys(DOWNLOAD_TYPES).join(", "));
+    if (!filename.toLowerCase().endsWith(ext)) return deny("bad_filename", "download filename must end with " + ext);
+    let text: string;
+    if (typeof req.content === "string") text = req.content;
+    else if (rawMime === "application/json" && req.content !== undefined && req.content !== null) {
+      const seen = new WeakSet<object>();
+      try {
+        const json = JSON.stringify(req.content, (_k, v) => { if (v && typeof v === "object") { if (seen.has(v)) throw new Error("cycle"); seen.add(v); } return v; }, 2);
+        if (json === undefined) return deny("bad_content", "download content must be text");
+        text = json;
+      } catch { return deny("bad_content", "download JSON content must not contain cycles"); }
+    } else return deny("bad_content", "download content must be text");
+    const bytes = new TextEncoder().encode(text).length;
+    if (bytes > (this.cfg.downloadMaxBytes ?? 1_000_000)) return deny("too_large", "download exceeds the size limit");
+    if (this.downloadCount >= (this.cfg.downloadLimit ?? 20)) return deny("rate_limited", "download limit reached");
+    this.downloadCount++;
+    return { ok: true, value: { filename, mime: rawMime, bytes } };
   }
 
   // --- emit: rate-limited host event ------------------------------------------

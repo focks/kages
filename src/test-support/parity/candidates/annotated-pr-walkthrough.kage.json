@@ -1,0 +1,68 @@
+{
+  "kages": "1.0",
+  "id": "parity-annotated-pr-walkthrough",
+  "title": "PR walkthrough — limiter rejects non-finite values",
+  "system": "core@1",
+  "root": "root",
+  "blocks": {
+    "root": {
+      "type": "page",
+      "props": { "width": "reading", "gap": 8 },
+      "slots": { "children": ["hero", "diff", "review"] }
+    },
+    "hero": {
+      "type": "section",
+      "props": {
+        "eyebrow": "Parity brief · annotated PR walkthrough · illustrative data",
+        "title": "Reject non-finite values in the rate limiter",
+        "description": "The guard now refuses NaN and Infinity before the bucket check. The change is small; the missing boundary test is the review risk.",
+        "inset": 0
+      }
+    },
+    "diff": {
+      "type": "diff",
+      "props": {
+        "label": "Diff for src/limiter.ts",
+        "language": "ts",
+        "caption": "The guard closes the NaN/Infinity path; this diff still lacks a boundary test.",
+        "files": [
+          {
+            "path": "src/limiter.ts",
+            "status": "modified",
+            "hunks": [
+              {
+                "header": "@@ -12,4 +12,5 @@",
+                "lines": [
+                  { "kind": "context", "old": 12, "new": 12, "text": "export function allow(n: number) {" },
+                  { "kind": "del", "old": 13, "text": "  return n > 0;" },
+                  { "kind": "add", "new": 13, "text": "  // Reject NaN and Infinity before the bucket check." },
+                  { "kind": "add", "new": 14, "text": "  return Number.isFinite(n) && n > 0;" },
+                  { "kind": "context", "old": 14, "new": 15, "text": "}" }
+                ],
+                "annotations": [
+                  { "line": 2, "text": "NaN previously passed this comparison silently.", "severity": "warning" },
+                  { "line": 4, "text": "No boundary test is added in this diff; add cases for NaN, Infinity and 0.", "severity": "danger" }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "review": {
+      "type": "rich-text",
+      "props": {
+        "nodes": [
+          { "kind": "heading", "level": 2, "text": "Review decision" },
+          { "kind": "paragraph", "text": "Approve after adding the boundary tests. The production guard is the right shape and does not change the bucket path." },
+          { "kind": "list", "items": [
+            "Add unit cases for NaN, Infinity, -Infinity and 0.",
+            "Confirm the existing positive-number behavior is unchanged.",
+            "Record the test result in the PR before merging."
+          ] }
+        ]
+      }
+    }
+  },
+  "brief": { "mode": "read" }
+}
