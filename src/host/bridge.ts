@@ -22,7 +22,7 @@ export interface BridgeConfig {
   /** Provider functions for viewer-approved connectors. Calls run host-side
    *  under the viewer's identity; an unconfigured connector is refused. */
   connectors?: Record<string, (req: { connector: string; tool: string; args: Json; signal: AbortSignal }) => Promise<Json>>;
-  /** Optional read-only tool allowlist per connector. When present, unlisted tools are refused. */
+  /** Read-only tools each connector may run. Unlisted tools are refused, and so is a connector without a list. */
   connectorTools?: Record<string, string[]>;
   /** Wall-clock limit for one connector call, ms. */
   connectorTimeoutMs?: number;
@@ -200,15 +200,16 @@ export class HostBridge {
 
   /** Run an approved read-only connector tool through the host provider. The
    *  provider owns credentials; the artifact only names a connector and tool.
-   *  Calls are allowlisted when configured, bounded, time-limited and rate-limited. */
+   *  Calls are allowlisted, bounded, time-limited and rate-limited. */
   async callConnector(name: string, tool: string, args: Json = null): Promise<CapResult> {
     const gate = this.connectorCall(name);
     if (!gate.ok) return gate;
     if (typeof tool !== "string" || !/^[A-Za-z0-9._:/-]{1,80}$/.test(tool)) return deny("bad_tool", "connector tool name is invalid");
     const provider = this.cfg.connectors?.[name];
     if (!provider) return deny("no_provider", `connector '${name}' has no provider on this host`);
-    const allowed = this.cfg.connectorTools;
-    if (allowed && !(Array.isArray(allowed[name]) && allowed[name].includes(tool))) return deny("tool_not_allowed", `tool '${tool}' is not allowed for connector '${name}'`);
+    // No list means no tools: a host that forgets the list must not open every tool, write tools included.
+    const allowed = this.cfg.connectorTools?.[name];
+    if (!Array.isArray(allowed) || !allowed.includes(tool)) return deny("tool_not_allowed", `tool '${tool}' is not allowed for connector '${name}'`);
     if (this.connectorCount >= (this.cfg.connectorLimit ?? 20)) return deny("rate_limited", "connector call limit reached");
     this.connectorCount++;
     const controller = new AbortController();

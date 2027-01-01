@@ -24,7 +24,7 @@ export function KageRenderer({ doc, system, className, onState, host, onLayout, 
   const [playing, setPlaying] = React.useState<PlayRequest | undefined>(undefined);
   const [approval, setApproval] = React.useState<{ name: string; resolve: (allow: boolean) => void } | null>(null);
   const askApproval = React.useRef<(name: string) => Promise<boolean>>(() => Promise.resolve(false));
-  askApproval.current = (name) => new Promise<boolean>((resolve) => setApproval({ name, resolve }));
+  askApproval.current = (name) => new Promise<boolean>((resolve) => setApproval((open) => { open?.resolve(false); return { name, resolve }; })); // A newer request declines the one still waiting, so its call settles instead of hanging.
   const bridge = React.useMemo(() => { const b = new HostBridge(doc, { billing: "viewer", ...host }); if (!host?.model) b.permitAsk(); return b; }, [doc, host]); // The built-in stub costs nothing; a real gateway bills the viewer, so it waits for their consent.
   const current = React.useRef({ onState, bridge, onLayout, onMetrics, onReady, onError, onPresentation, presentation, host, askApproval });
   current.current = { onState, bridge, onLayout, onMetrics, onReady, onError, onPresentation, presentation, host, askApproval };

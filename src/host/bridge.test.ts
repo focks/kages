@@ -68,8 +68,14 @@ test("connector: provider calls are approved, tool-allowlisted, bounded and rate
   assert.equal((await b.callConnector("shopify", "list_orders", {})).error?.code, "rate_limited");
   assert.equal((await b.callConnector("shopify", "bad tool!", {})).error?.code, "bad_tool");
 
-  const slow = new HostBridge(doc({}), { approvedConnectors: ["slow"], connectors: { slow: (_req) => new Promise((_r, reject) => { const t = setTimeout(() => reject(new Error("late")), 200); _req.signal.addEventListener("abort", () => { clearTimeout(t); reject(Object.assign(new Error("x"), { name: "AbortError" })); }); }) }, connectorTimeoutMs: 15 });
+  const slow = new HostBridge(doc({}), { approvedConnectors: ["slow"], connectorTools: { slow: ["read"] }, connectors: { slow: (_req) => new Promise((_r, reject) => { const t = setTimeout(() => reject(new Error("late")), 200); _req.signal.addEventListener("abort", () => { clearTimeout(t); reject(Object.assign(new Error("x"), { name: "AbortError" })); }); }) }, connectorTimeoutMs: 15 });
   assert.equal((await slow.callConnector("slow", "read", {})).error?.code, "timeout");
+
+  // Without a tool list nothing runs, even after the viewer approved the connector.
+  let ran = false;
+  const unlisted = new HostBridge(doc({}), { approvedConnectors: ["crm"], connectors: { crm: async () => { ran = true; return null; } } });
+  assert.equal((await unlisted.callConnector("crm", "delete_contact", {})).error?.code, "tool_not_allowed");
+  assert.equal(ran, false);
 });
 
 test("fetch: only declared sources, only allowlisted URLs", () => {
