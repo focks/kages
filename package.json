@@ -12,6 +12,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\"",
+    "parity": "node scripts/parity-bench.mjs",
     "tokens": "node scripts/kage-tokens.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "ds-integrity": "node scripts/ds-integrity.mjs",

@@ -206,7 +206,9 @@ test("published parameters explain themselves", () => {
 
 test("the design-system bundle stays within its size budget", () => {
   const size = gzipSync(readFileSync(new URL("../../public/ds/bundle.js", import.meta.url))).length;
-  assert.ok(size < 130_000, `bundle is ${size} bytes gzipped; a heavy Kage has to load this on a phone`);
+  // The parity roles (diff, copy, motion-preview) add ~3.1 KB gzipped; keep the
+  // cap tight enough that another block still needs a deliberate decision.
+  assert.ok(size < 135_000, `bundle is ${size} bytes gzipped; a heavy Kage has to load this on a phone`);
 });
 
 test("packaged form skills match their sources", async () => {

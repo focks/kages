@@ -1,0 +1,137 @@
+{
+  "kages": "1.0",
+  "id": "parity-easing-playground",
+  "title": "Cubic-bezier easing playground",
+  "system": "core@1",
+  "root": "root",
+  "data": {
+    "initial": { "x1": 0.25, "y1": 0.1, "x2": 0.25, "y2": 1 }
+  },
+  "state": { "x1": 0.25, "y1": 0.1, "x2": 0.25, "y2": 1 },
+  "blocks": {
+    "root": {
+      "type": "page",
+      "props": { "width": "wide", "gap": 6 },
+      "slots": { "children": ["hero", "layout"] }
+    },
+    "hero": {
+      "type": "section",
+      "props": {
+        "eyebrow": "Parity brief · interactive controls · illustrative values",
+        "title": "Cubic-bezier easing playground",
+        "description": "Move the four curve values, watch the live motion preview, and read the resulting CSS cubic-bezier() expression. Reset returns to the starting curve.",
+        "scale": "hero",
+        "level": 1,
+        "palette": "amber",
+        "backdrop": "wash",
+        "inset": 0
+      }
+    },
+    "layout": {
+      "type": "split",
+      "props": { "ratio": "equal", "gap": 6 },
+      "slots": { "start": ["controls", "reset"], "end": ["readout", "preview", "curve", "figure-caption"] }
+    },
+    "controls": {
+      "type": "stack",
+      "props": { "gap": 3 },
+      "slots": { "children": ["sx1", "sy1", "sx2", "sy2"] }
+    },
+    "sx1": {
+      "type": "slider",
+      "props": { "label": "Control point 1 x (0–1)", "min": 0, "max": 1, "step": 0.01 },
+      "bind": { "value": { "$state": "x1" } },
+      "on": { "change": [{ "do": "set", "path": "x1", "value": { "$event": "value" } }] }
+    },
+    "sy1": {
+      "type": "slider",
+      "props": { "label": "Control point 1 y", "min": -1, "max": 2, "step": 0.01 },
+      "bind": { "value": { "$state": "y1" } },
+      "on": { "change": [{ "do": "set", "path": "y1", "value": { "$event": "value" } }] }
+    },
+    "sx2": {
+      "type": "slider",
+      "props": { "label": "Control point 2 x (0–1)", "min": 0, "max": 1, "step": 0.01 },
+      "bind": { "value": { "$state": "x2" } },
+      "on": { "change": [{ "do": "set", "path": "x2", "value": { "$event": "value" } }] }
+    },
+    "sy2": {
+      "type": "slider",
+      "props": { "label": "Control point 2 y", "min": -1, "max": 2, "step": 0.01 },
+      "bind": { "value": { "$state": "y2" } },
+      "on": { "change": [{ "do": "set", "path": "y2", "value": { "$event": "value" } }] }
+    },
+    "reset": {
+      "type": "button",
+      "props": { "label": "Reset curve", "variant": "secondary" },
+      "on": {
+        "click": [
+          { "do": "set", "path": "x1", "value": { "$data": "initial.x1" } },
+          { "do": "set", "path": "y1", "value": { "$data": "initial.y1" } },
+          { "do": "set", "path": "x2", "value": { "$data": "initial.x2" } },
+          { "do": "set", "path": "y2", "value": { "$data": "initial.y2" } }
+        ]
+      }
+    },
+    "readout": {
+      "type": "code",
+      "props": {
+        "language": "css",
+        "caption": "Current CSS easing expression (updates as sliders move)",
+        "code": "/* bound below */",
+        "highlight": false,
+        "wrap": true
+      },
+      "bind": {
+        "code": {
+          "$tpl": "transition-timing-function: cubic-bezier({{state.x1}}, {{state.y1}}, {{state.x2}}, {{state.y2}});"
+        }
+      }
+    },
+    "preview": {
+      "type": "motion-preview",
+      "props": {
+        "label": "Eased motion of a dot across the track",
+        "caption": "The dot replays automatically as the slider values change; motion is skipped with reduced-motion enabled.",
+        "duration": 900
+      },
+      "bind": {
+        "x1": { "$state": "x1" },
+        "y1": { "$state": "y1" },
+        "x2": { "$state": "x2" },
+        "y2": { "$state": "y2" }
+      }
+    },
+    "curve": {
+      "type": "scene",
+      "props": {
+        "label": "Curve plot showing the control points and starting-to-ending path",
+        "caption": "The curve runs from (0,0) to (1,1); illustrative geometry, adjust the sliders to read the exact expression above.",
+        "width": 360,
+        "height": 220,
+        "shapes": [
+          { "kind": "rect", "x": 20, "y": 20, "width": 160, "height": 160, "fill": "surface", "stroke": "line" },
+          { "kind": "text", "x": 20, "y": 200, "text": "0", "size": 12, "fill": "ink-muted" },
+          { "kind": "text", "x": 302, "y": 200, "text": "1", "size": 12, "fill": "ink-muted" },
+          { "kind": "text", "x": 4, "y": 32, "text": "1", "size": 12, "fill": "ink-muted" },
+          { "kind": "text", "x": 4, "y": 184, "text": "0", "size": 12, "fill": "ink-muted" },
+          { "kind": "path", "d": "M20 180 Q76 160 100 100 T180 20", "stroke": "accent", "strokeWidth": 3, "label": "Approximate eased path" },
+          { "kind": "line", "x": 20, "y": 180, "x2": 76, "y2": 160, "stroke": "ink-muted", "strokeWidth": 1 },
+          { "kind": "line", "x": 100, "y": 100, "x2": 180, "y2": 20, "stroke": "ink-muted", "strokeWidth": 1 },
+          { "kind": "circle", "x": 20, "y": 180, "radius": 4, "fill": "accent" },
+          { "kind": "circle", "x": 180, "y": 20, "radius": 4, "fill": "success" }
+        ]
+      }
+    },
+    "figure-caption": {
+      "type": "rich-text",
+      "props": {
+        "nodes": [
+          { "kind": "heading", "level": 2, "text": "Reading the expression" },
+          { "kind": "paragraph", "text": "cubic-bezier(x1, y1, x2, y2) places two control points around a curve from (0,0) to (1,1). x values stay within 0 to 1; y values outside that range overshoot. The static scene sketches the starting curve; use the code expression above for the exact current values." }
+        ]
+      }
+    }
+  },
+  "brief": { "mode": "operate" }
+}

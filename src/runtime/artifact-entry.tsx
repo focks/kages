@@ -13,7 +13,7 @@ import type { KageDoc } from "../engine/types.ts";
 import { htmlLiteralFindings, HTML_REFUSAL } from "../engine/html.js";
 
 const denied = async () => ({ ok: false, error: { code: "denied", msg: "Host capabilities are not available in an exported artifact." } });
-const bridge = { ask: denied, invokeAgent: denied, load: denied, emit: () => {} } as unknown as Pick<HostBridge, "ask" | "invokeAgent" | "load" | "emit">;
+const bridge = { ask: denied, invokeAgent: denied, load: denied, emit: () => {}, download: denied, callConnector: denied } as unknown as Pick<HostBridge, "ask" | "invokeAgent" | "load" | "emit" | "download" | "callConnector">;
 
 // The design-system bundle reads window.React when it evaluates, so publish ours first.
 (window as unknown as { React: typeof React; ReactDOM: typeof ReactDOM }).React = React;

@@ -1,0 +1,5 @@
+{
+  "initial": { "x1": 0.25, "y1": 0.1, "x2": 0.25, "y2": 1 },
+  "constraints": { "x1": [0, 1, 0.01], "y1": [-1, 2, 0.01], "x2": [0, 1, 0.01], "y2": [-1, 2, 0.01] },
+  "note": "Illustrative values only; x values stay in [0,1] as CSS cubic-bezier requires."
+}

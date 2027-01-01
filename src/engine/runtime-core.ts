@@ -90,7 +90,7 @@ export interface Draft { state: Record<string, Json>; locals: Record<string, Rec
 /** A host action deferred for after-commit execution: the action plus its
  *  arguments already evaluated in the committing context. The live renderer runs
  *  these through the HostBridge; a headless caller (no onHost) gets the mock. */
-export interface HostTask { action: Action; prompt?: Json; input?: Json; args: Json; }
+export interface HostTask { action: Action; prompt?: Json; input?: Json; args: Json; filename?: Json; mime?: Json; content?: Json; connector?: Json; tool?: Json; }
 
 export interface RunOptions {
   /** When set, ask/agent/fetch/emit are DEFERRED (pendingInto is set true in the
@@ -149,14 +149,18 @@ export function runActions(
         break;
       }
       case "log": log.push({ level: "info", msg: String(evaluate(a.message, ctx)) }); break;
-      case "ask": case "agent": case "fetch": case "emit":
+      case "ask": case "agent": case "fetch": case "emit": case "download": case "connector":
         if (opts?.onHost) {
           // Defer: mark pending now (shows in the commit), run through the bridge
           // after commit. Evaluate the args here, while this context is live.
           if (a.pendingInto) setPath(draft.state, a.pendingInto, true);
-          opts.onHost({ action: a, prompt: a.prompt !== undefined ? evaluate(a.prompt, ctx) : undefined, input: a.input !== undefined ? evaluate(a.input, ctx) : undefined, args: evaluate(a.args || {}, ctx) });
+          const task: HostTask = { action: a, prompt: a.prompt !== undefined ? evaluate(a.prompt, ctx) : undefined, input: a.input !== undefined ? evaluate(a.input, ctx) : undefined, args: evaluate(a.args || {}, ctx) };
+          if (a.do === "download") { task.filename = evaluate(a.filename, ctx); task.mime = evaluate(a.mime, ctx); task.content = evaluate(a.content, ctx); }
+          if (a.do === "connector") { task.connector = evaluate(a.connector, ctx); task.tool = evaluate(a.tool, ctx); }
+          opts.onHost(task);
         } else {
-          log.push({ level: "info", msg: a.do + " → host (" + JSON.stringify(evaluate(a.args || {}, ctx)) + ")" });
+          const msg = a.do === "download" ? "download → host (" + String(evaluate(a.filename, ctx)) + ")" : a.do === "connector" ? "connector → host (" + String(evaluate(a.connector, ctx)) + "." + String(evaluate(a.tool, ctx)) + ")" : a.do + " → host (" + JSON.stringify(evaluate(a.args || {}, ctx)) + ")";
+          log.push({ level: "info", msg });
           if (a.into) setPath(draft.state, a.into, evaluate(a.mock !== undefined ? a.mock : null, ctx));
         }
         break;
@@ -178,7 +182,7 @@ export function runWatchers(doc: KageDoc, sysId: string, draft: Draft, before: J
   if ((watchedActions(doc, prev, draft.state, getPath) as unknown[]).length) log.push({ level: "error", msg: "watch: handlers keep changing what they watch (stopped after " + WATCH_ROUNDS + " passes)" });
 }
 
-export const ACTIONS = ["set", "toggle", "setLocal", "call", "log", "ask", "agent", "fetch", "emit"];
+export const ACTIONS = ["set", "toggle", "setLocal", "call", "log", "ask", "agent", "fetch", "emit", "download", "connector"];
 
 export { systemOf };
 

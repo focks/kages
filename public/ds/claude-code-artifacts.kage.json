@@ -1,0 +1,1055 @@
+{
+  "kages": "1.0",
+  "id": "claude-code-artifacts",
+  "title": "Claude Code artifacts — a research brief",
+  "system": "core@1",
+  "root": "root",
+  "blocks": {
+    "root": {
+      "type": "page",
+      "props": {
+        "width": "wide",
+        "gap": 8
+      },
+      "slots": {
+        "children": [
+          "hero",
+          "figures",
+          "layout"
+        ]
+      }
+    },
+    "hero": {
+      "type": "section",
+      "props": {
+        "eyebrow": "AI coding tools · research brief · December 2026",
+        "title": "Claude Code artifacts",
+        "description": "Claude Code can publish a session's work as a live, interactive page at a private claude.ai URL. It closes the gap between terminal output and shareable explanation, but keeps the artifact inside Anthropic's account and generated-HTML model.",
+        "scale": "hero",
+        "level": 1,
+        "palette": "ocean",
+        "backdrop": "wash",
+        "inset": 0
+      }
+    },
+    "figures": {
+      "type": "grid",
+      "props": {
+        "columns": 3,
+        "minSize": "small",
+        "gap": 4
+      },
+      "slots": {
+        "children": [
+          "f1",
+          "f2",
+          "f3"
+        ]
+      }
+    },
+    "f1": {
+      "type": "stat",
+      "props": {
+        "label": "Beta launch",
+        "value": "Jun 18, 2026",
+        "caption": "Anthropic announcement"
+      }
+    },
+    "f2": {
+      "type": "stat",
+      "props": {
+        "label": "Where a page lives",
+        "value": "claude.ai",
+        "caption": "Private URL until shared"
+      }
+    },
+    "f3": {
+      "type": "stat",
+      "props": {
+        "label": "Plans with access",
+        "value": "5",
+        "caption": "Pro, Max, Ultra, Team, Enterprise"
+      }
+    },
+    "layout": {
+      "type": "split",
+      "props": {
+        "ratio": "wide-end",
+        "gap": 8
+      },
+      "slots": {
+        "start": [
+          "toc"
+        ],
+        "end": [
+          "a-what",
+          "what",
+          "quote",
+          "a-flow",
+          "h-flow",
+          "flow",
+          "figures-evidence",
+          "a-evidence",
+          "h-evidence",
+          "options",
+          "a-limits",
+          "h-limits",
+          "a-kages",
+          "h-kages",
+          "kages",
+          "a-adopt",
+          "h-adopt",
+          "snippet",
+          "a-check",
+          "h-check",
+          "checks",
+          "score",
+          "verdict",
+          "a-terms",
+          "terms",
+          "a-sources",
+          "sources"
+        ]
+      }
+    },
+    "toc": {
+      "type": "toc",
+      "props": {
+        "title": "Contents",
+        "sticky": true,
+        "items": [
+          {
+            "label": "What it is",
+            "target": "what"
+          },
+          {
+            "label": "How it works",
+            "target": "flow"
+          },
+          {
+            "label": "Evidence",
+            "target": "evidence"
+          },
+          {
+            "label": "Limits and poor fits",
+            "target": "limits"
+          },
+          {
+            "label": "Relation to Kages",
+            "target": "kages"
+          },
+          {
+            "label": "How to adopt it",
+            "target": "adopt"
+          },
+          {
+            "label": "Self-check",
+            "target": "check"
+          },
+          {
+            "label": "Glossary",
+            "target": "terms"
+          },
+          {
+            "label": "Sources",
+            "target": "sources"
+          }
+        ]
+      }
+    },
+    "a-what": {
+      "type": "anchor",
+      "props": {
+        "name": "what"
+      }
+    },
+    "what": {
+      "type": "rich-text",
+      "props": {
+        "nodes": [
+          {
+            "kind": "heading",
+            "level": 2,
+            "text": "What it is"
+          },
+          {
+            "kind": "paragraph",
+            "runs": [
+              {
+                "text": "An artifact is a live, interactive web page that Claude Code publishes from a session to a private URL on claude.ai. It is built from anything the session can reach — the codebase and data pulled through connected tools — and updates in place as the session continues"
+              },
+              {
+                "text": "1",
+                "cite": "cc-docs"
+              },
+              {
+                "text": ". Anthropic launched the beta on 18 June 2026 for Pro, Max, Ultra, Team and Enterprise plans"
+              },
+              {
+                "text": "2",
+                "cite": "cc-blog"
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "kind": "paragraph",
+            "runs": [
+              {
+                "text": "It differs from the older claude.ai chat artifact: the material comes from a coding session, is refreshed on republish, and is managed through the Claude Code Artifact tool, the "
+              },
+              {
+                "text": "/artifacts",
+                "code": true
+              },
+              {
+                "text": " command and a gallery at claude.ai/code/artifacts"
+              },
+              {
+                "text": "1",
+                "cite": "cc-docs"
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "kind": "heading",
+            "level": 3,
+            "text": "Typical uses"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "A pull-request walkthrough with annotated diffs or severity-coded findings",
+              "A dashboard built from data the session already pulled",
+              "Several design or implementation options laid out side by side",
+              "An investigation timeline or release checklist that fills in while work runs",
+              "A status board that pulls fresh data through claude.ai MCP connectors on load"
+            ]
+          }
+        ]
+      }
+    },
+    "quote": {
+      "type": "rich-text",
+      "props": {
+        "nodes": [
+          {
+            "kind": "quote",
+            "text": "Claude Code can capture work progress as an artifact, which turns Claude Code's work into live, shareable visual pages that update themselves as your session works.",
+            "attribution": "Anthropic, Claude Code artifacts announcement (June 2026)",
+            "href": "https://claude.com/blog/artifacts-in-claude-code"
+          }
+        ]
+      }
+    },
+    "a-flow": {
+      "type": "anchor",
+      "props": {
+        "name": "flow"
+      }
+    },
+    "h-flow": {
+      "type": "rich-text",
+      "props": {
+        "nodes": [
+          {
+            "kind": "heading",
+            "level": 2,
+            "text": "How it works"
+          },
+          {
+            "kind": "paragraph",
+            "runs": [
+              {
+                "text": "Creation is plain language: ask for an artifact, or let Claude decide a page fits the output. Claude writes an HTML or Markdown file (a temporary folder outside the project unless you name a location) and publishes it through the Artifact tool. The first publish prints a URL and opens the browser unless "
+              },
+              {
+                "text": "CLAUDE_CODE_ARTIFACT_AUTO_OPEN=0",
+                "code": true
+              },
+              {
+                "text": " is set"
+              },
+              {
+                "text": "1",
+                "cite": "cc-docs"
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "kind": "paragraph",
+            "runs": [
+              {
+                "text": "Revisions republish to the same URL and become numbered versions selectable from the Share control. A different session creates a new artifact unless it receives the URL or the artifact is attached from "
+              },
+              {
+                "text": "/artifacts",
+                "code": true
+              },
+              {
+                "text": "; concurrent edits built on a stale copy are refused and merged"
+              },
+              {
+                "text": "1",
+                "cite": "cc-docs"
+              },
+              {
+                "text": "."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "flow": {
+      "type": "scene",
+      "props": {
+        "label": "Claude Code artifact publishing flow from session to shared private URL",
+        "caption": "A session writes a page file, publishes it to a private claude.ai URL, and viewers see each republish update in place.",
+        "width": 640,
+        "height": 200,
+        "shapes": [
+          {
+            "kind": "rect",
+            "x": 8,
+            "y": 58,
+            "width": 132,
+            "height": 64,
+            "radius": 8,
+            "fill": "surface",
+            "stroke": "accent"
+          },
+          {
+            "kind": "text",
+            "x": 24,
+            "y": 82,
+            "text": "Claude Code",
+            "size": 13,
+            "fill": "ink"
+          },
+          {
+            "kind": "text",
+            "x": 24,
+            "y": 102,
+            "text": "session + tools",
+            "size": 11,
+            "fill": "ink-muted"
+          },
+          {
+            "kind": "line",
+            "x": 140,
+            "y": 90,
+            "x2": 176,
+            "y2": 90,
+            "stroke": "accent",
+            "strokeWidth": 3
+          },
+          {
+            "kind": "rect",
+            "x": 176,
+            "y": 58,
+            "width": 132,
+            "height": 64,
+            "radius": 8,
+            "fill": "surface",
+            "stroke": "line"
+          },
+          {
+            "kind": "text",
+            "x": 192,
+            "y": 82,
+            "text": "HTML / MD",
+            "size": 13,
+            "fill": "ink"
+          },
+          {
+            "kind": "text",
+            "x": 192,
+            "y": 102,
+            "text": "page file",
+            "size": 11,
+            "fill": "ink-muted"
+          },
+          {
+            "kind": "line",
+            "x": 308,
+            "y": 90,
+            "x2": 344,
+            "y2": 90,
+            "stroke": "accent",
+            "strokeWidth": 3
+          },
+          {
+            "kind": "rect",
+            "x": 344,
+            "y": 58,
+            "width": 132,
+            "height": 64,
+            "radius": 8,
+            "fill": "surface",
+            "stroke": "line"
+          },
+          {
+            "kind": "text",
+            "x": 360,
+            "y": 82,
+            "text": "Publish",
+            "size": 13,
+            "fill": "ink"
+          },
+          {
+            "kind": "text",
+            "x": 360,
+            "y": 102,
+            "text": "same URL, new version",
+            "size": 11,
+            "fill": "ink-muted"
+          },
+          {
+            "kind": "line",
+            "x": 476,
+            "y": 90,
+            "x2": 512,
+            "y2": 90,
+            "stroke": "accent",
+            "strokeWidth": 3
+          },
+          {
+            "kind": "rect",
+            "x": 512,
+            "y": 58,
+            "width": 120,
+            "height": 64,
+            "radius": 8,
+            "fill": "surface",
+            "stroke": "success"
+          },
+          {
+            "kind": "text",
+            "x": 528,
+            "y": 82,
+            "text": "claude.ai",
+            "size": 13,
+            "fill": "ink"
+          },
+          {
+            "kind": "text",
+            "x": 528,
+            "y": 102,
+            "text": "private → shared",
+            "size": 11,
+            "fill": "ink-muted"
+          },
+          {
+            "kind": "text",
+            "x": 8,
+            "y": 28,
+            "text": "Works offline from local servers while building; published pages call claude.ai connectors only.",
+            "size": 11,
+            "fill": "ink-muted"
+          }
+        ]
+      }
+    },
+    "figures-evidence": {
+      "type": "text",
+      "props": {
+        "variant": "caption",
+        "text": "Evidence labels: documented means stated in Anthropic's docs or announcement; reported means third-party summary. Details and dates change with releases."
+      }
+    },
+    "a-evidence": {
+      "type": "anchor",
+      "props": {
+        "name": "evidence"
+      }
+    },
+    "h-evidence": {
+      "type": "rich-text",
+      "props": {
+        "nodes": [
+          {
+            "kind": "heading",
+            "level": 2,
+            "text": "Evidence"
+          },
+          {
+            "kind": "paragraph",
+            "runs": [
+              {
+                "text": "Documented capabilities span the whole session-to-share loop: live updates on republish, version selection, org and public sharing, comments wired back to a live session, viewer-scoped connector calls, downloads and multiple roles"
+              },
+              {
+                "text": "1",
+                "cite": "cc-docs"
+              },
+              {
+                "text": ". Anthropic's own team guidance splits artifacts into ephemeral, short-lived pages and living artifacts maintained by routines or live data, and recommends saving what matters before discarding ephemeral ones"
+              },
+              {
+                "text": "3",
+                "cite": "cc-team"
+              },
+              {
+                "text": "."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "options": {
+      "type": "table",
+      "props": {
+        "columns": [
+          {
+            "key": "cap",
+            "label": "Capability"
+          },
+          {
+            "key": "docs",
+            "label": "What the docs say"
+          },
+          {
+            "key": "caveat",
+            "label": "Caveat"
+          }
+        ],
+        "dense": true,
+        "rows": [
+          [
+            "Create and update",
+            "Ask in plain language; republish adds a version at the same URL",
+            "Another session needs the URL or /artifacts attachment"
+          ],
+          [
+            "Sharing",
+            "Private by default; org, folder or public link",
+            "Public links can't comment or download; Team/Enterprise public sharing needs an Owner"
+          ],
+          [
+            "Live data",
+            "Pages call claude.ai MCP connectors per viewer",
+            "Local .mcp.json servers feed the build only; public viewers get static sections"
+          ],
+          [
+            "Comments",
+            "Commenter threads can reach the live session for replies",
+            "Only activated threads get Claude replies; needs recent CLI versions"
+          ],
+          [
+            "Availability",
+            "Pro, Max, Ultra, Team, Enterprise with /login on Anthropic API",
+            "API-key, Bedrock, Vertex and Foundry sessions publish no page"
+          ]
+        ]
+      }
+    },
+    "a-limits": {
+      "type": "anchor",
+      "props": {
+        "name": "limits"
+      }
+    },
+    "h-limits": {
+      "type": "rich-text",
+      "props": {
+        "nodes": [
+          {
+            "kind": "heading",
+            "level": 2,
+            "text": "Limits and poor fits"
+          },
+          {
+            "kind": "paragraph",
+            "runs": [
+              {
+                "text": "A published artifact is one self-contained page with no server, routing or authentication of its own; Anthropic directs backend-needing internal tools to your own infrastructure"
+              },
+              {
+                "text": "1",
+                "cite": "cc-docs"
+              },
+              {
+                "text": ". It is also tied to a claude.ai account, plan and Anthropic API session, so an API-key, Bedrock, Vertex or Foundry workflow cannot publish"
+              },
+              {
+                "text": "1",
+                "cite": "cc-docs"
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Poor fit for a durable system of record or a cross-agent knowledge base",
+              "Poor fit when policy forbids claude.ai storage, public links or connector calls",
+              "Poor fit when another agent must reliably patch, diff or verify the page later",
+              "Poor fit for a hosted app that needs a backend or its own access control"
+            ]
+          }
+        ]
+      }
+    },
+    "a-kages": {
+      "type": "anchor",
+      "props": {
+        "name": "kages"
+      }
+    },
+    "h-kages": {
+      "type": "rich-text",
+      "props": {
+        "nodes": [
+          {
+            "kind": "heading",
+            "level": 2,
+            "text": "Relation to Kages"
+          },
+          {
+            "kind": "paragraph",
+            "runs": [
+              {
+                "text": "Claude Code artifacts and Kages solve adjacent problems. Claude Code makes session output immediately presentable inside one provider; Kages is a provider-neutral artifactory where agents assemble validated JSON from blocks and design systems, store signed immutable versions and share them over one operation table (REST, MCP, A2A, OpenAPI)"
+              },
+              {
+                "text": "6",
+                "cite": "kages-readme"
+              },
+              {
+                "text": "."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "kages": {
+      "type": "table",
+      "props": {
+        "columns": [
+          {
+            "key": "dim",
+            "label": "Dimension"
+          },
+          {
+            "key": "cca",
+            "label": "Claude Code artifacts"
+          },
+          {
+            "key": "kages",
+            "label": "Kages"
+          }
+        ],
+        "dense": true,
+        "rows": [
+          [
+            "Host and account",
+            "claude.ai URL, Anthropic account and plan",
+            "Self-hosted or hosted neutral store"
+          ],
+          [
+            "Document model",
+            "Generated HTML/CSS/inline JS page",
+            "Validated portable JSON blocks + design systems"
+          ],
+          [
+            "Editing path",
+            "Prompt-driven republish; URL ties sessions",
+            "RFC 6902 patches to typed blocks across agents"
+          ],
+          [
+            "Versioning",
+            "Numbered versions at the same URL",
+            "Immutable ed25519-signed versions with provenance"
+          ],
+          [
+            "Collaboration",
+            "Org/public links, comments, roles, live data",
+            "Share links, gallery, comments, RBAC and sandboxed host bridge"
+          ]
+        ]
+      }
+    },
+    "a-adopt": {
+      "type": "anchor",
+      "props": {
+        "name": "adopt"
+      }
+    },
+    "h-adopt": {
+      "type": "rich-text",
+      "props": {
+        "nodes": [
+          {
+            "kind": "heading",
+            "level": 2,
+            "text": "How to adopt it"
+          },
+          {
+            "kind": "paragraph",
+            "runs": [
+              {
+                "text": "Use an artifact when a live page explains session output better than terminal text and the reader can access claude.ai. Keep the page scoped, name the sources and limitations on the page, and state the fallback for viewers whose connectors are unavailable"
+              },
+              {
+                "text": "1",
+                "cite": "cc-docs"
+              },
+              {
+                "text": "."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "snippet": {
+      "type": "code",
+      "props": {
+        "language": "sh",
+        "caption": "The minimal workflow: ask in plain language, then manage the published page from Claude Code.",
+        "code": "# Ask for an artifact when a page is clearer than terminal output\n# \"Make an artifact that walks through this PR with the diff annotated inline.\"\n\n# Keep the browser from opening automatically\nCLAUDE_CODE_ARTIFACT_AUTO_OPEN=0 claude\n\n# Inside Claude Code\n/artifacts   # list, attach, open, copy link or delete\n# Ctrl+]      # reopen the session's most recent artifact"
+      }
+    },
+    "a-check": {
+      "type": "anchor",
+      "props": {
+        "name": "check"
+      }
+    },
+    "h-check": {
+      "type": "rich-text",
+      "props": {
+        "nodes": [
+          {
+            "kind": "heading",
+            "level": 2,
+            "text": "Self-check"
+          },
+          {
+            "kind": "paragraph",
+            "text": "Tick what is true for your next use. Your ticks stay in this browser."
+          }
+        ]
+      }
+    },
+    "checks": {
+      "type": "stack",
+      "props": {
+        "gap": 2
+      },
+      "slots": {
+        "children": [
+          "k1",
+          "k2",
+          "k3",
+          "k4"
+        ]
+      }
+    },
+    "k1": {
+      "type": "checkbox",
+      "props": {
+        "label": "The output is easier to inspect or share as a live page than as terminal text"
+      },
+      "bind": {
+        "checked": {
+          "$state": "c1"
+        }
+      },
+      "on": {
+        "change": [
+          {
+            "do": "set",
+            "path": "c1",
+            "value": {
+              "$event": "checked"
+            }
+          }
+        ]
+      }
+    },
+    "k2": {
+      "type": "checkbox",
+      "props": {
+        "label": "The session is signed in with /login on a supported plan and the Anthropic API"
+      },
+      "bind": {
+        "checked": {
+          "$state": "c2"
+        }
+      },
+      "on": {
+        "change": [
+          {
+            "do": "set",
+            "path": "c2",
+            "value": {
+              "$event": "checked"
+            }
+          }
+        ]
+      }
+    },
+    "k3": {
+      "type": "checkbox",
+      "props": {
+        "label": "The page needs no backend, server-side auth or cross-agent editing"
+      },
+      "bind": {
+        "checked": {
+          "$state": "c3"
+        }
+      },
+      "on": {
+        "change": [
+          {
+            "do": "set",
+            "path": "c3",
+            "value": {
+              "$event": "checked"
+            }
+          }
+        ]
+      }
+    },
+    "k4": {
+      "type": "checkbox",
+      "props": {
+        "label": "Sharing, connector data and comments fit your organization's policy"
+      },
+      "bind": {
+        "checked": {
+          "$state": "c4"
+        }
+      },
+      "on": {
+        "change": [
+          {
+            "do": "set",
+            "path": "c4",
+            "value": {
+              "$event": "checked"
+            }
+          }
+        ]
+      }
+    },
+    "score": {
+      "type": "stat",
+      "props": {
+        "label": "Your score out of 4"
+      },
+      "bind": {
+        "value": {
+          "$add": [
+            {
+              "$if": [
+                {
+                  "$state": "c1"
+                },
+                1,
+                0
+              ]
+            },
+            {
+              "$if": [
+                {
+                  "$state": "c2"
+                },
+                1,
+                0
+              ]
+            },
+            {
+              "$if": [
+                {
+                  "$state": "c3"
+                },
+                1,
+                0
+              ]
+            },
+            {
+              "$if": [
+                {
+                  "$state": "c4"
+                },
+                1,
+                0
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "verdict": {
+      "type": "text",
+      "props": {
+        "variant": "muted"
+      },
+      "bind": {
+        "text": {
+          "$if": [
+            {
+              "$gte": [
+                {
+                  "$add": [
+                    {
+                      "$if": [
+                        {
+                          "$state": "c1"
+                        },
+                        1,
+                        0
+                      ]
+                    },
+                    {
+                      "$if": [
+                        {
+                          "$state": "c2"
+                        },
+                        1,
+                        0
+                      ]
+                    },
+                    {
+                      "$if": [
+                        {
+                          "$state": "c3"
+                        },
+                        1,
+                        0
+                      ]
+                    },
+                    {
+                      "$if": [
+                        {
+                          "$state": "c4"
+                        },
+                        1,
+                        0
+                      ]
+                    }
+                  ]
+                },
+                4
+              ]
+            },
+            "Good fit. Publish the page, share it, and revisit it only while it stays useful.",
+            "Not all conditions hold. A terminal summary, a Kage or an internal host may fit better."
+          ]
+        }
+      }
+    },
+    "a-terms": {
+      "type": "anchor",
+      "props": {
+        "name": "terms"
+      }
+    },
+    "terms": {
+      "type": "glossary",
+      "props": {
+        "title": "Glossary",
+        "items": [
+          {
+            "term": "Artifact",
+            "definition": "A live interactive web page Claude Code publishes from a session to a private claude.ai URL."
+          },
+          {
+            "term": "Living artifact",
+            "definition": "A page kept current by routines, live data or repeated republishing rather than left as a one-off snapshot."
+          },
+          {
+            "term": "Connector call",
+            "definition": "A runtime request from a published page to a claude.ai MCP connector, made under the viewer's account after consent."
+          },
+          {
+            "term": "Kage",
+            "definition": "A portable JSON artifact assembled from blocks in a design system, stored as signed immutable versions in Kages."
+          }
+        ]
+      }
+    },
+    "a-sources": {
+      "type": "anchor",
+      "props": {
+        "name": "sources"
+      }
+    },
+    "sources": {
+      "type": "references",
+      "props": {
+        "title": "Sources",
+        "items": [
+          {
+            "id": "cc-docs",
+            "label": "Share session output as artifacts",
+            "href": "https://code.claude.com/docs/en/artifacts",
+            "detail": "Claude Code documentation, Anthropic"
+          },
+          {
+            "id": "cc-blog",
+            "label": "Claude Code now supports artifacts",
+            "href": "https://claude.com/blog/artifacts-in-claude-code",
+            "detail": "Anthropic product announcement, 18 June 2026"
+          },
+          {
+            "id": "cc-team",
+            "label": "How the Claude Code team uses Artifacts",
+            "href": "https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts",
+            "detail": "Anthropic, 16 December 2026"
+          },
+          {
+            "id": "share-help",
+            "label": "Share artifacts",
+            "href": "https://support.claude.com/en/articles/9547008-share-artifacts",
+            "detail": "Claude Help Center"
+          },
+          {
+            "id": "cc-changelog",
+            "label": "Artifacts in Claude Code (beta)",
+            "href": "https://claude.com/changelog/claude-code-artifacts-beta",
+            "detail": "Claude changelog, June 2026"
+          },
+          {
+            "id": "kages-readme",
+            "label": "Kages — The cross-agent artifactory",
+            "href": "https://github.com/focks/kages",
+            "detail": "Kages project README"
+          }
+        ]
+      }
+    }
+  },
+  "state": {
+    "c1": false,
+    "c2": false,
+    "c3": false,
+    "c4": false
+  },
+  "persist": {
+    "c1": "personal",
+    "c2": "personal",
+    "c3": "personal",
+    "c4": "personal"
+  },
+  "brief": {
+    "mode": "read",
+    "job": "Explain what Claude Code artifacts are, how they work, their limits, and how they relate to Kages.",
+    "primaryAction": "Decide whether Claude Code artifacts or a Kage fits the next shareable output."
+  }
+}

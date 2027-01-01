@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "reference": {
+    "product": "Claude Code artifacts",
+    "docs": "https://code.claude.com/docs/en/artifacts",
+    "checked": "2026-12-29",
+    "note": "Fixed briefs mirror the patterns Anthropic documents. Data is synthetic and illustrative; never invent customer facts."
+  },
+  "briefs": [
+    {
+      "id": "annotated-pr-walkthrough",
+      "title": "Annotated PR walkthrough",
+      "claudePattern": "Walk through a change",
+      "prompt": "Make an artifact that walks through this PR. Render the diff with margin annotations and color-code findings by severity.",
+      "task": "A reviewer understands what changed and why, and can act on each finding.",
+      "data": "data/pr-diff.patch",
+      "requiredBlocks": ["diff"],
+      "outcomes": [
+        "Every changed file is visible with status and path",
+        "Findings sit beside the lines they explain and carry severity",
+        "Long lines and diffs remain readable at 390px without sideways page scroll",
+        "The review summary states the decision and what to check"
+      ]
+    },
+    {
+      "id": "deploy-failures-dashboard",
+      "title": "Deploy failures dashboard",
+      "claudePattern": "Pull live data and render a dashboard",
+      "prompt": "Build a dashboard artifact of last week's deploy failures by service and cause from the attached data. Include the live source and a fallback when it cannot refresh.",
+      "task": "An on-call reader identifies which service and cause to investigate first.",
+      "data": "data/deploy-failures.json",
+      "requiredBlocks": ["stat", "bar-chart", "table", "source-status", "button"],
+      "outcomes": [
+        "The biggest failure contributor is visible before scrolling on desktop and in the first phone viewport",
+        "Charts use stable category colors and include an accessible data table",
+        "Source freshness, refresh outcome and the fallback state are explicit",
+        "The page states that the sample data is illustrative",
+        "A table export downloads as CSV under the host-gated download capability"
+      ]
+    },
+    {
+      "id": "layout-options",
+      "title": "Four settings layouts",
+      "claudePattern": "Compare alternatives",
+      "prompt": "Make an artifact with four distinctly different layouts for the settings panel. Vary density and grouping, and lay them out as a grid with a one-line tradeoff under each.",
+      "task": "A product reader picks an option against explicit tradeoffs.",
+      "data": "data/layout-options.json",
+      "requiredBlocks": ["grid", "card", "section", "text"],
+      "outcomes": [
+        "Four options are visibly distinct rather than the same card four times",
+        "Each option names what it optimizes and what it costs",
+        "The comparison communicates without color alone and stacks cleanly at 390px",
+        "The reader can act on the choice (pick, copy or annotate)"
+      ]
+    },
+    {
+      "id": "easing-playground",
+      "title": "Easing playground",
+      "claudePattern": "Tune with interactive controls",
+      "prompt": "Build an artifact with sliders for the easing curve values so I can try values on this transition. Show the animation live as I move them.",
+      "task": "A designer finds a curve by changing inputs and seeing the motion immediately.",
+      "data": "data/easing.json",
+      "requiredBlocks": ["slider", "button", "scene", "motion-preview"],
+      "outcomes": [
+        "Every control changes a visible result; reset returns the starting values",
+        "The animated preview is meaningful and respects reduced motion",
+        "Current values are readable as text, not just geometry",
+        "The page explains the cubic-bezier expression being edited"
+      ]
+    },
+    {
+      "id": "triage-board",
+      "title": "Triage board with copy-as-prompt",
+      "claudePattern": "Bring the result back to the session",
+      "prompt": "Make a triage board artifact with each open issue as a card across Now, Next, Later and Cut columns. Add a control that gives me the final ordering as text I can paste back into the session.",
+      "task": "A maintainer reorders issues in the page and leaves with a prompt-ready ordering.",
+      "data": "data/triage-issues.json",
+      "requiredBlocks": ["kanban", "copy"],
+      "outcomes": [
+        "Cards move with pointer and keyboard, and the current ordering is visible",
+        "A single control produces prompt-ready text reflecting the current board",
+        "The control has a visible fallback when clipboard access is refused",
+        "Initial ordering and why issues are grouped are explained on the page"
+      ]
+    },
+    {
+      "id": "release-checklist",
+      "title": "Release checklist during a long task",
+      "claudePattern": "Track work in progress",
+      "prompt": "Turn this release plan into a checklist artifact that shows which steps are done and which are blocked, and update it as the work progresses.",
+      "task": "A teammate follows release readiness without reading the terminal.",
+      "data": "data/release-checklist.json",
+      "requiredBlocks": ["checkbox", "source-status", "timeline"],
+      "outcomes": [
+        "Done, current and blocked steps are distinguishable without color alone",
+        "The page shows when it was last updated and what is still unknown",
+        "Ticked state is local unless a host explicitly supplies persistence",
+        "Reopening the page keeps core content useful without sign-in"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "kages": "1.0",
+  "id": "parity-triage-board",
+  "title": "Triage board — Now, Next, Later, Cut",
+  "system": "core@1",
+  "root": "root",
+  "state": {
+    "board": [
+      { "id": "i-142", "title": "Fix null guard in export", "description": "Crash reported on empty tables", "column": "now" },
+      { "id": "i-151", "title": "Document CLI flags", "description": "New flags are undocumented", "column": "next" },
+      { "id": "i-155", "title": "Batch send notifications", "description": "Would cut latency in half", "column": "later" },
+      { "id": "i-160", "title": "Redesign onboarding", "description": "No owner and unclear payoff", "column": "cut" }
+    ]
+  },
+  "blocks": {
+    "root": {
+      "type": "page",
+      "props": { "width": "wide", "gap": 6 },
+      "slots": { "children": ["hero", "board-wrap", "handoff"] }
+    },
+    "hero": {
+      "type": "section",
+      "props": {
+        "eyebrow": "Parity brief · triage board · illustrative issues",
+        "title": "Triage the open issues",
+        "description": "Move cards between Now, Next, Later and Cut with the arrow buttons. The current ordering is reflected in the copyable prompt below. Issues are synthetic examples.",
+        "scale": "hero",
+        "level": 1,
+        "palette": "mint",
+        "backdrop": "wash",
+        "inset": 0
+      }
+    },
+    "board-wrap": {
+      "type": "stack",
+      "props": { "gap": 2 },
+      "slots": { "children": ["board"] }
+    },
+    "board": {
+      "type": "kanban",
+      "props": {
+        "label": "Open issues triage board",
+        "columns": [
+          { "id": "now", "title": "Now" },
+          { "id": "next", "title": "Next" },
+          { "id": "later", "title": "Later" },
+          { "id": "cut", "title": "Cut" }
+        ]
+      },
+      "bind": { "cards": { "$state": "board" } },
+      "on": { "move": [{ "do": "set", "path": "board", "value": { "$event": "cards" } }] }
+    },
+    "handoff": {
+      "type": "stack",
+      "props": { "gap": 3 },
+      "slots": { "children": ["handoff-head", "prompt"] }
+    },
+    "handoff-head": {
+      "type": "rich-text",
+      "props": {
+        "nodes": [
+          { "kind": "heading", "level": 2, "text": "Bring the ordering back to the session" },
+          { "kind": "paragraph", "text": "The text below follows the board after each move. Copy it into the session to apply the new ordering; if the clipboard is unavailable, the same text is selectable below." }
+        ]
+      }
+    },
+    "prompt": {
+      "type": "copy",
+      "props": { "label": "Copy board as prompt" },
+      "bind": {
+        "text": {
+          "$join": {
+            "list": {
+              "$map": {
+                "list": { "$state": "board" },
+                "to": { "$tpl": "- [{{item.column}}] {{item.id}} {{item.title}}" }
+              }
+            },
+            "separator": "\n"
+          }
+        }
+      }
+    }
+  },
+  "brief": { "mode": "operate" }
+}

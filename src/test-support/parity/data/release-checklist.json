@@ -1,0 +1,33 @@
+{
+  "illustrative": true,
+  "version": "v2.4.0",
+  "steps": [
+    {
+      "id": "tag",
+      "label": "Tag release candidate",
+      "state": "done"
+    },
+    {
+      "id": "smoke",
+      "label": "Run smoke suite",
+      "state": "done"
+    },
+    {
+      "id": "notify",
+      "label": "Notify support",
+      "state": "current"
+    },
+    {
+      "id": "migrations",
+      "label": "Apply production migrations",
+      "state": "blocked",
+      "blockedBy": "DB owner approval"
+    },
+    {
+      "id": "announce",
+      "label": "Announce release",
+      "state": "pending"
+    }
+  ],
+  "updatedAt": "2026-12-29T10:00:00Z"
+}

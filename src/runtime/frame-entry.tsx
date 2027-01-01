@@ -31,7 +31,9 @@ const bridge = {
   invokeAgent: (...args: unknown[]) => rpc("invokeAgent", args),
   load: (...args: unknown[]) => rpc("load", args),
   emit: (...args: unknown[]) => { void rpc("emit", args); },
-} as Pick<HostBridge, "ask" | "invokeAgent" | "load" | "emit">;
+  download: (...args: unknown[]) => rpc("download", args),
+  callConnector: (...args: unknown[]) => rpc("connector", args),
+} as unknown as Pick<HostBridge, "ask" | "invokeAgent" | "load" | "emit" | "download" | "callConnector">;
 
 window.addEventListener("message", event => {
   if (event.source !== parent || event.data?.type !== "kages-connect" || port || !event.ports[0]) return;

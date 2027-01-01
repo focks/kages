@@ -236,6 +236,14 @@ function validateBase(doc: KageDoc, override?: string): ValidateResult {
         if (a.do === "ask" && (!a.prompt || !a.into)) E(aat, "missing-field", "`ask` needs `prompt` and `into`");
         if (a.do === "agent" && (!a.agent || !a.into)) E(aat, "missing-field", "`agent` needs `agent` (a registered agent id) and `into`");
         if (a.do === "fetch" && a.source && !(doc.sources || {})[a.source]) E(aat, "missing-source", "`fetch` names source '" + a.source + "', which is not in `sources`");
+        if (a.do === "connector") {
+          if (typeof a.connector !== "string" || !a.connector.trim() || typeof a.tool !== "string" || !a.tool.trim() || !a.into) E(aat, "missing-field", "`connector` needs `connector`, `tool` and `into`");
+        }
+        if (a.do === "download") {
+          if (a.filename === undefined || (typeof a.filename === "string" && !a.filename.trim()) || (!isExpr(a.filename) && typeof a.filename !== "string")) E(aat, "missing-field", "`download` needs a filename (a plain name or a $tpl expression)");
+          if (a.content === undefined) E(aat, "missing-field", "`download` needs content to write");
+          if (a.mime !== undefined && (!isExpr(a.mime) && (typeof a.mime !== "string" || !/^[a-z]+\/[a-z0-9.+-]+(\s*;\s*charset=[A-Za-z0-9._-]+)?$/i.test(a.mime)))) E(aat, "bad-mime", "`download` mime must look like text/csv or application/json");
+        }
         if (a.do === "setLocal") E(aat, "foreign-local", "Blocks change another block's local state only through its commands (`call`)");
         if (a.do === "call") {
           const t = a.target === "$self" ? id : (a.target as string);

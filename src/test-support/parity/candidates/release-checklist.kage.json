@@ -1,0 +1,138 @@
+{
+  "kages": "1.0",
+  "id": "parity-release-checklist",
+  "title": "Release checklist — v2.4.0 (illustrative)",
+  "system": "core@1",
+  "root": "root",
+  "state": {
+    "doneTag": true,
+    "doneSmoke": true,
+    "doneNotify": false,
+    "doneMigrate": false,
+    "doneAnnounce": false
+  },
+  "blocks": {
+    "root": {
+      "type": "page",
+      "props": { "width": "wide", "gap": 6 },
+      "slots": { "children": ["hero", "figures", "layout"] }
+    },
+    "hero": {
+      "type": "section",
+      "props": {
+        "eyebrow": "Parity brief · release checklist · illustrative plan",
+        "title": "Release v2.4.0 readiness",
+        "description": "Two steps are complete, notification is current, and production migrations are blocked on DB owner approval. This is a synthetic release plan.",
+        "scale": "hero",
+        "level": 1,
+        "palette": "rose",
+        "backdrop": "wash",
+        "inset": 0
+      }
+    },
+    "figures": {
+      "type": "grid",
+      "props": { "columns": 2, "minSize": "small", "gap": 4 },
+      "slots": { "children": ["done-count", "status"] }
+    },
+    "done-count": {
+      "type": "stat",
+      "props": { "label": "Steps ticked in this view", "caption": "of 5 · local to this view unless a host supplies storage" },
+      "bind": {
+        "value": {
+          "$add": [
+            { "$if": [{ "$state": "doneTag" }, 1, 0] },
+            { "$if": [{ "$state": "doneSmoke" }, 1, 0] },
+            { "$if": [{ "$state": "doneNotify" }, 1, 0] },
+            { "$if": [{ "$state": "doneMigrate" }, 1, 0] },
+            { "$if": [{ "$state": "doneAnnounce" }, 1, 0] }
+          ]
+        }
+      }
+    },
+    "status": {
+      "type": "source-status",
+      "props": {
+        "label": "Release plan status",
+        "source": "Synthetic release plan for the parity brief",
+        "status": "sample",
+        "message": "Last updated 2026-12-29 10:00 UTC. Migration step is blocked on DB owner approval.",
+        "updatedAt": "2026-12-29T10:00:00Z",
+        "refreshable": false,
+        "scope": "session"
+      }
+    },
+    "layout": {
+      "type": "split",
+      "props": { "ratio": "equal", "gap": 6 },
+      "slots": { "start": ["timeline-head", "timeline"], "end": ["check-head", "checks", "note"] }
+    },
+    "timeline-head": { "type": "rich-text", "props": { "nodes": [{ "kind": "heading", "level": 2, "text": "Plan status" }] } },
+    "timeline": {
+      "type": "timeline",
+      "props": {
+        "label": "Release steps with current state",
+        "items": [
+          { "title": "Tag release candidate", "time": "Done", "description": "v2.4.0-rc.1 tagged and pushed.", "tone": "success" },
+          { "title": "Run smoke suite", "time": "Done", "description": "Smoke suite passed on staging.", "tone": "success" },
+          { "title": "Notify support", "time": "Current", "description": "Waiting for the support handoff note.", "tone": "accent" },
+          { "title": "Apply production migrations", "time": "Blocked", "description": "Blocked on DB owner approval; do not run yet.", "tone": "danger" },
+          { "title": "Announce release", "time": "Pending", "description": "Starts after migrations complete.", "tone": "neutral" }
+        ]
+      }
+    },
+    "check-head": {
+      "type": "rich-text",
+      "props": {
+        "nodes": [
+          { "kind": "heading", "level": 2, "text": "Checklist" },
+          { "kind": "paragraph", "text": "Tick what is done. Ticks stay in this view unless a host explicitly supplies persistence." }
+        ]
+      }
+    },
+    "checks": {
+      "type": "stack",
+      "props": { "gap": 2 },
+      "slots": { "children": ["c-tag", "c-smoke", "c-notify", "c-migrate", "c-announce"] }
+    },
+    "c-tag": {
+      "type": "checkbox",
+      "props": { "label": "Tag release candidate" },
+      "bind": { "checked": { "$state": "doneTag" } },
+      "on": { "change": [{ "do": "set", "path": "doneTag", "value": { "$event": "checked" } }] }
+    },
+    "c-smoke": {
+      "type": "checkbox",
+      "props": { "label": "Run smoke suite" },
+      "bind": { "checked": { "$state": "doneSmoke" } },
+      "on": { "change": [{ "do": "set", "path": "doneSmoke", "value": { "$event": "checked" } }] }
+    },
+    "c-notify": {
+      "type": "checkbox",
+      "props": { "label": "Notify support" },
+      "bind": { "checked": { "$state": "doneNotify" } },
+      "on": { "change": [{ "do": "set", "path": "doneNotify", "value": { "$event": "checked" } }] }
+    },
+    "c-migrate": {
+      "type": "checkbox",
+      "props": { "label": "Apply production migrations (blocked on DB owner approval)", "disabled": true },
+      "bind": { "checked": { "$state": "doneMigrate" } },
+      "on": { "change": [{ "do": "set", "path": "doneMigrate", "value": { "$event": "checked" } }] }
+    },
+    "c-announce": {
+      "type": "checkbox",
+      "props": { "label": "Announce release" },
+      "bind": { "checked": { "$state": "doneAnnounce" } },
+      "on": { "change": [{ "do": "set", "path": "doneAnnounce", "value": { "$event": "checked" } }] }
+    },
+    "note": {
+      "type": "rich-text",
+      "props": {
+        "nodes": [
+          { "kind": "paragraph", "text": "The blocked step cannot be ticked until DB owner approval is recorded. Reopen this page to see the plan without signing in; the checklist count reflects only the boxes ticked in this view." }
+        ]
+      }
+    }
+  },
+  "brief": { "mode": "operate" }
+}

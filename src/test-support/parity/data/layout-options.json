@@ -1,0 +1,9 @@
+{
+  "panel": "Workspace settings",
+  "options": [
+    { "id": "dense-tabs", "name": "Dense tabs", "optimizes": "Finding a known setting fast", "costs": "Hides relationships between settings" },
+    { "id": "grouped-sections", "name": "Grouped sections", "optimizes": "Scanning related settings together", "costs": "Longer scroll on phones" },
+    { "id": "search-first", "name": "Search first", "optimizes": "Large or rarely used setting sets", "costs": "Discovery depends on knowing a name" },
+    { "id": "task-wizard", "name": "Task wizard", "optimizes": "First-time setup completion", "costs": "Slow for repeat edits" }
+  ]
+}

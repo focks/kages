@@ -69,7 +69,7 @@ export interface KageRendererProps {
   design?: DesignSnapshot;
   /** Force the frame's theme instead of following the host page (a design editor shows both side by side). */
   dark?: boolean;
-  bridge?: Pick<HostBridge, "ask" | "invokeAgent" | "load" | "emit">;
+  bridge?: Pick<HostBridge, "ask" | "invokeAgent" | "load" | "emit" | "download" | "callConnector">;
   /** The page already evaluated the design-system bundle (window.Kages), so never fetch it. */
   bundleLoaded?: boolean;
 }
@@ -151,7 +151,8 @@ export function EmbeddedKageRenderer({ doc, system, dsBase = "/ds", className, o
     const a = task.action;
     let result: Json = null;
     let fetchResponse: CapResult | undefined;
-    const tracked = a.do === "fetch" && typeof a.statusInto === "string" ? a.statusInto : "";
+    const outcomeAction = a.do === "connector" ? { ...a, source: String(task.connector ?? a.connector ?? "") } : a;
+    const tracked = (a.do === "fetch" || a.do === "connector") && typeof a.statusInto === "string" ? a.statusInto : "";
     const revision = tracked ? fetches.current.begin(tracked) : 0;
     try {
       if (a.do === "ask") {
@@ -169,6 +170,26 @@ export function EmbeddedKageRenderer({ doc, system, dsBase = "/ds", className, o
       } else if (a.do === "emit") {
         bridge.emit(a.name ?? "", task.args ?? null);
         return; // emit writes nothing back into state
+      } else if (a.do === "connector") {
+        const res = await bridge.callConnector(String(task.connector ?? ""), String(task.tool ?? ""), task.args ?? null);
+        fetchResponse = res;
+        result = res.ok ? (res.value ?? null) : ((a.mock as Json) ?? null);
+      } else if (a.do === "download") {
+        const res = await bridge.download({ filename: task.filename, mime: task.mime, content: task.content });
+        if (res.ok) {
+          result = res.value ?? null;
+          // The bridge has gated MIME, filename, size and rate; save the inert text here.
+          if (typeof document !== "undefined" && typeof Blob !== "undefined" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+            const info = (res.value ?? {}) as { filename?: string; mime?: string };
+            const text = typeof task.content === "string" ? task.content : JSON.stringify(task.content ?? "", null, 2);
+            const blob = new Blob([text], { type: String(info.mime || task.mime || "text/plain") });
+            const href = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = href; link.download = String(info.filename || task.filename || "download.txt"); link.rel = "noopener"; link.style.display = "none";
+            document.body.appendChild(link); link.click(); link.remove();
+            setTimeout(() => URL.revokeObjectURL(href), 1000);
+          }
+        } else result = { ok: false, error: res.error?.code ?? "download_failed" } as Json;
       }
     } catch { result = null; fetchResponse = { ok: false, error: { code: "load_failed", msg: "The source could not be loaded." } }; }
     const completedAt = fetchResponse?.ok ? new Date().toISOString() : "";
@@ -176,7 +197,7 @@ export function EmbeddedKageRenderer({ doc, system, dsBase = "/ds", className, o
       if (tracked && !fetches.current.current(tracked, revision)) return prev;
       const next = clone(prev);
       if (tracked && fetchResponse) {
-        const settled = fetchState(a, fetchResponse, a.into ? getPath(prev, a.into) : null, getPath(prev, tracked), completedAt);
+        const settled = fetchState(outcomeAction, fetchResponse, a.into ? getPath(prev, a.into) : null, getPath(prev, tracked), completedAt);
         result = settled.value;
         setPath(next, tracked, settled.outcome);
       }

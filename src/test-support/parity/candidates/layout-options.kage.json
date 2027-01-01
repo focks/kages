@@ -1,0 +1,71 @@
+{
+  "kages": "1.0",
+  "id": "parity-layout-options",
+  "title": "Workspace settings — four layout options",
+  "system": "core@1",
+  "root": "root",
+  "blocks": {
+    "root": {
+      "type": "page",
+      "props": { "width": "wide", "gap": 6 },
+      "slots": { "children": ["hero", "options", "guide"] }
+    },
+    "hero": {
+      "type": "section",
+      "props": {
+        "eyebrow": "Parity brief · compare alternatives · illustrative options",
+        "title": "Four layouts for workspace settings",
+        "description": "Choose by the job the reader most often brings. The tradeoff under each option is the cost, not a defect.",
+        "scale": "hero",
+        "level": 1,
+        "palette": "violet",
+        "backdrop": "wash",
+        "inset": 0
+      }
+    },
+    "options": {
+      "type": "grid",
+      "props": { "columns": 2, "minSize": "medium", "gap": 4 },
+      "slots": { "children": ["o1", "o2", "o3", "o4"] }
+    },
+    "o1": {
+      "type": "card",
+      "props": { "title": "1 · Dense tabs", "subtitle": "Best for finding a known setting fast" },
+      "slots": { "children": ["o1b"] }
+    },
+    "o1b": { "type": "text", "props": { "text": "Tradeoff: hides relationships between settings and makes cross-section search harder." } },
+    "o2": {
+      "type": "card",
+      "props": { "title": "2 · Grouped sections", "subtitle": "Best for scanning related settings together" },
+      "slots": { "children": ["o2b"] }
+    },
+    "o2b": { "type": "text", "props": { "text": "Tradeoff: longer scroll on phones and slower reach to a single field." } },
+    "o3": {
+      "type": "card",
+      "props": { "title": "3 · Search first", "subtitle": "Best for large or rarely used setting sets" },
+      "slots": { "children": ["o3b"] }
+    },
+    "o3b": { "type": "text", "props": { "text": "Tradeoff: discovery depends on knowing the name of the setting." } },
+    "o4": {
+      "type": "card",
+      "props": { "title": "4 · Task wizard", "subtitle": "Best for first-time setup completion" },
+      "slots": { "children": ["o4b"] }
+    },
+    "o4b": { "type": "text", "props": { "text": "Tradeoff: slow for repeat edits and awkward for unrelated one-off changes." } },
+    "guide": {
+      "type": "rich-text",
+      "props": {
+        "nodes": [
+          { "kind": "heading", "level": 2, "text": "How to decide" },
+          { "kind": "paragraph", "text": "If most readers edit the same few settings, choose dense tabs. If settings affect each other, grouped sections preserve that context. Search first fits broad catalogs; a task wizard fits onboarding rather than recurring maintenance." },
+          { "kind": "list", "ordered": true, "items": [
+            "Write down the top three settings tasks your readers bring.",
+            "Pick the option whose tradeoff is least painful for those tasks.",
+            "Test the choice at 390px before committing."
+          ] }
+        ]
+      }
+    }
+  },
+  "brief": { "mode": "read" }
+}

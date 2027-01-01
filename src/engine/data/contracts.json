@@ -17104,6 +17104,184 @@
     },
     "limits": {}
   },
+  "core/diff@1.0.0": {
+    "$contract": "kages.contract/1",
+    "id": "core/diff",
+    "version": "1.0.0",
+    "ref": "core/diff@1.0.0",
+    "system": "core",
+    "name": "diff",
+    "implements": [
+      "kages/diff@1"
+    ],
+    "role": "diff",
+    "summary": "Annotated diff with file headers, hunks, line numbers and severity-tagged margin notes.",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": true
+      },
+      "files": {
+        "type": "array",
+        "required": true,
+        "items": {
+          "type": "object",
+          "requiredKeys": [
+            "path"
+          ]
+        }
+      },
+      "language": {
+        "type": "string"
+      },
+      "caption": {
+        "type": "string"
+      },
+      "empty": {
+        "type": "string"
+      }
+    },
+    "slots": {},
+    "local": {},
+    "events": {},
+    "commands": {},
+    "defaults": {},
+    "outputs": [],
+    "tokens": [
+      "paper",
+      "surface",
+      "sunken",
+      "ink",
+      "ink-muted",
+      "line",
+      "success",
+      "danger",
+      "accent",
+      "focus"
+    ],
+    "agent": {
+      "use": "files: [{path, oldPath?, status?: modified|added|deleted|renamed, hunks: [{header?, lines: [{kind: context|add|del|meta, text, old?, new?}], annotations?: [{line, text, severity?: info|warning|danger}]}]}] where line is the 1-based line index inside its hunk. Up to 50 files and 5000 lines; text stays literal. Use for PR walkthroughs; put the biggest finding first."
+    },
+    "limits": {},
+    "a11y": {
+      "keyboard": "Semantic reading order; every line and annotation is text. No pointer-only affordance."
+    }
+  },
+  "core/copy@1.0.0": {
+    "$contract": "kages.contract/1",
+    "id": "core/copy",
+    "version": "1.0.0",
+    "ref": "core/copy@1.0.0",
+    "system": "core",
+    "name": "copy",
+    "implements": [
+      "kages/copy@1"
+    ],
+    "role": "copy",
+    "summary": "Button that copies bound text to the clipboard, with the exact text visible as a selectable fallback.",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": true
+      },
+      "text": {
+        "type": "string",
+        "required": true
+      }
+    },
+    "slots": {},
+    "local": {},
+    "events": {},
+    "commands": {},
+    "defaults": {},
+    "outputs": [],
+    "tokens": [
+      "paper",
+      "surface",
+      "sunken",
+      "ink",
+      "ink-muted",
+      "line",
+      "success",
+      "danger",
+      "accent",
+      "focus"
+    ],
+    "agent": {
+      "use": "label is the button verb (e.g. 'Copy as prompt'); bind `text` from state or data with $tpl when the result changes. The full text stays visible in a focusable pre block if the clipboard is refused. Keep prompt text under 20,000 characters."
+    },
+    "limits": {},
+    "a11y": {
+      "keyboard": "The copy button is a native button; the visible text is focusable and selectable."
+    }
+  },
+  "core/motion-preview@1.0.0": {
+    "$contract": "kages.contract/1",
+    "id": "core/motion-preview",
+    "version": "1.0.0",
+    "ref": "core/motion-preview@1.0.0",
+    "system": "core",
+    "name": "motion-preview",
+    "implements": [
+      "kages/motion-preview@1"
+    ],
+    "role": "motion-preview",
+    "summary": "Live cubic-bezier motion preview that replays as its four curve values change, with reduced-motion respect.",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": true
+      },
+      "caption": {
+        "type": "string"
+      },
+      "x1": {
+        "type": "number",
+        "default": 0.25
+      },
+      "y1": {
+        "type": "number",
+        "default": 0.1
+      },
+      "x2": {
+        "type": "number",
+        "default": 0.25
+      },
+      "y2": {
+        "type": "number",
+        "default": 1
+      },
+      "duration": {
+        "type": "number",
+        "default": 900
+      }
+    },
+    "slots": {},
+    "local": {},
+    "events": {},
+    "commands": {},
+    "defaults": {},
+    "outputs": [],
+    "tokens": [
+      "paper",
+      "surface",
+      "sunken",
+      "ink",
+      "ink-muted",
+      "line",
+      "success",
+      "danger",
+      "accent",
+      "focus"
+    ],
+    "agent": {
+      "use": "Bind x1, y1, x2, y2 to state from sliders; x stays in 0..1, y in -1..2, duration 100..5000ms. Changes replay automatically and Replay restarts it. Prefers-reduced-motion shows the resting state. Pair with a code block showing the exact cubic-bezier() value."
+    },
+    "limits": {},
+    "a11y": {
+      "keyboard": "Semantic reading order; every line and annotation is text. No pointer-only affordance."
+    }
+  },
   "ledger/sidebar@2.0.0": {
     "$contract": "kages.contract/1",
     "id": "ledger/sidebar",

@@ -57,7 +57,8 @@ test("a known-bad palette is reported as issues; the shipped palette has none", 
 });
 
 test("size cap keeps cards readable by an agent", () => {
-  for (const id of IDS) assert.ok(systemCard(id).markdown.length < 12_000, `${id}: ${systemCard(id).markdown.length} bytes`);
+  // Headroom for a growing role catalog; still small enough to load whole.
+  for (const id of IDS) assert.ok(systemCard(id).markdown.length < 12_500, `${id}: ${systemCard(id).markdown.length} bytes`);
 });
 
 test("packs, llms.txt and the plugin skills carry the card; the committed plugin files equal the generator", () => {

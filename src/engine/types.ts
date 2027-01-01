@@ -78,6 +78,10 @@ export interface Action {
   args?: Expr;
   key?: string;
   prompt?: Expr;
+  /** Gated file download: plain filename, allowlisted MIME type and text content. */
+  filename?: Expr;
+  mime?: Expr;
+  content?: Expr;
   into?: string;
   pendingInto?: string;
   /** Optional fetch outcome (status/source/message/updatedAt); populated by the async runtime. */
@@ -85,6 +89,9 @@ export interface Action {
   retainOnError?: boolean;
   onError?: Action[];
   source?: string;
+  /** Viewer-approved connector name and read-only tool for the `connector` action. */
+  connector?: Expr;
+  tool?: Expr;
   name?: string;
   payload?: Expr;
   message?: Expr;
